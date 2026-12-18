@@ -11,13 +11,17 @@ import {
 
 // Weka Firebase configuration yako hapa
 const firebaseConfig = {
-    apiKey: "WEKA_API_KEY",
-    authDomain: "WEKA_AUTH_DOMAIN",
-    projectId: "WEKA_PROJECT_ID",
-    storageBucket: "WEKA_STORAGE_BUCKET",
-    messagingSenderId: "WEKA_SENDER_ID",
-    appId: "WEKA_APP_ID"
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCSxdzsMbaVH3HckgPRJ2SkLqXVeRL2zvc",
+  authDomain: "smart-student-election.firebaseapp.com",
+  projectId: "smart-student-election",
+  storageBucket: "smart-student-election.firebasestorage.app",
+  messagingSenderId: "394991659738",
+  appId: "1:394991659738:web:3f694d2f8acfe236ccd3e3",
+  measurementId: "G-684GZFLEM3"
 };
+
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);

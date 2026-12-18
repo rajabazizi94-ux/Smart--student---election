@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #123c69;
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.logout {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    color: #123c69;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns:
+    repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.card h3 {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.number {
+    font-size: 30px;
+    color: #123c69;
+    font-weight: bold;
+}
+
+.section-title {
+    margin-top: 35px;
+    color: #123c69;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns:
+    repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.menu button {
+    background: white;
+    border: 1px solid #dbe3ed;
+    padding: 22px;
+    border-radius: 10px;
+    text-align: left;
+    font-size: 16px;
+    color: #123c69;
+    cursor: pointer;
+}
+
+.menu button:hover {
+    background: #e8f1ff;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>SMART ELECTION ADMIN</h2>
+    <button class="logout" id="logoutBtn">
+        Logout
+    </button>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>Welcome, Administrator</h2>
+        <p>Student Government Election Management</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="card">
+            <h3>Total Students</h3>
+            <div class="number" id="studentsCount">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Candidates</h3>
+            <div class="number" id="candidatesCount">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Election Positions</h3>
+            <div class="number" id="positionsCount">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Election Status</h3>
+            <div class="number" id="electionStatus">Not Set</div>
+        </div>
+
+    </div>
+
+    <h3 class="section-title">Management Menu</h3>
+
+    <div class="menu">
+
+        <button onclick="comingSoon('Students')">
+            👨‍🎓 Student Registration
+        </button>
+
+        <button onclick="comingSoon('Candidates')">
+            🗳️ Candidate Registration
+        </button>
+
+        <button onclick="comingSoon('Positions')">
+            🏆 Election Positions
+        </button>
+
+        <button onclick="comingSoon('Elections')">
+            📋 Manage Elections
+        </button>
+
+        <button onclick="comingSoon('Results')">
+            📊 Election Results
+        </button>
+
+        <button onclick="comingSoon('Reports')">
+            📄 Reports
+        </button>
+
+    </div>
+
+</div>
+
+<footer>
+    Smart Student Election System © 2026
+</footer>
+
+<script type="module">
+
+import { auth, db } from "../firebase.js";
+
+import {
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+onAuthStateChanged(auth, async (user) => {
+
+    if (!user) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    try {
+
+        const adminRef = doc(db, "admins", user.uid);
+        const adminSnap = await getDoc(adminRef);
+
+        if (!adminSnap.exists() ||
+            adminSnap.data().role !== "admin" ||
+            adminSnap.data().active !== true) {
+
+            await signOut(auth);
+            window.location.replace("login.html");
+            return;
+        }
+
+    } catch (error) {
+        document.querySelector(".welcome p").textContent =
+            "Unable to verify administrator. Please try again.";
+        console.error(error);
+    }
+
+});
+
+document.getElementById("logoutBtn")
+.addEventListener("click", async () => {
+    await signOut(auth);
+    window.location.replace("login.html");
+});
+
+window.comingSoon = function(section) {
+    alert(section + " module will be developed next.");
+};
+
+</script>
+
+</body>
+</html>

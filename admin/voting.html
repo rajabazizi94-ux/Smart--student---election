@@ -1,6 +1,8 @@
 
+
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,31 +16,37 @@ body {
   padding: 15px;
 }
 .container {
-  max-width: 750px;
-  margin: 20px auto;
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
+  max-width: 800px;
+  margin: auto;
 }
-h2, h3 { color: #17365d; }
-.candidate {
-  border: 1px solid #ddd;
-  padding: 14px;
-  margin: 10px 0;
-  border-radius: 8px;
-}
-.candidate button {
+header {
   background: #17365d;
   color: white;
-  border: none;
-  padding: 10px 15px;
-  border-radius: 6px;
+  padding: 18px;
+  text-align: center;
+  border-radius: 10px;
+}
+.card {
+  background: white;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 9px;
+  box-shadow: 0 2px 7px #0001;
+}
+.candidate {
+  border: 1px solid #ddd;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 7px;
+}
+.position {
+  color: #17365d;
+  border-bottom: 2px solid #17365d;
+  padding-bottom: 8px;
 }
 #message {
+  text-align: center;
   font-weight: bold;
-}
-button:disabled {
-  opacity: 0.6;
 }
 </style>
 </head>
@@ -47,13 +55,17 @@ button:disabled {
 
 <div class="container">
 
-<h2>SMART STUDENT ELECTION</h2>
+<header>
+  <h2>STUDENT GOVERNMENT ELECTION</h2>
+  <p>Official Candidates</p>
+</header>
 
-<p id="studentInfo"></p>
+<div class="card">
+  <p><b>Admission Number:</b> <span id="admission"></span></p>
+  <p id="message">Loading candidates...</p>
+</div>
 
-<p id="message">Loading candidates...</p>
-
-<div id="candidateArea"></div>
+<div id="candidateList"></div>
 
 </div>
 
@@ -63,121 +75,97 @@ import { db } from "../firebase.js";
 
 import {
   collection,
-  getDocs,
-  query,
-  where
+  getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const admissionNo =
-  sessionStorage.getItem("votingAdmissionNo");
+const admissionNo = sessionStorage.getItem("votingAdmissionNo");
 
-const studentInfo = document.getElementById("studentInfo");
-const message = document.getElementById("message");
-const candidateArea = document.getElementById("candidateArea");
+const admissionEl = document.getElementById("admission");
+const messageEl = document.getElementById("message");
+const listEl = document.getElementById("candidateList");
 
 if (!admissionNo) {
-
-  window.location.href = "voting-login.html";
-
+  location.href = "voting-login.html";
 } else {
-
-  studentInfo.textContent =
-    "Admission Number: " + admissionNo;
-
+  admissionEl.textContent = admissionNo;
   loadCandidates();
-
 }
 
 async function loadCandidates() {
 
   try {
 
-    const q = query(
-      collection(db, "candidateApplications"),
-      where("status", "==", "Approved")
+    const snapshot = await getDocs(
+      collection(db, "electionCandidates")
     );
-
-    const snapshot = await getDocs(q);
-
-    candidateArea.innerHTML = "";
-
-    if (snapshot.empty) {
-
-      message.textContent =
-        "No approved candidates available.";
-
-      return;
-
-    }
 
     const groups = {};
 
-    snapshot.forEach((candidateDoc) => {
+    snapshot.forEach((item) => {
 
-      const candidate = candidateDoc.data();
+      const data = item.data();
 
-      const position = candidate.position || "Other";
+      if (data.active !== true) return;
+
+      const position = (data.position || "Other").trim();
 
       if (!groups[position]) {
         groups[position] = [];
       }
 
-      groups[position].push({
-        id: candidateDoc.id,
-        ...candidate
-      });
+      groups[position].push(data);
 
     });
 
-    message.textContent =
-      "Select your preferred candidates.";
+    listEl.innerHTML = "";
 
-    Object.keys(groups).sort().forEach(position => {
+    const positions = Object.keys(groups);
+
+    if (positions.length === 0) {
+      messageEl.textContent = "No approved candidates available.";
+      return;
+    }
+
+    messageEl.textContent =
+      "Approved candidates: " + positions.reduce(
+        (total, position) => total + groups[position].length, 0
+      );
+
+    positions.sort().forEach((position) => {
+
+      const card = document.createElement("div");
+      card.className = "card";
 
       const heading = document.createElement("h3");
+      heading.className = "position";
       heading.textContent = position;
 
-      candidateArea.appendChild(heading);
+      card.appendChild(heading);
 
-      groups[position].forEach(candidate => {
+      groups[position].forEach((candidate) => {
 
-        const card = document.createElement("div");
-        card.className = "candidate";
+        const item = document.createElement("div");
+        item.className = "candidate";
 
-        const name = document.createElement("h3");
-        name.textContent = candidate.fullName;
+        const name = document.createElement("h4");
+        name.textContent = candidate.fullName || "Unnamed candidate";
 
-        const classInfo = document.createElement("p");
-        classInfo.textContent =
-          "Class: " + (candidate.className || "");
+        const className = document.createElement("p");
+        className.textContent = "Class: " + (candidate.className || "-");
 
-        const button = document.createElement("button");
-        button.textContent = "SELECT CANDIDATE";
-
-        button.addEventListener("click", () => {
-
-          message.style.color = "#17365d";
-          message.textContent =
-            "You selected " + candidate.fullName +
-            " for " + position +
-            ". Voting submission will be enabled in the next step.";
-
-        });
-
-        card.appendChild(name);
-        card.appendChild(classInfo);
-        card.appendChild(button);
-
-        candidateArea.appendChild(card);
+        item.append(name, className);
+        card.appendChild(item);
 
       });
+
+      listEl.appendChild(card);
 
     });
 
   } catch (error) {
 
-    message.textContent =
-      "ERROR: " + error.message;
+    messageEl.textContent =
+      "Unable to load candidates: " + error.message;
 
   }
 

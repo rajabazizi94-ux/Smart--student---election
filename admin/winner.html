@@ -1,173 +1,104 @@
 
+
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Winner Certificates</title>
+<title>Election Winner Certificates</title>
 
 <style>
-* { box-sizing: border-box; }
-
 body {
   font-family: Arial, sans-serif;
   background: #eef2f7;
-  margin: 0;
-  padding: 15px;
-  color: #222;
+  padding: 20px;
 }
-
 .container {
-  max-width: 950px;
+  max-width: 850px;
   margin: auto;
-}
-
-h1 {
-  text-align: center;
-  color: #17365d;
-}
-
-.card {
   background: white;
-  padding: 18px;
-  margin-bottom: 18px;
+  padding: 20px;
   border-radius: 10px;
-  box-shadow: 0 2px 8px #0001;
 }
-
+input, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 8px 0;
+  font-size: 16px;
+}
 button {
-  background: #176b3a;
+  background: #123c69;
   color: white;
   border: none;
-  padding: 12px 17px;
-  margin: 5px;
-  border-radius: 6px;
-  font-size: 15px;
-}
-
-.blue { background: #1761a0; }
-
-input {
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0 14px;
-  border: 1px solid #bbb;
   border-radius: 6px;
 }
-
 .certificate {
-  background: #fff;
-  border: 10px double #b58b35;
-  padding: 35px 20px;
-  margin: 25px auto;
+  border: 8px double #b38b35;
+  padding: 35px;
+  margin: 25px 0;
   text-align: center;
-  min-height: 500px;
-  max-width: 850px;
-  position: relative;
+  background: #fffdf5;
+  page-break-after: always;
 }
-
-.certificate h1 {
-  color: #9a7426;
+.school {
+  font-size: 26px;
+  font-weight: bold;
+  color: #123c69;
+}
+.cert-title {
   font-size: 32px;
-  margin-bottom: 5px;
-}
-
-.certificate h2 {
-  color: #17365d;
-  font-size: 27px;
+  color: #a07822;
   margin: 25px 0;
 }
-
-.winner-name {
-  font-size: 29px;
+.winner {
+  font-size: 28px;
   font-weight: bold;
-  color: #17365d;
-  border-bottom: 2px solid #b58b35;
-  display: inline-block;
-  padding: 8px 20px;
+  color: #123c69;
+  margin: 20px;
 }
-
-.position-name {
-  font-size: 22px;
-  font-weight: bold;
-  color: #9a7426;
-}
-
 .details {
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.8;
 }
-
 .signatures {
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
   margin-top: 55px;
-  gap: 20px;
+  gap: 30px;
 }
-
 .signatures div {
-  width: 40%;
-  border-top: 1px solid #222;
+  width: 45%;
+  border-top: 1px solid black;
   padding-top: 8px;
 }
-
 @media print {
   body { background: white; padding: 0; }
-  .no-print { display: none !important; }
-
-  .certificate {
-    width: 100%;
-    max-width: none;
-    min-height: 95vh;
-    margin: 0;
-    border: 10px double #b58b35;
-    break-after: page;
-    box-shadow: none;
-  }
-
-  .certificate:last-child {
-    break-after: auto;
-  }
-
-  @page {
-    size: landscape;
-    margin: 10mm;
-  }
+  .container, .controls { display: none !important; }
+  #certificates { display: block !important; }
+  .certificate { margin: 0; min-height: 85vh; }
 }
 </style>
 </head>
 
 <body>
-<div class="container">
 
-<h1 class="no-print">STUDENT ELECTION WINNER CERTIFICATES</h1>
+<div class="container controls">
+<h2>SMART STUDENT ELECTION</h2>
+<h3>WINNER CERTIFICATES</h3>
 
-<div class="card no-print">
-  <p id="message">Checking Admin account...</p>
+<p><b>School:</b> MAWENI SECONDARY SCHOOL</p>
 
-  <label>School Name</label>
-  <input id="schoolName" type="text"
-    placeholder="Enter School Name">
+<label>Election Date</label>
+<input type="date" id="electionDate">
 
-  <label>Election Date</label>
-  <input id="electionDate" type="date">
+<button id="generateBtn">GENERATE CERTIFICATES</button>
+<button onclick="window.print()">PRINT / SAVE AS PDF</button>
 
-  <button onclick="generateCertificates()">
-    GENERATE CERTIFICATES
-  </button>
-
-  <button class="blue" onclick="window.print()">
-    PRINT / SAVE CERTIFICATES PDF
-  </button>
-
-  <p>
-    <a href="dashboard.html">BACK TO DASHBOARD</a>
-  </p>
+<p id="message"></p>
 </div>
 
 <div id="certificates"></div>
-
-</div>
 
 <script type="module">
 import { auth, db } from "../firebase.js";
@@ -177,19 +108,18 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  collection,
-  doc,
-  getDoc,
-  getDocs
+  doc, getDoc, collection, getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const message = document.getElementById("message");
-let adminVerified = false;
-let winners = [];
+const certificates = document.getElementById("certificates");
+const generateBtn = document.getElementById("generateBtn");
 
-onAuthStateChanged(auth, async user => {
+let authorized = false;
+
+onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    message.textContent = "Access Denied. Please login as Admin.";
+    window.location.href = "login.html";
     return;
   }
 
@@ -199,36 +129,29 @@ onAuthStateChanged(auth, async user => {
     if (!adminSnap.exists() ||
         adminSnap.data().role !== "admin" ||
         adminSnap.data().active !== true) {
-      message.textContent = "Access Denied. Admin only.";
+      alert("Access denied.");
+      window.location.href = "login.html";
       return;
     }
 
-    adminVerified = true;
-    message.textContent = "Admin verified. Ready to generate certificates.";
-    message.style.color = "green";
+    authorized = true;
+    message.textContent = "Admin verified. Ready.";
 
   } catch (error) {
     message.textContent = "Error: " + error.message;
   }
 });
 
-window.generateCertificates = async function() {
-  if (!adminVerified) {
-    message.textContent = "Admin verification required.";
+generateBtn.addEventListener("click", async () => {
+  if (!authorized) {
+    message.textContent = "Admin verification is not complete.";
     return;
   }
 
-  const school = document.getElementById("schoolName").value.trim();
-  const date = document.getElementById("electionDate").value;
-
-  if (!school || !date) {
-    message.textContent = "Please enter School Name and Election Date.";
-    return;
-  }
+  certificates.innerHTML = "";
+  message.textContent = "Generating certificates...";
 
   try {
-    message.textContent = "Loading election results...";
-
     const settingsSnap = await getDoc(
       doc(db, "electionSettings", "current")
     );
@@ -236,128 +159,118 @@ window.generateCertificates = async function() {
     if (!settingsSnap.exists() ||
         settingsSnap.data().status !== "Ended") {
       message.textContent =
-        "Please end the election before generating winner certificates.";
+        "Please end the election before generating certificates.";
       return;
     }
 
-    const votesSnap = await getDocs(collection(db, "votes"));
-    const candidatesSnap = await getDocs(
-      collection(db, "electionCandidates")
-    );
+    const [votesSnap, candidatesSnap] = await Promise.all([
+      getDocs(collection(db, "votes")),
+      getDocs(collection(db, "electionCandidates"))
+    ]);
 
-    const votes = votesSnap.docs.map(d => d.data());
+    const candidates = {};
+    candidatesSnap.forEach(d => {
+      const c = d.data();
+      if (c.active === true) {
+        candidates[d.id] = c;
+      }
+    });
 
-    const candidates = candidatesSnap.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    })).filter(c => c.active === true);
+    const counts = {};
 
-    const positions = [...new Set(
-      candidates.map(c => c.position).filter(Boolean)
-    )];
+    votesSnap.forEach(d => {
+      const vote = d.data();
+      const candidate = candidates[vote.candidateId];
 
-    winners = [];
+      if (!candidate || candidate.position !== vote.position) return;
 
-    positions.forEach(position => {
-      const positionVotes = votes.filter(
-        v => v.position === position
-      );
+      const key = vote.position + "|" + vote.candidateId;
+      counts[key] = (counts[key] || 0) + 1;
+    });
 
-      const counts = candidates
-        .filter(c => c.position === position)
-        .map(candidate => ({
-          ...candidate,
-          voteCount: positionVotes.filter(
-            v => v.candidateId === candidate.id
-          ).length
-        }));
+    const positions = {};
 
-      if (!counts.length) return;
+    Object.entries(counts).forEach(([key, count]) => {
+      const [position, candidateId] = key.split("|");
 
-      const highest = Math.max(...counts.map(c => c.voteCount));
-
-      const leaders = counts.filter(c => c.voteCount === highest);
-
-      // Do not issue a winner certificate when there is a tie.
-      if (highest === 0 || leaders.length !== 1) return;
-
-      winners.push({
-        ...leaders[0],
-        position,
-        voteCount: highest
+      if (!positions[position]) positions[position] = [];
+      positions[position].push({
+        candidateId,
+        count,
+        candidate: candidates[candidateId]
       });
     });
 
-    const output = document.getElementById("certificates");
-    output.innerHTML = "";
+    let generated = 0;
+    const date = document.getElementById("electionDate").value;
 
-    if (winners.length === 0) {
-      output.innerHTML =
-        "<p>No confirmed winners found. Check for ties or missing votes.</p>";
-      message.textContent = "No confirmed winners.";
-      return;
+    for (const position of Object.keys(positions)) {
+      const list = positions[position].sort((a, b) => b.count - a.count);
+
+      if (list.length === 0 || list[0].count === 0) continue;
+
+      if (list.length > 1 && list[0].count === list[1].count) {
+        continue;
+      }
+
+      const winner = list[0];
+
+      const certificate = document.createElement("div");
+      certificate.className = "certificate";
+
+      const school = document.createElement("div");
+      school.className = "school";
+      school.textContent = "MAWENI SECONDARY SCHOOL";
+
+      const title = document.createElement("div");
+      title.className = "cert-title";
+      title.textContent = "CERTIFICATE OF ELECTION";
+
+      const intro = document.createElement("p");
+      intro.className = "details";
+      intro.textContent = "This certificate is proudly presented to";
+
+      const name = document.createElement("div");
+      name.className = "winner";
+      name.textContent = winner.candidate.fullName || "Unknown";
+
+      const details = document.createElement("p");
+      details.className = "details";
+      details.textContent =
+        "Class: " + (winner.candidate.className || "-") +
+        "\nPosition: " + position +
+        "\nVotes received: " + winner.count +
+        "\nElection Date: " + (date || "________________");
+
+      const statement = document.createElement("p");
+      statement.className = "details";
+      statement.textContent =
+        "For being successfully elected as the winner in the Student Government Election.";
+
+      const signatures = document.createElement("div");
+      signatures.className = "signatures";
+
+      const supervisor = document.createElement("div");
+      supervisor.textContent = "Election Supervisor";
+
+      const head = document.createElement("div");
+      head.textContent = "Head of School";
+
+      signatures.append(supervisor, head);
+      certificate.append(school, title, intro, name, details, statement, signatures);
+      certificates.appendChild(certificate);
+
+      generated++;
     }
 
-    winners.forEach(winner => {
-      output.innerHTML += `
-        <div class="certificate">
-          <h1>${escapeHTML(school)}</h1>
-          <p>STUDENT GOVERNMENT ELECTION</p>
-          <h2>CERTIFICATE OF ELECTION</h2>
-
-          <p>This certificate is proudly presented to</p>
-
-          <p class="winner-name">
-            ${escapeHTML(winner.fullName || "")}
-          </p>
-
-          <p class="details">
-            Class: <strong>${escapeHTML(winner.className || "-")}</strong>
-          </p>
-
-          <p class="details">
-            For being duly elected as
-          </p>
-
-          <p class="position-name">
-            ${escapeHTML(winner.position)}
-          </p>
-
-          <p class="details">
-            in the Student Government Election held on
-            <strong>${escapeHTML(date)}</strong>.
-          </p>
-
-          <p class="details">
-            Votes received: <strong>${winner.voteCount}</strong>
-          </p>
-
-          <div class="signatures">
-            <div>Election Supervisor</div>
-            <div>Head of School</div>
-          </div>
-        </div>
-      `;
-    });
-
-    message.textContent =
-      winners.length + " winner certificate(s) generated successfully.";
-    message.style.color = "green";
+    message.textContent = generated > 0
+      ? generated + " certificate(s) generated successfully."
+      : "No certificates generated. Check votes or tied positions.";
 
   } catch (error) {
     message.textContent = "Error: " + error.message;
   }
-};
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
+});
 </script>
 
 </body>

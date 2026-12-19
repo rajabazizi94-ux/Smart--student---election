@@ -1,10 +1,11 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Election Results</title>
+<title>Admin Election Results</title>
 
 <style>
 body {
@@ -17,10 +18,7 @@ body {
     max-width: 900px;
     margin: auto;
 }
-h1 {
-    text-align: center;
-    color: #17365d;
-}
+h1 { text-align: center; color: #17365d; }
 .summary {
     background: #17365d;
     color: white;
@@ -58,7 +56,9 @@ button {
     border: none;
     border-radius: 6px;
     cursor: pointer;
+    margin: 5px;
 }
+#results, #summaryArea { display: none; }
 .message {
     text-align: center;
     padding: 15px;
@@ -72,23 +72,37 @@ button {
 
 <h1>STUDENT ELECTION RESULTS</h1>
 
-<div class="summary">
-    <h2>Total Votes</h2>
-    <h1 id="totalVotes">0</h1>
-    <p id="electionStatus">Loading...</p>
+<div id="loading" class="message">Checking administrator...</div>
+
+<div id="accessDenied" class="card" style="display:none;">
+    <h2>Access Denied</h2>
+    <p>Only an authorized administrator can view election results.</p>
+    <button id="loginButton">Admin Login</button>
 </div>
 
-<div id="results">
-    <div class="message">Loading election results...</div>
-</div>
+<div id="summaryArea">
+    <div class="summary">
+        <h2>Total Votes</h2>
+        <h1 id="totalVotes">0</h1>
+        <p id="electionStatus"></p>
+    </div>
 
-<button onclick="loadResults()">Refresh Results</button>
+    <div id="results"></div>
+
+    <button id="refreshButton">Refresh Results</button>
+    <button id="logoutButton">Logout</button>
+</div>
 
 </div>
 
 <script type="module">
 
-import { db } from "../firebase.js";
+import { auth, db } from "../firebase.js";
+
+import {
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
     collection,
@@ -97,43 +111,83 @@ import {
     getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
+const loading = document.getElementById("loading");
+const accessDenied = document.getElementById("accessDenied");
+const summaryArea = document.getElementById("summaryArea");
 const resultsDiv = document.getElementById("results");
-const totalVotesDiv = document.getElementById("totalVotes");
-const statusDiv = document.getElementById("electionStatus");
+
+let authorized = false;
+
+onAuthStateChanged(auth, async (user) => {
+
+    authorized = false;
+    summaryArea.style.display = "none";
+    accessDenied.style.display = "none";
+    loading.style.display = "block";
+
+    if (!user) {
+        loading.style.display = "none";
+        accessDenied.style.display = "block";
+        return;
+    }
+
+    try {
+        const adminRef = doc(db, "admin", user.uid);
+        const adminSnap = await getDoc(adminRef);
+
+        if (!adminSnap.exists() ||
+            adminSnap.data().role !== "admin" ||
+            adminSnap.data().active !== true) {
+
+            loading.style.display = "none";
+            accessDenied.style.display = "block";
+            return;
+        }
+
+        authorized = true;
+        loading.style.display = "none";
+        summaryArea.style.display = "block";
+
+        await loadResults();
+
+    } catch (error) {
+        loading.textContent = "Access error: " + error.message;
+    }
+
+});
 
 async function loadResults() {
+
+    if (!authorized) return;
 
     resultsDiv.innerHTML = "Loading results...";
 
     try {
 
-        // Read election status
-        const settingsRef = doc(db, "electionSettings", "current");
-        const settingsSnap = await getDoc(settingsRef);
+        const settingsSnap = await getDoc(
+            doc(db, "electionSettings", "current")
+        );
 
-        if (settingsSnap.exists()) {
-            statusDiv.textContent =
-                "Election Status: " +
-                (settingsSnap.data().status || "Unknown");
-        } else {
-            statusDiv.textContent = "Election settings not found";
-        }
+        document.getElementById("electionStatus").textContent =
+            "Election Status: " +
+            (settingsSnap.exists()
+                ? settingsSnap.data().status
+                : "Unknown");
 
-        // Read candidates
         const candidatesSnap = await getDocs(
             collection(db, "electionCandidates")
         );
 
-        // Read votes
         const votesSnap = await getDocs(
             collection(db, "votes")
         );
 
-        totalVotesDiv.textContent = votesSnap.size;
+        document.getElementById("totalVotes").textContent =
+            votesSnap.size;
 
         const candidates = [];
 
-        candidatesSnap.forEach((item) => {
+        candidatesSnap.forEach(item => {
             const data = item.data();
 
             if (data.active === true) {
@@ -147,46 +201,35 @@ async function loadResults() {
             }
         });
 
-        // Count votes
-        votesSnap.forEach((voteDoc) => {
-
+        votesSnap.forEach(voteDoc => {
             const vote = voteDoc.data();
 
             const candidate = candidates.find(
                 c => c.id === vote.candidateId
             );
 
-            if (candidate) {
-                candidate.votes++;
-            }
-
+            if (candidate) candidate.votes++;
         });
 
-        // Group candidates by position
         const positions = {};
 
         candidates.forEach(candidate => {
-
             if (!positions[candidate.position]) {
                 positions[candidate.position] = [];
             }
-
             positions[candidate.position].push(candidate);
-
         });
 
         resultsDiv.innerHTML = "";
 
         if (candidates.length === 0) {
-            resultsDiv.innerHTML =
-                "<div class='card'>No approved candidates found.</div>";
+            resultsDiv.textContent = "No approved candidates found.";
             return;
         }
 
         Object.keys(positions).forEach(position => {
 
             const group = positions[position];
-
             group.sort((a, b) => b.votes - a.votes);
 
             const positionTotal = group.reduce(
@@ -203,7 +246,7 @@ async function loadResults() {
             group.forEach((candidate, index) => {
 
                 const percentage = positionTotal > 0
-                    ? (candidate.votes / positionTotal) * 100
+                    ? candidate.votes / positionTotal * 100
                     : 0;
 
                 const candidateDiv = document.createElement("div");
@@ -211,8 +254,9 @@ async function loadResults() {
 
                 const name = document.createElement("h3");
                 name.textContent =
-                    (index === 0 && candidate.votes > 0 ? "Leading: " : "") +
-                    candidate.fullName;
+                    (index === 0 && candidate.votes > 0
+                        ? "Leading: "
+                        : "") + candidate.fullName;
 
                 const classText = document.createElement("p");
                 classText.textContent = candidate.className;
@@ -231,18 +275,17 @@ async function loadResults() {
 
                 bar.appendChild(fill);
 
-                candidateDiv.appendChild(name);
-                candidateDiv.appendChild(classText);
-                candidateDiv.appendChild(voteText);
-                candidateDiv.appendChild(bar);
+                candidateDiv.append(
+                    name, classText, voteText, bar
+                );
 
                 card.appendChild(candidateDiv);
 
             });
 
             const total = document.createElement("p");
-            total.textContent = "Total votes in this position: " +
-                positionTotal;
+            total.textContent =
+                "Total votes in this position: " + positionTotal;
 
             card.appendChild(total);
             resultsDiv.appendChild(card);
@@ -250,18 +293,21 @@ async function loadResults() {
         });
 
     } catch (error) {
-
-        console.error(error);
-
-        resultsDiv.innerHTML =
-            "<div class='card'>Error loading results: " +
-            error.message + "</div>";
-
+        resultsDiv.textContent =
+            "Error loading results: " + error.message;
     }
-
 }
 
-loadResults();
+document.getElementById("refreshButton").onclick = loadResults;
+
+document.getElementById("logoutButton").onclick = async () => {
+    await signOut(auth);
+    window.location.reload();
+};
+
+document.getElementById("loginButton").onclick = () => {
+    window.location.href = "login.html";
+};
 
 </script>
 

@@ -3,137 +3,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-    }
-    header {
-      background: #17365d;
-      color: white;
-      padding: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .container { padding: 20px; }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
-      gap: 15px;
-    }
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px #0001;
-    }
-    .card h3 { color: #17365d; }
-    .menu {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
-      gap: 15px;
-      margin-top: 25px;
-    }
-    button {
-      padding: 15px;
-      border: none;
-      border-radius: 7px;
-      background: #17365d;
-      color: white;
-      cursor: pointer;
-      font-size: 15px;
-    }
-    .logout { background: #d62828; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+}
+header {
+  background: #17365d;
+  color: white;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.container { padding: 20px; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  gap: 15px;
+}
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #0001;
+}
+.card h3 { color: #17365d; }
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 15px;
+  margin-top: 25px;
+}
+button {
+  padding: 15px;
+  border: none;
+  border-radius: 7px;
+  background: #17365d;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+.logout { background: #d62828; }
+</style>
 </head>
+
 <body>
 
 <header>
-  <h3>SMART ELECTION ADMIN</h3>
-  <button class="logout" id="logoutBtn">Logout</button>
+<h3>SMART ELECTION ADMIN</h3>
+<button class="logout" id="logoutBtn">Logout</button>
 </header>
 
 <div class="container">
-  <h2>Welcome Administrator</h2>
-  <p>Manage your school student election system.</p>
+<h2>Welcome Administrator</h2>
+<p>Manage your school student election system.</p>
 
-  <div class="cards">
-    <div class="card">
-      <h3 id="students">0</h3>
-      <p>Total Students</p>
-    </div>
-    <div class="card">
-      <h3 id="candidates">0</h3>
-      <p>Total Candidates</p>
-    </div>
-    <div class="card">
-      <h3 id="positions">0</h3>
-      <p>Election Positions</p>
-    </div>
-    <div class="card">
-      <h3>Pending</h3>
-      <p>Election Status</p>
-    </div>
-  </div>
-
-  <h2>Management Menu</h2>
-  <div class="menu">
-    <button onclick="comingSoon('Student Registration')">Student Registration</button>
-    <button onclick="comingSoon('Candidate Registration')">Candidate Registration</button>
-    <button onclick="comingSoon('Election Positions')">Election Positions</button>
-    <button onclick="comingSoon('Manage Elections')">Manage Elections</button>
-    <button onclick="comingSoon('Election Results')">Election Results</button>
-    <button onclick="comingSoon('Reports')">Reports</button>
-  </div>
+<div class="cards">
+<div class="card">
+<h3 id="students">0</h3>
+<p>Total Students</p>
 </div>
 
-<script>
-function comingSoon(name) {
-  alert(name + " module will be available soon!");
-}
-</script>
+<div class="card">
+<h3 id="candidates">0</h3>
+<p>Total Candidates</p>
+</div>
+
+<div class="card">
+<h3 id="positions">0</h3>
+<p>Election Positions</p>
+</div>
+
+<div class="card">
+<h3>Pending</h3>
+<p>Election Status</p>
+</div>
+</div>
+
+<h2>Management Menu</h2>
+
+<div class="menu">
+<button onclick="window.location.href='students.html'">
+Student Registration
+</button>
+
+<button onclick="alert('Candidate Registration coming soon')">
+Candidate Registration
+</button>
+
+<button onclick="alert('Election Positions coming soon')">
+Election Positions
+</button>
+
+<button onclick="alert('Manage Elections coming soon')">
+Manage Elections
+</button>
+
+<button onclick="alert('Election Results coming soon')">
+Election Results
+</button>
+
+<button onclick="alert('Reports coming soon')">
+Reports
+</button>
+</div>
+</div>
 
 <script type="module">
 import { auth, db } from "../firebase.js";
+
 import {
-  onAuthStateChanged,
-  signOut
+onAuthStateChanged,
+signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
 import {
-  doc, getDoc
+doc, getDoc, collection, getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    window.location.href = "login.html";
-    return;
-  }
+if (!user) {
+window.location.href = "login.html";
+return;
+}
 
-  try {
-    const adminRef = doc(db, "admin", user.uid);
-    const adminSnap = await getDoc(adminRef);
+try {
+const adminRef = doc(db, "admin", user.uid);
+const adminSnap = await getDoc(adminRef);
 
-    if (!adminSnap.exists() ||
-        adminSnap.data().role !== "admin" ||
-        adminSnap.data().active !== true) {
-      await signOut(auth);
-      window.location.href = "login.html";
-    }
-  } catch (error) {
-    console.error(error);
-    document.querySelector(".container p").textContent =
-      "Unable to verify administrator. Please try again.";
-  }
+if (!adminSnap.exists() ||
+adminSnap.data().role !== "admin" ||
+adminSnap.data().active !== true) {
+await signOut(auth);
+window.location.href = "login.html";
+return;
+}
+
+const studentsSnap = await getDocs(collection(db, "students"));
+document.getElementById("students").textContent =
+studentsSnap.size;
+
+} catch (error) {
+console.error("Dashboard error:", error);
+document.querySelector(".container p").textContent =
+"ERROR: " + error.message;
+}
 });
 
 document.getElementById("logoutBtn").addEventListener("click", async () => {
-  await signOut(auth);
-  window.location.href = "login.html";
+await signOut(auth);
+window.location.href = "login.html";
 });
 </script>
 

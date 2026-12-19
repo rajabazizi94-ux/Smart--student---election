@@ -1,67 +1,146 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Election Results</title>
+<title>Student Election Results</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background: #eef2f7;
-    margin: 0;
-    padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 15px;
 }
+
 .container {
-    max-width: 900px;
-    margin: auto;
+  max-width: 950px;
+  margin: 20px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.1);
 }
-h1 { text-align: center; color: #17365d; }
+
+h2 {
+  text-align: center;
+  color: #173b67;
+}
+
 .summary {
-    background: #17365d;
-    color: white;
-    padding: 20px;
-    border-radius: 10px;
-    text-align: center;
-    margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
 }
-.card {
-    background: white;
-    padding: 18px;
-    margin-bottom: 15px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px #ccc;
+
+.summary-card {
+  background: #eaf2ff;
+  padding: 18px;
+  border-radius: 9px;
+  text-align: center;
 }
+
+.summary-card h3 {
+  margin: 0 0 10px;
+  color: #345;
+}
+
+.summary-card p {
+  font-size: 25px;
+  font-weight: bold;
+  margin: 0;
+  color: #1769aa;
+}
+
+.position-card {
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  margin: 20px 0;
+  padding: 15px;
+}
+
+.position-card h3 {
+  color: #173b67;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 10px;
+}
+
 .candidate {
-    border-bottom: 1px solid #ddd;
-    padding: 12px 0;
+  background: #f7f9fc;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 7px;
 }
-.bar {
-    background: #ddd;
-    height: 12px;
-    border-radius: 10px;
-    overflow: hidden;
-    margin-top: 7px;
+
+.candidate-name {
+  font-weight: bold;
 }
-.fill {
-    background: #16834a;
-    height: 100%;
+
+.candidate-info {
+  color: #555;
+  font-size: 14px;
+  margin-top: 5px;
 }
-button {
-    padding: 12px 20px;
-    background: #17365d;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    margin: 5px;
+
+.progress {
+  background: #ddd;
+  height: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 10px;
 }
-#results, #summaryArea { display: none; }
-.message {
-    text-align: center;
-    padding: 15px;
+
+.progress-bar {
+  background: #198754;
+  height: 100%;
+}
+
+.leading {
+  color: #198754;
+  font-weight: bold;
+}
+
+button, .link-button {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  font-size: 15px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.blue { background: #1769aa; }
+.red { background: #dc3545; }
+
+#resultsContent {
+  display: none;
+}
+
+#loading {
+  text-align: center;
+  padding: 25px;
+}
+
+#message {
+  text-align: center;
+  color: #dc3545;
+}
+
+.empty {
+  text-align: center;
+  color: #777;
+  padding: 20px;
 }
 </style>
 </head>
@@ -70,29 +149,37 @@ button {
 
 <div class="container">
 
-<h1>STUDENT ELECTION RESULTS</h1>
+<h2>STUDENT ELECTION RESULTS</h2>
 
-<div id="loading" class="message">Checking administrator...</div>
+<div id="loading">Checking admin access...</div>
 
-<div id="accessDenied" class="card" style="display:none;">
-    <h2>Access Denied</h2>
-    <p>Only an authorized administrator can view election results.</p>
-    <button id="loginButton">Admin Login</button>
+<div id="resultsContent">
+
+<div class="summary">
+
+  <div class="summary-card">
+    <h3>Total Votes</h3>
+    <p id="totalVotes">0</p>
+  </div>
+
+  <div class="summary-card">
+    <h3>Election Status</h3>
+    <p id="electionStatus" style="font-size:18px;">Loading...</p>
+  </div>
+
 </div>
 
-<div id="summaryArea">
-    <div class="summary">
-        <h2>Total Votes</h2>
-        <h1 id="totalVotes">0</h1>
-        <p id="electionStatus"></p>
-    </div>
+<div id="message"></div>
 
-    <div id="results"></div>
+<div id="resultsArea"></div>
 
-    <button id="refreshButton">Refresh Results</button>
-    <button id="logoutButton">Logout</button>
+<button id="refreshBtn" class="blue">REFRESH RESULTS</button>
+
+<a href="dashboard.html" class="link-button blue">BACK TO DASHBOARD</a>
+
+<button id="logoutBtn" class="red">LOGOUT</button>
+
 </div>
-
 </div>
 
 <script type="module">
@@ -100,214 +187,285 @@ button {
 import { auth, db } from "../firebase.js";
 
 import {
-    onAuthStateChanged,
-    signOut
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-    collection,
-    getDocs,
-    doc,
-    getDoc
+  collection,
+  getDocs,
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const loading = document.getElementById("loading");
-const accessDenied = document.getElementById("accessDenied");
-const summaryArea = document.getElementById("summaryArea");
-const resultsDiv = document.getElementById("results");
+const resultsContent = document.getElementById("resultsContent");
+const resultsArea = document.getElementById("resultsArea");
+const totalVotesElement = document.getElementById("totalVotes");
+const electionStatusElement = document.getElementById("electionStatus");
+const message = document.getElementById("message");
 
-let authorized = false;
+const refreshBtn = document.getElementById("refreshBtn");
+const logoutBtn = document.getElementById("logoutBtn");
 
-onAuthStateChanged(auth, async (user) => {
+let adminVerified = false;
 
-    authorized = false;
-    summaryArea.style.display = "none";
-    accessDenied.style.display = "none";
-    loading.style.display = "block";
-
-    if (!user) {
-        loading.style.display = "none";
-        accessDenied.style.display = "block";
-        return;
-    }
-
-    try {
-        const adminRef = doc(db, "admin", user.uid);
-        const adminSnap = await getDoc(adminRef);
-
-        if (!adminSnap.exists() ||
-            adminSnap.data().role !== "admin" ||
-            adminSnap.data().active !== true) {
-
-            loading.style.display = "none";
-            accessDenied.style.display = "block";
-            return;
-        }
-
-        authorized = true;
-        loading.style.display = "none";
-        summaryArea.style.display = "block";
-
-        await loadResults();
-
-    } catch (error) {
-        loading.textContent = "Access error: " + error.message;
-    }
-
-});
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
 
 async function loadResults() {
 
-    if (!authorized) return;
+  if (!adminVerified) return;
 
-    resultsDiv.innerHTML = "Loading results...";
+  refreshBtn.disabled = true;
+  message.textContent = "Loading election results...";
+  resultsArea.innerHTML = "";
 
-    try {
+  try {
 
-        const settingsSnap = await getDoc(
-            doc(db, "electionSettings", "current")
-        );
+    // Get election settings
+    const settingsSnap = await getDoc(
+      doc(db, "electionSettings", "current")
+    );
 
-        document.getElementById("electionStatus").textContent =
-            "Election Status: " +
-            (settingsSnap.exists()
-                ? settingsSnap.data().status
-                : "Unknown");
-
-        const candidatesSnap = await getDocs(
-            collection(db, "electionCandidates")
-        );
-
-        const votesSnap = await getDocs(
-            collection(db, "votes")
-        );
-
-        document.getElementById("totalVotes").textContent =
-            votesSnap.size;
-
-        const candidates = [];
-
-        candidatesSnap.forEach(item => {
-            const data = item.data();
-
-            if (data.active === true) {
-                candidates.push({
-                    id: item.id,
-                    fullName: data.fullName || "Unknown",
-                    className: data.className || "",
-                    position: data.position || "Unknown",
-                    votes: 0
-                });
-            }
-        });
-
-        votesSnap.forEach(voteDoc => {
-            const vote = voteDoc.data();
-
-            const candidate = candidates.find(
-                c => c.id === vote.candidateId
-            );
-
-            if (candidate) candidate.votes++;
-        });
-
-        const positions = {};
-
-        candidates.forEach(candidate => {
-            if (!positions[candidate.position]) {
-                positions[candidate.position] = [];
-            }
-            positions[candidate.position].push(candidate);
-        });
-
-        resultsDiv.innerHTML = "";
-
-        if (candidates.length === 0) {
-            resultsDiv.textContent = "No approved candidates found.";
-            return;
-        }
-
-        Object.keys(positions).forEach(position => {
-
-            const group = positions[position];
-            group.sort((a, b) => b.votes - a.votes);
-
-            const positionTotal = group.reduce(
-                (sum, c) => sum + c.votes, 0
-            );
-
-            const card = document.createElement("div");
-            card.className = "card";
-
-            const heading = document.createElement("h2");
-            heading.textContent = position;
-            card.appendChild(heading);
-
-            group.forEach((candidate, index) => {
-
-                const percentage = positionTotal > 0
-                    ? candidate.votes / positionTotal * 100
-                    : 0;
-
-                const candidateDiv = document.createElement("div");
-                candidateDiv.className = "candidate";
-
-                const name = document.createElement("h3");
-                name.textContent =
-                    (index === 0 && candidate.votes > 0
-                        ? "Leading: "
-                        : "") + candidate.fullName;
-
-                const classText = document.createElement("p");
-                classText.textContent = candidate.className;
-
-                const voteText = document.createElement("p");
-                voteText.textContent =
-                    "Votes: " + candidate.votes +
-                    " (" + percentage.toFixed(1) + "%)";
-
-                const bar = document.createElement("div");
-                bar.className = "bar";
-
-                const fill = document.createElement("div");
-                fill.className = "fill";
-                fill.style.width = percentage + "%";
-
-                bar.appendChild(fill);
-
-                candidateDiv.append(
-                    name, classText, voteText, bar
-                );
-
-                card.appendChild(candidateDiv);
-
-            });
-
-            const total = document.createElement("p");
-            total.textContent =
-                "Total votes in this position: " + positionTotal;
-
-            card.appendChild(total);
-            resultsDiv.appendChild(card);
-
-        });
-
-    } catch (error) {
-        resultsDiv.textContent =
-            "Error loading results: " + error.message;
+    if (settingsSnap.exists()) {
+      electionStatusElement.textContent =
+        settingsSnap.data().status || "Not Started";
+    } else {
+      electionStatusElement.textContent = "Not Started";
     }
+
+    // Get candidates
+    const candidatesSnap = await getDocs(
+      collection(db, "electionCandidates")
+    );
+
+    // Get votes
+    const votesSnap = await getDocs(
+      collection(db, "votes")
+    );
+
+    totalVotesElement.textContent = votesSnap.size;
+
+    const positions = {};
+
+    // Add candidates to their positions
+    candidatesSnap.forEach((candidateDoc) => {
+
+      const candidate = candidateDoc.data();
+      const position = candidate.position || "Other";
+
+      if (!positions[position]) {
+        positions[position] = {};
+      }
+
+      positions[position][candidateDoc.id] = {
+        id: candidateDoc.id,
+        name: candidate.fullName || "Unnamed Candidate",
+        className: candidate.className || "",
+        votes: 0
+      };
+
+    });
+
+    // Count votes
+    votesSnap.forEach((voteDoc) => {
+
+      const vote = voteDoc.data();
+      const position = vote.position || "Other";
+      const candidateId = vote.candidateId;
+
+      if (!positions[position]) {
+        positions[position] = {};
+      }
+
+      if (!positions[position][candidateId]) {
+        positions[position][candidateId] = {
+          id: candidateId,
+          name: vote.candidateName || "Unknown Candidate",
+          className: "",
+          votes: 0
+        };
+      }
+
+      positions[position][candidateId].votes++;
+
+    });
+
+    const positionNames = Object.keys(positions);
+
+    if (positionNames.length === 0) {
+      resultsArea.innerHTML =
+        '<p class="empty">No candidates or results available yet.</p>';
+
+      message.textContent = "";
+      return;
+    }
+
+    let output = "";
+
+    positionNames.sort().forEach((position) => {
+
+      const candidates = Object.values(positions[position]);
+
+      candidates.sort((a, b) => b.votes - a.votes);
+
+      const positionTotal = candidates.reduce(
+        (sum, candidate) => sum + candidate.votes,
+        0
+      );
+
+      const highestVotes = Math.max(
+        ...candidates.map(candidate => candidate.votes)
+      );
+
+      output += `
+        <div class="position-card">
+
+          <h3>${escapeHTML(position)}</h3>
+
+          <p><strong>Total votes in this position:</strong>
+          ${positionTotal}</p>
+      `;
+
+      candidates.forEach((candidate) => {
+
+        const percentage = positionTotal > 0
+          ? (candidate.votes / positionTotal) * 100
+          : 0;
+
+        const isLeading =
+          positionTotal > 0 &&
+          candidate.votes === highestVotes;
+
+        output += `
+          <div class="candidate">
+
+            <div class="candidate-name">
+              ${escapeHTML(candidate.name)}
+            </div>
+
+            <div class="candidate-info">
+              Class: ${escapeHTML(candidate.className || "Not specified")}
+            </div>
+
+            <div class="candidate-info">
+              Votes: <strong>${candidate.votes}</strong>
+              (${percentage.toFixed(1)}%)
+            </div>
+
+            ${isLeading
+              ? '<p class="leading">LEADING</p>'
+              : ''
+            }
+
+            <div class="progress">
+              <div class="progress-bar"
+                style="width:${percentage}%">
+              </div>
+            </div>
+
+          </div>
+        `;
+
+      });
+
+      if (positionTotal === 0) {
+        output += '<p class="empty">No votes received yet.</p>';
+      } else if (
+        candidates.filter(c => c.votes === highestVotes).length > 1
+      ) {
+        output += '<p class="leading">There is a tie.</p>';
+      }
+
+      output += "</div>";
+
+    });
+
+    resultsArea.innerHTML = output;
+    message.textContent = "";
+
+  } catch (error) {
+
+    message.textContent =
+      "Unable to load results: " + error.message;
+
+  } finally {
+    refreshBtn.disabled = false;
+  }
+
 }
 
-document.getElementById("refreshButton").onclick = loadResults;
+// Check admin login
+onAuthStateChanged(auth, async (user) => {
 
-document.getElementById("logoutButton").onclick = async () => {
+  adminVerified = false;
+  resultsContent.style.display = "none";
+  loading.style.display = "block";
+
+  if (!user) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  try {
+
+    const adminSnap = await getDoc(
+      doc(db, "admin", user.uid)
+    );
+
+    if (!adminSnap.exists()) {
+      loading.textContent = "Access denied. Admin not found.";
+      return;
+    }
+
+    const adminData = adminSnap.data();
+
+    if (
+      adminData.role !== "admin" ||
+      adminData.active !== true
+    ) {
+      loading.textContent = "Access denied. Not an active admin.";
+      return;
+    }
+
+    adminVerified = true;
+
+    loading.style.display = "none";
+    resultsContent.style.display = "block";
+
+    await loadResults();
+
+  } catch (error) {
+
+    loading.textContent =
+      "Error checking admin: " + error.message;
+
+  }
+
+});
+
+refreshBtn.addEventListener("click", loadResults);
+
+logoutBtn.addEventListener("click", async () => {
+
+  try {
     await signOut(auth);
-    window.location.reload();
-};
+    window.location.replace("login.html");
+  } catch (error) {
+    message.textContent = "Logout failed: " + error.message;
+  }
 
-document.getElementById("loginButton").onclick = () => {
-    window.location.href = "login.html";
-};
+});
 
 </script>
 

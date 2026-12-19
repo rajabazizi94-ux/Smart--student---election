@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Election Results</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 20px;
+}
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+h1 {
+    text-align: center;
+    color: #17365d;
+}
+.summary {
+    background: #17365d;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+.card {
+    background: white;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #ccc;
+}
+.candidate {
+    border-bottom: 1px solid #ddd;
+    padding: 12px 0;
+}
+.bar {
+    background: #ddd;
+    height: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 7px;
+}
+.fill {
+    background: #16834a;
+    height: 100%;
+}
+button {
+    padding: 12px 20px;
+    background: #17365d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.message {
+    text-align: center;
+    padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>STUDENT ELECTION RESULTS</h1>
+
+<div class="summary">
+    <h2>Total Votes</h2>
+    <h1 id="totalVotes">0</h1>
+    <p id="electionStatus">Loading...</p>
+</div>
+
+<div id="results">
+    <div class="message">Loading election results...</div>
+</div>
+
+<button onclick="loadResults()">Refresh Results</button>
+
+</div>
+
+<script type="module">
+
+import { db } from "../firebase.js";
+
+import {
+    collection,
+    getDocs,
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const resultsDiv = document.getElementById("results");
+const totalVotesDiv = document.getElementById("totalVotes");
+const statusDiv = document.getElementById("electionStatus");
+
+async function loadResults() {
+
+    resultsDiv.innerHTML = "Loading results...";
+
+    try {
+
+        // Read election status
+        const settingsRef = doc(db, "electionSettings", "current");
+        const settingsSnap = await getDoc(settingsRef);
+
+        if (settingsSnap.exists()) {
+            statusDiv.textContent =
+                "Election Status: " +
+                (settingsSnap.data().status || "Unknown");
+        } else {
+            statusDiv.textContent = "Election settings not found";
+        }
+
+        // Read candidates
+        const candidatesSnap = await getDocs(
+            collection(db, "electionCandidates")
+        );
+
+        // Read votes
+        const votesSnap = await getDocs(
+            collection(db, "votes")
+        );
+
+        totalVotesDiv.textContent = votesSnap.size;
+
+        const candidates = [];
+
+        candidatesSnap.forEach((item) => {
+            const data = item.data();
+
+            if (data.active === true) {
+                candidates.push({
+                    id: item.id,
+                    fullName: data.fullName || "Unknown",
+                    className: data.className || "",
+                    position: data.position || "Unknown",
+                    votes: 0
+                });
+            }
+        });
+
+        // Count votes
+        votesSnap.forEach((voteDoc) => {
+
+            const vote = voteDoc.data();
+
+            const candidate = candidates.find(
+                c => c.id === vote.candidateId
+            );
+
+            if (candidate) {
+                candidate.votes++;
+            }
+
+        });
+
+        // Group candidates by position
+        const positions = {};
+
+        candidates.forEach(candidate => {
+
+            if (!positions[candidate.position]) {
+                positions[candidate.position] = [];
+            }
+
+            positions[candidate.position].push(candidate);
+
+        });
+
+        resultsDiv.innerHTML = "";
+
+        if (candidates.length === 0) {
+            resultsDiv.innerHTML =
+                "<div class='card'>No approved candidates found.</div>";
+            return;
+        }
+
+        Object.keys(positions).forEach(position => {
+
+            const group = positions[position];
+
+            group.sort((a, b) => b.votes - a.votes);
+
+            const positionTotal = group.reduce(
+                (sum, c) => sum + c.votes, 0
+            );
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const heading = document.createElement("h2");
+            heading.textContent = position;
+            card.appendChild(heading);
+
+            group.forEach((candidate, index) => {
+
+                const percentage = positionTotal > 0
+                    ? (candidate.votes / positionTotal) * 100
+                    : 0;
+
+                const candidateDiv = document.createElement("div");
+                candidateDiv.className = "candidate";
+
+                const name = document.createElement("h3");
+                name.textContent =
+                    (index === 0 && candidate.votes > 0 ? "Leading: " : "") +
+                    candidate.fullName;
+
+                const classText = document.createElement("p");
+                classText.textContent = candidate.className;
+
+                const voteText = document.createElement("p");
+                voteText.textContent =
+                    "Votes: " + candidate.votes +
+                    " (" + percentage.toFixed(1) + "%)";
+
+                const bar = document.createElement("div");
+                bar.className = "bar";
+
+                const fill = document.createElement("div");
+                fill.className = "fill";
+                fill.style.width = percentage + "%";
+
+                bar.appendChild(fill);
+
+                candidateDiv.appendChild(name);
+                candidateDiv.appendChild(classText);
+                candidateDiv.appendChild(voteText);
+                candidateDiv.appendChild(bar);
+
+                card.appendChild(candidateDiv);
+
+            });
+
+            const total = document.createElement("p");
+            total.textContent = "Total votes in this position: " +
+                positionTotal;
+
+            card.appendChild(total);
+            resultsDiv.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        resultsDiv.innerHTML =
+            "<div class='card'>Error loading results: " +
+            error.message + "</div>";
+
+    }
+
+}
+
+loadResults();
+
+</script>
+
+</body>
+</html>

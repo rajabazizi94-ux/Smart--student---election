@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,7 +44,6 @@ h2 { text-align: center; color: #173b67; }
 .summary-card p {
   font-size: 24px;
   font-weight: bold;
-  margin: 8px;
   color: #1769aa;
 }
 
@@ -56,8 +56,6 @@ h2 { text-align: center; color: #173b67; }
 
 .position-card h3 {
   color: #173b67;
-  border-bottom: 1px solid #ddd;
-  padding-bottom: 10px;
 }
 
 .candidate {
@@ -112,33 +110,11 @@ button, .link-button {
 .red { background: #dc3545; }
 
 #resultsContent { display: none; }
-
-#loading {
-  text-align: center;
-  padding: 25px;
-}
-
-#message {
-  text-align: center;
-  color: #dc3545;
-}
-
-.empty {
-  text-align: center;
-  color: #777;
-}
+#loading { text-align: center; padding: 25px; }
+#message { text-align: center; color: #dc3545; }
 
 @media print {
-  body { background: white; padding: 0; }
-  .container {
-    max-width: 100%;
-    box-shadow: none;
-    margin: 0;
-  }
   .no-print { display: none !important; }
-  .position-card, .candidate {
-    break-inside: avoid;
-  }
 }
 </style>
 </head>
@@ -165,7 +141,7 @@ button, .link-button {
 
   <div class="summary-card">
     <h3>Election Status</h3>
-    <p id="electionStatus" style="font-size:18px">Loading...</p>
+    <p id="electionStatus">Loading...</p>
   </div>
 </div>
 
@@ -174,7 +150,7 @@ button, .link-button {
 <div id="resultsArea"></div>
 
 <p style="text-align:center;margin-top:30px">
-  Student Election Management System
+Student Election Management System
 </p>
 
 </div>
@@ -182,14 +158,16 @@ button, .link-button {
 <div id="message" class="no-print"></div>
 
 <div class="no-print">
-  <button id="pdfBtn" class="green">DOWNLOAD RESULTS PDF</button>
-  <button id="refreshBtn" class="blue">REFRESH RESULTS</button>
-  <a href="dashboard.html" class="link-button blue">BACK TO DASHBOARD</a>
-  <button id="logoutBtn" class="red">LOGOUT</button>
+<button id="pdfBtn" class="green">DOWNLOAD RESULTS PDF</button>
+<button id="refreshBtn" class="blue">REFRESH RESULTS</button>
+<a href="dashboard.html" class="link-button blue">BACK TO DASHBOARD</a>
+<button id="logoutBtn" class="red">LOGOUT</button>
 </div>
 
 </div>
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script type="module">
 
@@ -246,11 +224,8 @@ async function loadResults() {
       doc(db, "electionSettings", "current")
     );
 
-    let settings = {};
-
-    if (settingsSnap.exists()) {
-      settings = settingsSnap.data();
-    }
+    const settings = settingsSnap.exists()
+      ? settingsSnap.data() : {};
 
     electionNameElement.textContent =
       settings.electionName || "Student Government Election";
@@ -273,13 +248,11 @@ async function loadResults() {
     candidatesSnap.forEach(candidateDoc => {
 
       const candidate = candidateDoc.data();
-
       const position = candidate.position || "Other";
 
       if (!positions[position]) positions[position] = {};
 
       positions[position][candidateDoc.id] = {
-        id: candidateDoc.id,
         name: candidate.fullName || "Unnamed Candidate",
         className: candidate.className || "",
         votes: 0
@@ -297,7 +270,6 @@ async function loadResults() {
 
       if (!positions[position][candidateId]) {
         positions[position][candidateId] = {
-          id: candidateId,
           name: vote.candidateName || "Unknown Candidate",
           className: "",
           votes: 0
@@ -308,18 +280,9 @@ async function loadResults() {
 
     });
 
-    const positionNames = Object.keys(positions).sort();
-
-    if (positionNames.length === 0) {
-      resultsArea.innerHTML =
-        '<p class="empty">No candidates or results available.</p>';
-      message.textContent = "";
-      return;
-    }
-
     let output = "";
 
-    positionNames.forEach(position => {
+    Object.keys(positions).sort().forEach(position => {
 
       const candidates = Object.values(positions[position]);
 
@@ -334,53 +297,39 @@ async function loadResults() {
       );
 
       output += `
-        <div class="position-card">
-          <h3>${escapeHTML(position)}</h3>
-          <p><strong>Total votes in this position:</strong>
-          ${positionTotal}</p>
+      <div class="position-card">
+        <h3>${escapeHTML(position)}</h3>
+        <p><strong>Total votes in this position:</strong> ${positionTotal}</p>
       `;
 
       candidates.forEach(candidate => {
 
-        const percentage = positionTotal > 0
-          ? candidate.votes / positionTotal * 100
-          : 0;
+        const percentage = positionTotal
+          ? candidate.votes / positionTotal * 100 : 0;
 
-        const leading =
-          positionTotal > 0 &&
+        const leading = positionTotal > 0 &&
           candidate.votes === highestVotes;
 
         output += `
-          <div class="candidate">
-            <div class="candidate-name">
-              ${escapeHTML(candidate.name)}
-            </div>
-
-            <div class="candidate-info">
-              Class: ${escapeHTML(candidate.className || "Not specified")}
-            </div>
-
-            <div class="candidate-info">
-              Votes: <strong>${candidate.votes}</strong>
-              (${percentage.toFixed(1)}%)
-            </div>
-
-            ${leading ? '<p class="leading">LEADING</p>' : ''}
-
-            <div class="progress">
-              <div class="progress-bar"
-              style="width:${percentage}%"></div>
-            </div>
+        <div class="candidate">
+          <div class="candidate-name">${escapeHTML(candidate.name)}</div>
+          <div class="candidate-info">Class: ${escapeHTML(candidate.className || "Not specified")}</div>
+          <div class="candidate-info">
+            Votes: <strong>${candidate.votes}</strong>
+            (${percentage.toFixed(1)}%)
           </div>
+          ${leading ? '<p class="leading">LEADING</p>' : ''}
+          <div class="progress">
+            <div class="progress-bar" style="width:${percentage}%"></div>
+          </div>
+        </div>
         `;
 
       });
 
       if (positionTotal === 0) {
-        output += '<p class="empty">No votes received yet.</p>';
-      } else if (
-        candidates.filter(c => c.votes === highestVotes).length > 1
-      ) {
+        output += '<p>No votes received yet.</p>';
+      } else if (candidates.filter(c => c.votes === highestVotes).length > 1) {
         output += '<p class="leading">TIE - EQUAL VOTES</p>';
       }
 
@@ -388,20 +337,19 @@ async function loadResults() {
 
     });
 
-    resultsArea.innerHTML = output;
+    resultsArea.innerHTML = output ||
+      '<p>No candidates or results available.</p>';
+
     message.textContent = "";
 
   } catch (error) {
-
     message.textContent = "Unable to load results: " + error.message;
-
   } finally {
     refreshBtn.disabled = false;
     pdfBtn.disabled = false;
   }
 }
 
-// Admin authentication
 onAuthStateChanged(auth, async user => {
 
   adminVerified = false;
@@ -415,9 +363,7 @@ onAuthStateChanged(auth, async user => {
 
   try {
 
-    const adminSnap = await getDoc(
-      doc(db, "admin", user.uid)
-    );
+    const adminSnap = await getDoc(doc(db, "admin", user.uid));
 
     if (!adminSnap.exists()) {
       loading.textContent = "Access denied.";
@@ -426,10 +372,7 @@ onAuthStateChanged(auth, async user => {
 
     const adminData = adminSnap.data();
 
-    if (
-      adminData.role !== "admin" ||
-      adminData.active !== true
-    ) {
+    if (adminData.role !== "admin" || adminData.active !== true) {
       loading.textContent = "Access denied.";
       return;
     }
@@ -446,67 +389,59 @@ onAuthStateChanged(auth, async user => {
 
 });
 
-// Download PDF
-pdfBtn.addEventListener("click", async () => {
+// PDF download
+pdfBtn.addEventListener("click", () => {
 
   if (!adminVerified) return;
 
-  pdfBtn.disabled = true;
-  message.textContent = "Preparing PDF...";
-
   try {
 
-    const { jsPDF } = await import(
-      "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
-    );
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      throw new Error("PDF library has not loaded. Check internet connection.");
+    }
 
-    const docPDF = new jsPDF();
+    const jsPDF = window.jspdf.jsPDF;
+    const pdf = new jsPDF();
 
     let y = 20;
 
-    function writeLine(text, size = 11, bold = false) {
+    function addLine(text, size = 11, bold = false) {
 
       if (y > 275) {
-        docPDF.addPage();
+        pdf.addPage();
         y = 20;
       }
 
-      docPDF.setFont("helvetica", bold ? "bold" : "normal");
-      docPDF.setFontSize(size);
-      docPDF.text(String(text), 15, y);
+      pdf.setFont("helvetica", bold ? "bold" : "normal");
+      pdf.setFontSize(size);
+      pdf.text(String(text), 15, y);
       y += size * 0.55 + 3;
+
     }
 
-    writeLine("STUDENT ELECTION RESULTS", 18, true);
-    writeLine(electionNameElement.textContent, 12, true);
-    writeLine("Election Status: " + electionStatusElement.textContent);
-    writeLine("Total Votes: " + totalVotesElement.textContent);
-    writeLine("Date: " + new Date().toLocaleDateString());
+    addLine("STUDENT ELECTION RESULTS", 18, true);
+    addLine(electionNameElement.textContent, 12, true);
+    addLine("Election Status: " + electionStatusElement.textContent);
+    addLine("Total Votes: " + totalVotesElement.textContent);
+    addLine("Date: " + new Date().toLocaleDateString());
     y += 5;
 
-    const positionCards = resultsArea.querySelectorAll(".position-card");
+    document.querySelectorAll(".position-card").forEach(card => {
 
-    positionCards.forEach(card => {
+      addLine(card.querySelector("h3").textContent, 14, true);
 
-      writeLine(card.querySelector("h3").textContent, 14, true);
-
-      const total = card.querySelector("p").textContent;
-      writeLine(total, 10);
+      addLine(card.querySelector("p").textContent, 10);
 
       card.querySelectorAll(".candidate").forEach(candidate => {
 
-        const name = candidate.querySelector(".candidate-name").textContent.trim();
+        addLine(candidate.querySelector(".candidate-name").textContent.trim(), 11, true);
 
-        const details = Array.from(
-          candidate.querySelectorAll(".candidate-info")
-        ).map(el => el.textContent.trim());
-
-        writeLine(name, 11, true);
-
-        details.forEach(detail => writeLine(detail, 10));
+        candidate.querySelectorAll(".candidate-info").forEach(info => {
+          addLine(info.textContent.trim(), 10);
+        });
 
         if (candidate.querySelector(".leading")) {
-          writeLine("LEADING", 10, true);
+          addLine("LEADING", 10, true);
         }
 
         y += 2;
@@ -517,18 +452,14 @@ pdfBtn.addEventListener("click", async () => {
 
     });
 
-    writeLine("Generated by Student Election Management System", 9);
+    addLine("Generated by Student Election Management System", 9);
 
-    docPDF.save("Student_Election_Results.pdf");
+    pdf.save("Student_Election_Results.pdf");
 
-    message.textContent = "PDF prepared successfully.";
+    message.textContent = "PDF downloaded successfully.";
 
   } catch (error) {
-
     message.textContent = "PDF error: " + error.message;
-
-  } finally {
-    pdfBtn.disabled = false;
   }
 
 });

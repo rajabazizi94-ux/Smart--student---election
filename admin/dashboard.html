@@ -1,165 +1,316 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard</title>
+<title>Smart Election Admin Dashboard</title>
 
 <style>
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f1f5f9;
+  color: #1e293b;
 }
+
 header {
   background: #17365d;
   color: white;
-  padding: 18px;
+  padding: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
-.container { padding: 20px; }
-.cards {
+
+header h3 { margin: 0; }
+
+.container {
+  padding: 20px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.cards, .menu {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
   gap: 15px;
+  margin-top: 20px;
 }
+
 .card {
   background: white;
   padding: 20px;
   border-radius: 10px;
   box-shadow: 0 2px 8px #0001;
 }
-.card h3 { color: #17365d; }
-.menu {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
-  gap: 15px;
-  margin-top: 25px;
+
+.card h2 {
+  color: #17365d;
+  margin: 5px 0;
 }
+
 button {
-  padding: 15px;
+  padding: 14px;
   border: none;
   border-radius: 7px;
   background: #17365d;
   color: white;
   cursor: pointer;
   font-size: 15px;
+  width: 100%;
 }
-.logout { background: #d62828; }
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.logout { background: #d62828; width: auto; }
+
+.start { background: #16803c; }
+.stop { background: #d62828; }
+
+.status-box {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 20px;
+  box-shadow: 0 2px 8px #0001;
+}
+
+#message {
+  margin-top: 15px;
+  font-weight: bold;
+}
+
 </style>
 </head>
 
 <body>
 
 <header>
-<h3>SMART ELECTION ADMIN</h3>
-<button class="logout" id="logoutBtn">Logout</button>
+  <h3>SMART STUDENT ELECTION</h3>
+  <button class="logout" id="logoutBtn">Logout</button>
 </header>
 
 <div class="container">
+
 <h2>Welcome Administrator</h2>
 <p>Manage your school student election system.</p>
 
 <div class="cards">
-<div class="card">
-<h3 id="students">0</h3>
-<p>Total Students</p>
+
+  <div class="card">
+    <h2 id="students">0</h2>
+    <p>Total Students</p>
+  </div>
+
+  <div class="card">
+    <h2 id="candidates">0</h2>
+    <p>Candidate Applications</p>
+  </div>
+
+  <div class="card">
+    <h2 id="positions">0</h2>
+    <p>Election Positions</p>
+  </div>
+
 </div>
 
-<div class="card">
-<h3 id="candidates">0</h3>
-<p>Total Candidates</p>
-</div>
+<div class="status-box">
+  <h2>Election Management</h2>
 
-<div class="card">
-<h3 id="positions">0</h3>
-<p>Election Positions</p>
-</div>
+  <p><b>Election Name:</b> <span id="electionName">Loading...</span></p>
 
-<div class="card">
-<h3>Pending</h3>
-<p>Election Status</p>
-</div>
+  <p><b>Election Status:</b> <span id="electionStatus">Loading...</span></p>
+
+  <button class="start" id="startBtn" disabled>
+    START ELECTION
+  </button>
+
+  <br><br>
+
+  <button class="stop" id="stopBtn" disabled>
+    STOP ELECTION
+  </button>
+
+  <p id="message"></p>
 </div>
 
 <h2>Management Menu</h2>
 
 <div class="menu">
-<button onclick="window.location.href='students.html'">
-Student Registration
-</button>
 
-<button onclick="alert('Candidate Registration coming soon')">
-Candidate Registration
-</button>
+  <button onclick="location.href='students.html'">
+    Student Registration
+  </button>
 
-<button onclick="alert('Election Positions coming soon')">
-Election Positions
-</button>
+  <button onclick="location.href='candidates.html'">
+    Manage Candidates
+  </button>
 
-<button onclick="alert('Manage Elections coming soon')">
-Manage Elections
-</button>
+  <button onclick="location.href='candidate-application.html'">
+    Candidate Application
+  </button>
 
-<button onclick="alert('Election Results coming soon')">
-Election Results
-</button>
+  <button onclick="location.href='voting-login.html'">
+    Voting Page
+  </button>
 
-<button onclick="alert('Reports coming soon')">
-Reports
-</button>
 </div>
 </div>
 
 <script type="module">
+
 import { auth, db } from "../firebase.js";
 
 import {
-onAuthStateChanged,
-signOut
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-doc, getDoc, collection, getDocs
+  doc,
+  getDoc,
+  collection,
+  getDocs,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
+const studentsEl = document.getElementById("students");
+const candidatesEl = document.getElementById("candidates");
+const positionsEl = document.getElementById("positions");
+const electionNameEl = document.getElementById("electionName");
+const electionStatusEl = document.getElementById("electionStatus");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const messageEl = document.getElementById("message");
+
+const settingRef = doc(db, "electionSettings", "current");
+
+let adminVerified = false;
+
+async function loadDashboard() {
+
+  const studentsSnap = await getDocs(collection(db, "students"));
+  studentsEl.textContent = studentsSnap.size;
+
+  const candidatesSnap = await getDocs(collection(db, "candidateApplications"));
+  candidatesEl.textContent = candidatesSnap.size;
+
+  const positionList = new Set();
+
+  candidatesSnap.forEach(item => {
+    const position = item.data().position;
+    if (position) {
+      positionList.add(position.trim().toLowerCase());
+    }
+  });
+
+  positionsEl.textContent = positionList.size;
+
+  const settingsSnap = await getDoc(settingRef);
+
+  if (settingsSnap.exists()) {
+    const data = settingsSnap.data();
+
+    electionNameEl.textContent = data.electionName || "Student Election";
+    electionStatusEl.textContent = data.status || "Not Started";
+
+    startBtn.disabled = !adminVerified || data.status === "Ongoing";
+    stopBtn.disabled = !adminVerified || data.status !== "Ongoing";
+
+  } else {
+    electionNameEl.textContent = "Not configured";
+    electionStatusEl.textContent = "Not configured";
+    startBtn.disabled = true;
+    stopBtn.disabled = true;
+  }
+}
+
 onAuthStateChanged(auth, async (user) => {
-if (!user) {
-window.location.href = "login.html";
-return;
-}
 
-try {
-const adminRef = doc(db, "admin", user.uid);
-const adminSnap = await getDoc(adminRef);
+  if (!user) {
+    location.href = "login.html";
+    return;
+  }
 
-if (!adminSnap.exists() ||
-adminSnap.data().role !== "admin" ||
-adminSnap.data().active !== true) {
-await signOut(auth);
-window.location.href = "login.html";
-return;
-}
+  try {
 
-const studentsSnap = await getDocs(collection(db, "students"));
-document.getElementById("students").textContent =
-studentsSnap.size;
+    const adminSnap = await getDoc(doc(db, "admin", user.uid));
 
-} catch (error) {
-console.error("Dashboard error:", error);
-document.querySelector(".container p").textContent =
-"ERROR: " + error.message;
-}
+    if (!adminSnap.exists() ||
+        adminSnap.data().role !== "admin" ||
+        adminSnap.data().active !== true) {
+
+      await signOut(auth);
+      location.href = "login.html";
+      return;
+    }
+
+    adminVerified = true;
+    await loadDashboard();
+
+  } catch (error) {
+    messageEl.textContent = "ERROR: " + error.message;
+  }
+
+});
+
+startBtn.addEventListener("click", async () => {
+
+  if (!adminVerified) return;
+
+  try {
+    startBtn.disabled = true;
+    messageEl.textContent = "Starting election...";
+
+    await updateDoc(settingRef, {
+      status: "Ongoing"
+    });
+
+    messageEl.textContent = "Election status updated.";
+    await loadDashboard();
+
+  } catch (error) {
+    messageEl.textContent = "ERROR: " + error.message;
+    startBtn.disabled = false;
+  }
+
+});
+
+stopBtn.addEventListener("click", async () => {
+
+  if (!adminVerified) return;
+
+  try {
+    stopBtn.disabled = true;
+    messageEl.textContent = "Stopping election...";
+
+    await updateDoc(settingRef, {
+      status: "Stopped"
+    });
+
+    messageEl.textContent = "Election stopped.";
+    await loadDashboard();
+
+  } catch (error) {
+    messageEl.textContent = "ERROR: " + error.message;
+    stopBtn.disabled = false;
+  }
+
 });
 
 document.getElementById("logoutBtn").addEventListener("click", async () => {
-await signOut(auth);
-window.location.href = "login.html";
+  await signOut(auth);
+  location.href = "login.html";
 });
+
 </script>
 
 </body>

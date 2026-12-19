@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Voting Login</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 420px;
+  margin: 70px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+}
+h2 {
+  color: #17365d;
+  text-align: center;
+}
+p {
+  text-align: center;
+  color: #555;
+}
+input, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin-top: 12px;
+  font-size: 16px;
+}
+button {
+  background: #17365d;
+  color: white;
+  border: none;
+  border-radius: 6px;
+}
+button:disabled {
+  opacity: 0.6;
+}
+#message {
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>STUDENT VOTING</h2>
+
+<p>Enter your Admission Number to continue.</p>
+
+<form id="loginForm">
+
+<input
+  id="admissionNo"
+  type="text"
+  placeholder="Admission Number"
+  required
+>
+
+<button id="loginBtn" type="submit">
+CONTINUE TO VOTE
+</button>
+
+</form>
+
+<p id="message"></p>
+
+</div>
+
+<script type="module">
+
+import { db } from "../firebase.js";
+
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const form = document.getElementById("loginForm");
+const admissionInput = document.getElementById("admissionNo");
+const message = document.getElementById("message");
+const loginBtn = document.getElementById("loginBtn");
+
+form.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const admissionNo = admissionInput.value
+    .trim()
+    .toUpperCase();
+
+  if (!admissionNo || admissionNo.includes("/")) {
+    message.style.color = "red";
+    message.textContent = "Enter a valid Admission Number.";
+    return;
+  }
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = "CHECKING...";
+
+  try {
+
+    const voterRef = doc(db, "voterAccess", admissionNo);
+    const voterDoc = await getDoc(voterRef);
+
+    if (!voterDoc.exists() ||
+        voterDoc.data().active !== true) {
+
+      message.style.color = "red";
+      message.textContent =
+        "Admission Number not found or inactive.";
+
+      return;
+    }
+
+    // Temporary navigation only.
+    // This is NOT secure identity verification.
+    sessionStorage.setItem(
+      "votingAdmissionNo",
+      admissionNo
+    );
+
+    message.style.color = "green";
+    message.textContent = "Admission Number found.";
+
+    window.location.href = "voting.html";
+
+  } catch (error) {
+
+    message.style.color = "red";
+    message.textContent =
+      "ERROR: " + error.message;
+
+  } finally {
+
+    loginBtn.disabled = false;
+    loginBtn.textContent = "CONTINUE TO VOTE";
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>

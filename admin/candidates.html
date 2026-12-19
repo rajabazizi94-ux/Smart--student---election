@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candidate Management</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  padding: 15px;
+}
+.container {
+  max-width: 950px;
+  margin: auto;
+}
+h2 {
+  color: #173b70;
+  text-align: center;
+}
+.card {
+  background: white;
+  padding: 18px;
+  margin-bottom: 15px;
+  border-radius: 9px;
+  box-shadow: 0 2px 6px #0001;
+}
+button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  margin: 5px 3px;
+}
+.approve { background: #168447; }
+.reject { background: #c62828; }
+.back { background: #173b70; }
+#message {
+  text-align: center;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Candidate Management</h2>
+
+<button class="back" onclick="location.href='dashboard.html'">
+Back to Dashboard
+</button>
+
+<p id="message">Loading applications...</p>
+<div id="applications"></div>
+</div>
+
+<script type="module">
+import { auth, db } from "../firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  doc, getDoc, collection, getDocs,
+  updateDoc, query, orderBy
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const message = document.getElementById("message");
+const container = document.getElementById("applications");
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    location.href = "login.html";
+    return;
+  }
+
+  try {
+    const adminSnap = await getDoc(doc(db, "admin", user.uid));
+
+    if (!adminSnap.exists() ||
+        adminSnap.data().role !== "admin" ||
+        adminSnap.data().active !== true) {
+      message.textContent = "Unauthorized access.";
+      return;
+    }
+
+    await loadApplications();
+
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  }
+});
+
+async function loadApplications() {
+  try {
+    const q = query(
+      collection(db, "candidateApplications"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snapshot = await getDocs(q);
+    container.innerHTML = "";
+
+    if (snapshot.empty) {
+      message.textContent = "No candidate applications found.";
+      return;
+    }
+
+    message.textContent = "Total Applications: " + snapshot.size;
+
+    snapshot.forEach((item) => {
+      const data = item.data();
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = data.fullName || "Unnamed candidate";
+      card.appendChild(heading);
+
+      const fields = [
+        ["Admission Number", data.admissionNo],
+        ["Class", data.className],
+        ["Position", data.position],
+        ["Reason", data.reason],
+        ["Leadership Goals", data.goals],
+        ["Status", data.status]
+      ];
+
+      fields.forEach(([label, value]) => {
+        const p = document.createElement("p");
+        p.textContent = label + ": " + (value || "-");
+        card.appendChild(p);
+      });
+
+      if (data.status === "Pending") {
+        const approve = document.createElement("button");
+        approve.className = "approve";
+        approve.textContent = "Approve";
+
+        approve.onclick = () =>
+          updateStatus(item.id, "Approved");
+
+        const reject = document.createElement("button");
+        reject.className = "reject";
+        reject.textContent = "Reject";
+
+        reject.onclick = () =>
+          updateStatus(item.id, "Rejected");
+
+        card.append(approve, reject);
+      }
+
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    message.textContent = "Error loading applications: " + error.message;
+  }
+}
+
+async function updateStatus(id, status) {
+  if (!confirm("Are you sure you want to " + status + " this application?")) {
+    return;
+  }
+
+  try {
+    await updateDoc(doc(db, "candidateApplications", id), {
+      status: status
+    });
+
+    alert("Application " + status + " successfully.");
+    await loadApplications();
+
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
+}
+</script>
+</body>
+</html>

@@ -81,7 +81,7 @@
         const result = await signInWithEmailAndPassword(auth, email, password);
         message.textContent = "Checking admin permission...";
 
-        const adminRef = doc(db, "admins", result.user.uid);
+        const adminRef = doc(db, "admin", result.user.uid);
         const adminSnap = await getDoc(adminRef);
 
         if (!adminSnap.exists()) {

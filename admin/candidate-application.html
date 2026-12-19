@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candidate Application</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  padding: 15px;
+}
+.container {
+  max-width: 550px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 10px;
+}
+h2 {
+  text-align: center;
+  color: #173b70;
+}
+label {
+  display: block;
+  margin-top: 14px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  background: #173b70;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+}
+#message {
+  margin-top: 15px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Student Candidate Application</h2>
+<p>Fill in the form below to apply for a school leadership position.</p>
+
+<form id="candidateForm">
+
+<label>Admission Number</label>
+<input id="admissionNo" required>
+
+<label>Full Name</label>
+<input id="fullName" required>
+
+<label>Class</label>
+<select id="className" required>
+<option value="">Select Class</option>
+<option>Form One</option>
+<option>Form Two</option>
+<option>Form Three</option>
+<option>Form Four</option>
+<option>Form Five</option>
+<option>Form Six</option>
+</select>
+
+<label>Position Applying For</label>
+<input id="position" placeholder="Enter the position you want" required>
+
+<label>Why do you want this position?</label>
+<textarea id="reason" rows="4" required></textarea>
+
+<label>Your Leadership Goals</label>
+<textarea id="goals" rows="4" required></textarea>
+
+<button type="submit">Submit Application</button>
+</form>
+
+<p id="message"></p>
+</div>
+
+<script type="module">
+import { db } from "../firebase.js";
+import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const form = document.getElementById("candidateForm");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  message.textContent = "Submitting application...";
+
+  try {
+    await addDoc(collection(db, "candidateApplications"), {
+      admissionNo: document.getElementById("admissionNo").value.trim(),
+      fullName: document.getElementById("fullName").value.trim(),
+      className: document.getElementById("className").value,
+      position: document.getElementById("position").value.trim(),
+      reason: document.getElementById("reason").value.trim(),
+      goals: document.getElementById("goals").value.trim(),
+      status: "Pending",
+      createdAt: serverTimestamp()
+    });
+
+    message.textContent = "Application submitted successfully!";
+    message.style.color = "green";
+    form.reset();
+
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+    message.style.color = "red";
+  }
+});
+</script>
+</body>
+</html>

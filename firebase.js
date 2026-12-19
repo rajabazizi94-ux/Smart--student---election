@@ -12,7 +12,7 @@ import {
 // Weka Firebase configuration yako hapa
 const firebaseConfig = {
     // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+= {
   apiKey: "AIzaSyCSxdzsMbaVH3HckgPRJ2SkLqXVeRL2zvc",
   authDomain: "smart-student-election.firebaseapp.com",
   projectId: "smart-student-election",

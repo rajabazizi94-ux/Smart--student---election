@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -43,15 +41,31 @@ header {
   margin-top: 10px;
   border-radius: 7px;
 }
+.voteBtn {
+  background: #16803c;
+  color: white;
+  border: 0;
+  padding: 12px;
+  width: 100%;
+  border-radius: 6px;
+  font-size: 16px;
+  margin-top: 8px;
+}
+.voteBtn:disabled {
+  opacity: .5;
+}
 #message {
   text-align: center;
+  font-weight: bold;
+}
+.notice {
+  color: #16803c;
   font-weight: bold;
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
 <header>
@@ -67,7 +81,6 @@ header {
 </div>
 
 <p id="message">Loading...</p>
-
 <div id="candidateList"></div>
 
 </div>
@@ -82,10 +95,13 @@ import {
   doc,
   getDoc,
   query,
-  where
+  where,
+  setDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const admissionNo = sessionStorage.getItem("votingAdmissionNo");
+const admissionNo =
+  (sessionStorage.getItem("votingAdmissionNo") || "").trim().toUpperCase();
 
 const admissionEl = document.getElementById("admission");
 const nameEl = document.getElementById("studentName");
@@ -101,10 +117,9 @@ if (!admissionNo) {
 }
 
 async function loadPage() {
-
   try {
 
-    // Find the exact student by Admission Number
+    // Tafuta mwanafunzi kwa Admission Number
     const studentQuery = query(
       collection(db, "students"),
       where("admissionNo", "==", admissionNo)
@@ -115,30 +130,31 @@ async function loadPage() {
     if (studentSnapshot.empty) {
       nameEl.textContent = "Student not found";
       classEl.textContent = "-";
-      messageEl.textContent = "Admission Number not found in student records.";
+      messageEl.textContent = "Admission Number haijapatikana.";
       return;
     }
 
     if (studentSnapshot.size > 1) {
       nameEl.textContent = "Duplicate Admission Number";
-      messageEl.textContent = "Contact the school administrator.";
+      messageEl.textContent = "Wasiliana na msimamizi.";
       return;
     }
 
     const student = studentSnapshot.docs[0].data();
-
     nameEl.textContent = student.fullName || "-";
     classEl.textContent = student.className || "-";
 
-    // Check election status
-    const settings = await getDoc(doc(db, "electionSettings", "current"));
+    // Hakiki hali ya uchaguzi
+    const settings = await getDoc(
+      doc(db, "electionSettings", "current")
+    );
 
     if (!settings.exists() || settings.data().status !== "Ongoing") {
       messageEl.textContent = "Election has not started or is stopped.";
       return;
     }
 
-    // Load approved candidates only
+    // Pakua wagombea
     const candidateSnapshot = await getDocs(
       collection(db, "electionCandidates")
     );
@@ -146,33 +162,32 @@ async function loadPage() {
     const groups = {};
 
     candidateSnapshot.forEach((item) => {
-
       const data = item.data();
 
       if (data.active !== true) return;
 
       const position = (data.position || "Other").trim();
 
-      if (!groups[position]) {
-        groups[position] = [];
-      }
+      if (!groups[position]) groups[position] = [];
 
-      groups[position].push(data);
-
+      groups[position].push({
+        id: item.id,
+        ...data
+      });
     });
 
     listEl.innerHTML = "";
 
-    const positions = Object.keys(groups);
+    const positions = Object.keys(groups).sort();
 
     if (positions.length === 0) {
       messageEl.textContent = "No approved candidates available.";
       return;
     }
 
-    messageEl.textContent = "Approved candidates are listed below.";
+    messageEl.textContent = "Chagua mgombea mmoja kwa kila nafasi.";
 
-    positions.sort().forEach((position) => {
+    for (const position of positions) {
 
       const card = document.createElement("div");
       card.className = "card";
@@ -181,6 +196,18 @@ async function loadPage() {
       heading.className = "position";
       heading.textContent = position;
       card.appendChild(heading);
+
+      // Kila Admission Number ina kura moja kwa nafasi hii
+      const voteId = admissionNo + "__" + position;
+      const voteRef = doc(db, "votes", voteId);
+      const existingVote = await getDoc(voteRef);
+
+      if (existingVote.exists()) {
+        const done = document.createElement("p");
+        done.className = "notice";
+        done.textContent = "Umeshapiga kura katika nafasi hii.";
+        card.appendChild(done);
+      }
 
       groups[position].forEach((candidate) => {
 
@@ -195,23 +222,79 @@ async function loadPage() {
           "Class: " + (candidate.className || "-");
 
         item.append(candidateName, candidateClass);
-        card.appendChild(item);
 
+        if (!existingVote.exists()) {
+          const voteButton = document.createElement("button");
+          voteButton.className = "voteBtn";
+          voteButton.textContent = "VOTE";
+
+          voteButton.addEventListener("click", async () => {
+
+            const confirmed = confirm(
+              "Una uhakika unataka kumpigia kura " +
+              candidate.fullName + " kwa nafasi ya " + position + "?"
+            );
+
+            if (!confirmed) return;
+
+            voteButton.disabled = true;
+            voteButton.textContent = "Inahifadhi kura...";
+
+            try {
+
+              // Hakiki kama uchaguzi bado unaendelea
+              const latestSettings = await getDoc(
+                doc(db, "electionSettings", "current")
+              );
+
+              if (!latestSettings.exists() ||
+                  latestSettings.data().status !== "Ongoing") {
+                throw new Error("Uchaguzi umesimamishwa.");
+              }
+
+              // Hakiki kama kura tayari ipo
+              const checkVote = await getDoc(voteRef);
+
+              if (checkVote.exists()) {
+                throw new Error("Tayari umepiga kura katika nafasi hii.");
+              }
+
+              await setDoc(voteRef, {
+                admissionNo: admissionNo,
+                position: position,
+                candidateId: candidate.id,
+                candidateName: candidate.fullName || "",
+                createdAt: serverTimestamp()
+              });
+
+              messageEl.textContent = "Kura yako imehifadhiwa!";
+              messageEl.className = "notice";
+
+              await loadPage();
+              return;
+
+            } catch (error) {
+              alert("Kura haijahifadhiwa: " + error.message);
+              voteButton.disabled = false;
+              voteButton.textContent = "VOTE";
+            }
+
+          });
+
+          item.appendChild(voteButton);
+        }
+
+        card.appendChild(item);
       });
 
       listEl.appendChild(card);
-
-    });
+    }
 
   } catch (error) {
-
     messageEl.textContent = "Error: " + error.message;
-
   }
-
 }
 
 </script>
-
 </body>
 </html>

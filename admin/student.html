@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 15px;
+}
+.container {
+  max-width: 650px;
+  margin: 20px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+h2 { color: #17365d; }
+input, select, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 7px 0;
+  font-size: 16px;
+}
+button {
+  background: #17365d;
+  color: white;
+  border: none;
+  border-radius: 6px;
+}
+.delete {
+  background: #c62828;
+  padding: 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+td, th {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+#message { color: #c62828; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>STUDENT REGISTRATION</h2>
+
+<p id="message">Checking administrator...</p>
+
+<form id="studentForm">
+
+<input id="admissionNo"
+placeholder="Admission Number" required>
+
+<input id="fullName"
+placeholder="Full Name" required>
+
+<select id="gender" required>
+<option value="">Select Gender</option>
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+</select>
+
+<select id="className" required>
+<option value="">Select Class</option>
+<option>Form One</option>
+<option>Form Two</option>
+<option>Form Three</option>
+<option>Form Four</option>
+</select>
+
+<input id="stream" placeholder="Stream (e.g. A, B)">
+
+<input id="dob" type="date">
+
+<button id="saveBtn" type="submit">
+SAVE STUDENT
+</button>
+
+</form>
+
+<h2>REGISTERED STUDENTS</h2>
+
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Admission No.</th>
+<th>Name</th>
+<th>Gender</th>
+<th>Class</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="studentList"></tbody>
+</table>
+</div>
+
+<button onclick="window.location.href='dashboard.html'">
+BACK TO DASHBOARD
+</button>
+
+</div>
+
+<script type="module">
+import { auth, db } from "../firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  doc, getDoc, collection, addDoc,
+  getDocs, deleteDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const message = document.getElementById("message");
+const form = document.getElementById("studentForm");
+const list = document.getElementById("studentList");
+const saveBtn = document.getElementById("saveBtn");
+
+let authorized = false;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  try {
+    const adminDoc = await getDoc(doc(db, "admin", user.uid));
+
+    if (!adminDoc.exists() ||
+        adminDoc.data().role !== "admin" ||
+        adminDoc.data().active !== true) {
+      message.textContent = "Administrator access denied.";
+      form.style.display = "none";
+      return;
+    }
+
+    authorized = true;
+    message.style.color = "green";
+    message.textContent = "Administrator verified.";
+    loadStudents();
+
+  } catch (error) {
+    message.textContent = "ERROR: " + error.message;
+  }
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!authorized) return;
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = "SAVING...";
+
+  try {
+    const admissionNo =
+      document.getElementById("admissionNo").value.trim();
+
+    const fullName =
+      document.getElementById("fullName").value.trim();
+
+    const existing = await getDocs(collection(db, "students"));
+
+    const duplicate = existing.docs.some(
+      item => item.data().admissionNo === admissionNo
+    );
+
+    if (duplicate) {
+      throw new Error("Admission number already exists.");
+    }
+
+    await addDoc(collection(db, "students"), {
+      admissionNo,
+      fullName,
+      gender: document.getElementById("gender").value,
+      className: document.getElementById("className").value,
+      stream: document.getElementById("stream").value.trim(),
+      dob: document.getElementById("dob").value,
+      createdAt: new Date().toISOString()
+    });
+
+    message.style.color = "green";
+    message.textContent = "Student registered successfully!";
+
+    form.reset();
+    await loadStudents();
+
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent = "ERROR: " + error.message;
+  }
+
+  saveBtn.disabled = false;
+  saveBtn.textContent = "SAVE STUDENT";
+});
+
+async function loadStudents() {
+  try {
+    const snapshot = await getDocs(collection(db, "students"));
+    list.innerHTML = "";
+
+    snapshot.forEach((studentDoc) => {
+      const student = studentDoc.data();
+      const tr = document.createElement("tr");
+
+      [
+        student.admissionNo,
+        student.fullName,
+        student.gender,
+        student.className
+      ].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value || "";
+        tr.appendChild(td);
+      });
+
+      const action = document.createElement("td");
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Delete";
+      deleteBtn.className = "delete";
+
+      deleteBtn.addEventListener("click", async () => {
+        if (confirm("Delete this student?")) {
+          try {
+            await deleteDoc(doc(db, "students", studentDoc.id));
+            await loadStudents();
+            message.textContent = "Student deleted.";
+          } catch (error) {
+            message.textContent = "ERROR: " + error.message;
+          }
+        }
+      });
+
+      action.appendChild(deleteBtn);
+      tr.appendChild(action);
+      list.appendChild(tr);
+    });
+
+  } catch (error) {
+    message.textContent = "ERROR loading students: " + error.message;
+  }
+}
+</script>
+
+</body>
+</html>

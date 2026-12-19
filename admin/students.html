@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,6 +34,10 @@ button {
   color: white;
   border: none;
   border-radius: 6px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
 }
 .delete {
   background: #c62828;
@@ -117,6 +122,7 @@ BACK TO DASHBOARD
 </div>
 
 <script type="module">
+
 import { auth, db } from "../firebase.js";
 
 import {
@@ -124,8 +130,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  doc, getDoc, collection, addDoc,
-  getDocs, deleteDoc
+  doc,
+  getDoc,
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  setDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const message = document.getElementById("message");
@@ -135,34 +146,90 @@ const saveBtn = document.getElementById("saveBtn");
 
 let authorized = false;
 
+function normalizeAdmission(value) {
+  return value.trim().toUpperCase();
+}
+
+// ADMIN VERIFICATION
+
 onAuthStateChanged(auth, async (user) => {
+
   if (!user) {
     window.location.href = "login.html";
     return;
   }
 
   try {
-    const adminDoc = await getDoc(doc(db, "admin", user.uid));
 
-    if (!adminDoc.exists() ||
-        adminDoc.data().role !== "admin" ||
-        adminDoc.data().active !== true) {
+    const adminDoc = await getDoc(
+      doc(db, "admin", user.uid)
+    );
+
+    if (
+      !adminDoc.exists() ||
+      adminDoc.data().role !== "admin" ||
+      adminDoc.data().active !== true
+    ) {
       message.textContent = "Administrator access denied.";
       form.style.display = "none";
       return;
     }
 
     authorized = true;
+
     message.style.color = "green";
     message.textContent = "Administrator verified.";
-    loadStudents();
+
+    await syncExistingStudents();
+    await loadStudents();
 
   } catch (error) {
+
     message.textContent = "ERROR: " + error.message;
+
   }
+
 });
 
+// CREATE VOTER ACCESS RECORDS FOR
+// STUDENTS ALREADY REGISTERED
+
+async function syncExistingStudents() {
+
+  const snapshot = await getDocs(
+    collection(db, "students")
+  );
+
+  for (const studentDoc of snapshot.docs) {
+
+    const student = studentDoc.data();
+
+    if (!student.admissionNo) continue;
+
+    const admissionNo = normalizeAdmission(
+      student.admissionNo
+    );
+
+    if (!admissionNo || admissionNo.includes("/")) {
+      continue;
+    }
+
+    await setDoc(
+      doc(db, "voterAccess", admissionNo),
+      {
+        active: true
+      },
+      { merge: true }
+    );
+
+  }
+
+}
+
+// REGISTER STUDENT
+
 form.addEventListener("submit", async (event) => {
+
   event.preventDefault();
 
   if (!authorized) return;
@@ -171,54 +238,98 @@ form.addEventListener("submit", async (event) => {
   saveBtn.textContent = "SAVING...";
 
   try {
-    const admissionNo =
-      document.getElementById("admissionNo").value.trim();
 
-    const fullName =
-      document.getElementById("fullName").value.trim();
+    const admissionNo = normalizeAdmission(
+      document.getElementById("admissionNo").value
+    );
 
-    const existing = await getDocs(collection(db, "students"));
+    const fullName = document.getElementById("fullName")
+      .value.trim();
 
-    const duplicate = existing.docs.some(
-      item => item.data().admissionNo === admissionNo
+    if (!admissionNo || admissionNo.includes("/")) {
+      throw new Error(
+        "Invalid Admission Number. Do not use / character."
+      );
+    }
+
+    const existing = await getDocs(
+      collection(db, "students")
+    );
+
+    const duplicate = existing.docs.some(item =>
+      normalizeAdmission(
+        item.data().admissionNo || ""
+      ) === admissionNo
     );
 
     if (duplicate) {
-      throw new Error("Admission number already exists.");
+      throw new Error(
+        "Admission Number already exists."
+      );
     }
 
-    await addDoc(collection(db, "students"), {
-      admissionNo,
-      fullName,
+    const studentData = {
+      admissionNo: admissionNo,
+      fullName: fullName,
       gender: document.getElementById("gender").value,
       className: document.getElementById("className").value,
       stream: document.getElementById("stream").value.trim(),
       dob: document.getElementById("dob").value,
       createdAt: new Date().toISOString()
-    });
+    };
+
+    // SAVE STUDENT
+
+    await addDoc(
+      collection(db, "students"),
+      studentData
+    );
+
+    // CREATE VOTER ACCESS RECORD
+
+    await setDoc(
+      doc(db, "voterAccess", admissionNo),
+      {
+        active: true
+      }
+    );
 
     message.style.color = "green";
-    message.textContent = "Student registered successfully!";
+    message.textContent =
+      "Student registered successfully!";
 
     form.reset();
+
     await loadStudents();
 
   } catch (error) {
+
     message.style.color = "red";
     message.textContent = "ERROR: " + error.message;
+
   }
 
   saveBtn.disabled = false;
   saveBtn.textContent = "SAVE STUDENT";
+
 });
 
+// DISPLAY STUDENTS
+
 async function loadStudents() {
+
   try {
-    const snapshot = await getDocs(collection(db, "students"));
+
+    const snapshot = await getDocs(
+      collection(db, "students")
+    );
+
     list.innerHTML = "";
 
     snapshot.forEach((studentDoc) => {
+
       const student = studentDoc.data();
+
       const tr = document.createElement("tr");
 
       [
@@ -227,37 +338,69 @@ async function loadStudents() {
         student.gender,
         student.className
       ].forEach(value => {
+
         const td = document.createElement("td");
         td.textContent = value || "";
         tr.appendChild(td);
+
       });
 
       const action = document.createElement("td");
+
       const deleteBtn = document.createElement("button");
+
       deleteBtn.textContent = "Delete";
       deleteBtn.className = "delete";
 
       deleteBtn.addEventListener("click", async () => {
-        if (confirm("Delete this student?")) {
-          try {
-            await deleteDoc(doc(db, "students", studentDoc.id));
-            await loadStudents();
-            message.textContent = "Student deleted.";
-          } catch (error) {
-            message.textContent = "ERROR: " + error.message;
+
+        if (!confirm("Delete this student?")) return;
+
+        try {
+
+          const admissionNo = normalizeAdmission(
+            student.admissionNo || ""
+          );
+
+          await deleteDoc(
+            doc(db, "students", studentDoc.id)
+          );
+
+          if (admissionNo && !admissionNo.includes("/")) {
+            await deleteDoc(
+              doc(db, "voterAccess", admissionNo)
+            );
           }
+
+          await loadStudents();
+
+          message.style.color = "green";
+          message.textContent = "Student deleted.";
+
+        } catch (error) {
+
+          message.textContent =
+            "ERROR: " + error.message;
+
         }
+
       });
 
       action.appendChild(deleteBtn);
       tr.appendChild(action);
       list.appendChild(tr);
+
     });
 
   } catch (error) {
-    message.textContent = "ERROR loading students: " + error.message;
+
+    message.textContent =
+      "ERROR loading students: " + error.message;
+
   }
+
 }
+
 </script>
 
 </body>

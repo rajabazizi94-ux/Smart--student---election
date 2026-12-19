@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,7 +47,9 @@ button {
 </head>
 
 <body>
+
 <div class="container">
+
 <h2>Candidate Management</h2>
 
 <button class="back" onclick="location.href='dashboard.html'">
@@ -55,9 +58,11 @@ Back to Dashboard
 
 <p id="message">Loading applications...</p>
 <div id="applications"></div>
+
 </div>
 
 <script type="module">
+
 import { auth, db } from "../firebase.js";
 
 import {
@@ -65,44 +70,60 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  doc, getDoc, collection, getDocs,
-  updateDoc, query, orderBy
+  doc,
+  getDoc,
+  collection,
+  getDocs,
+  updateDoc,
+  setDoc,
+  query,
+  orderBy
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const message = document.getElementById("message");
 const container = document.getElementById("applications");
 
+let adminVerified = false;
+
 onAuthStateChanged(auth, async (user) => {
+
   if (!user) {
     location.href = "login.html";
     return;
   }
 
   try {
+
     const adminSnap = await getDoc(doc(db, "admin", user.uid));
 
     if (!adminSnap.exists() ||
         adminSnap.data().role !== "admin" ||
         adminSnap.data().active !== true) {
+
       message.textContent = "Unauthorized access.";
       return;
     }
 
+    adminVerified = true;
     await loadApplications();
 
   } catch (error) {
     message.textContent = "Error: " + error.message;
   }
+
 });
 
 async function loadApplications() {
+
   try {
+
     const q = query(
       collection(db, "candidateApplications"),
       orderBy("createdAt", "desc")
     );
 
     const snapshot = await getDocs(q);
+
     container.innerHTML = "";
 
     if (snapshot.empty) {
@@ -113,6 +134,7 @@ async function loadApplications() {
     message.textContent = "Total Applications: " + snapshot.size;
 
     snapshot.forEach((item) => {
+
       const data = item.data();
 
       const card = document.createElement("div");
@@ -132,54 +154,85 @@ async function loadApplications() {
       ];
 
       fields.forEach(([label, value]) => {
+
         const p = document.createElement("p");
         p.textContent = label + ": " + (value || "-");
         card.appendChild(p);
+
       });
 
       if (data.status === "Pending") {
+
         const approve = document.createElement("button");
         approve.className = "approve";
         approve.textContent = "Approve";
 
-        approve.onclick = () =>
-          updateStatus(item.id, "Approved");
+        approve.onclick = () => updateStatus(item.id, data, "Approved");
 
         const reject = document.createElement("button");
         reject.className = "reject";
         reject.textContent = "Reject";
 
-        reject.onclick = () =>
-          updateStatus(item.id, "Rejected");
+        reject.onclick = () => updateStatus(item.id, data, "Rejected");
 
         card.append(approve, reject);
       }
 
       container.appendChild(card);
+
     });
 
   } catch (error) {
     message.textContent = "Error loading applications: " + error.message;
   }
+
 }
 
-async function updateStatus(id, status) {
+async function updateStatus(id, data, status) {
+
+  if (!adminVerified) return;
+
   if (!confirm("Are you sure you want to " + status + " this application?")) {
     return;
   }
 
   try {
+
+    message.textContent = "Processing...";
+
+    if (status === "Approved") {
+
+      // Save safe candidate information for public voting display
+      await setDoc(doc(db, "electionCandidates", id), {
+
+        fullName: data.fullName,
+        className: data.className,
+        position: data.position,
+        active: true
+
+      });
+
+    }
+
+    // Update application status
     await updateDoc(doc(db, "candidateApplications", id), {
       status: status
     });
 
     alert("Application " + status + " successfully.");
+
     await loadApplications();
 
   } catch (error) {
+
     alert("Error: " + error.message);
+    message.textContent = "Operation failed: " + error.message;
+
   }
+
 }
+
 </script>
+
 </body>
 </html>

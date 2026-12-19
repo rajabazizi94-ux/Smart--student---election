@@ -1,128 +1,208 @@
 
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Registration</title>
 
 <style>
+* { box-sizing: border-box; }
+
 body {
   font-family: Arial, sans-serif;
   background: #eef2f7;
   margin: 0;
   padding: 15px;
+  color: #222;
 }
+
 .container {
-  max-width: 650px;
-  margin: 20px auto;
+  max-width: 1100px;
+  margin: auto;
+}
+
+h1, h2 { color: #17365d; }
+
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.card {
   background: white;
-  padding: 20px;
-  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #0001;
 }
-h2 { color: #17365d; }
-input, select, button {
+
+input, select {
   width: 100%;
-  box-sizing: border-box;
   padding: 12px;
-  margin: 7px 0;
-  font-size: 16px;
+  margin: 7px 0 14px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font-size: 15px;
 }
+
+label { font-weight: bold; }
+
 button {
-  background: #17365d;
-  color: white;
+  padding: 12px 16px;
   border: none;
   border-radius: 6px;
+  color: white;
+  background: #176b3a;
+  font-size: 15px;
+  margin: 5px 3px;
   cursor: pointer;
 }
-button:disabled {
-  opacity: 0.6;
-}
-.delete {
-  background: #c62828;
-  padding: 8px;
-}
+
+.blue { background: #1761a0; }
+.red { background: #b42318; }
+
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 15px;
+  background: white;
+  min-width: 750px;
 }
-td, th {
+
+th, td {
   border: 1px solid #ddd;
-  padding: 8px;
+  padding: 10px;
   text-align: left;
 }
-#message { color: #c62828; }
+
+th {
+  background: #17365d;
+  color: white;
+}
+
+.table-wrap { overflow-x: auto; }
+
+#message {
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+.count {
+  font-size: 22px;
+  font-weight: bold;
+  color: #176b3a;
+}
+
+@media print {
+  body { background: white; padding: 0; }
+  .no-print { display: none !important; }
+  .card { box-shadow: none; border: none; }
+  table { min-width: 100%; font-size: 10px; }
+  th, td { padding: 6px; }
+  h1 { font-size: 20px; }
+}
 </style>
 </head>
 
 <body>
 <div class="container">
 
-<h2>STUDENT REGISTRATION</h2>
+<header>
+  <h1>STUDENT REGISTRATION SYSTEM</h1>
+  <p>Student Management and Records</p>
+</header>
 
-<p id="message">Checking administrator...</p>
+<div class="card no-print">
+  <h2>REGISTER NEW STUDENT</h2>
 
-<form id="studentForm">
+  <form id="studentForm">
 
-<input id="admissionNo"
-placeholder="Admission Number" required>
+    <label>Admission Number</label>
+    <input type="text" id="admissionNo" required>
 
-<input id="fullName"
-placeholder="Full Name" required>
+    <label>Full Name</label>
+    <input type="text" id="fullName" required>
 
-<select id="gender" required>
-<option value="">Select Gender</option>
-<option value="Male">Male</option>
-<option value="Female">Female</option>
-</select>
+    <label>Gender</label>
+    <select id="gender" required>
+      <option value="">Select Gender</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+    </select>
 
-<select id="className" required>
-<option value="">Select Class</option>
-<option>Form One</option>
-<option>Form Two</option>
-<option>Form Three</option>
-<option>Form Four</option>
-<option>Form Five</option>
-<option>Form Six</option>
-</select>
+    <label>Class</label>
+    <select id="className" required>
+      <option value="">Select Class</option>
+      <option value="Form One">Form One</option>
+      <option value="Form Two">Form Two</option>
+      <option value="Form Three">Form Three</option>
+      <option value="Form Four">Form Four</option>
+      <option value="Form Five">Form Five</option>
+      <option value="Form Six">Form Six</option>
+    </select>
 
-<input id="stream" placeholder="Stream (e.g. A, B)">
+    <label>Stream</label>
+    <input type="text" id="stream" placeholder="Example: A, B or C" required>
 
-<input id="dob" type="date">
+    <label>Date of Birth</label>
+    <input type="date" id="dob" required>
 
-<button id="saveBtn" type="submit">
-SAVE STUDENT
-</button>
+    <button type="submit" id="saveBtn">REGISTER STUDENT</button>
+  </form>
 
-</form>
-
-<h2>REGISTERED STUDENTS</h2>
-
-<div style="overflow-x:auto">
-<table>
-<thead>
-<tr>
-<th>Admission No.</th>
-<th>Name</th>
-<th>Gender</th>
-<th>Class</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="studentList"></tbody>
-</table>
+  <p id="message"></p>
 </div>
 
-<button onclick="window.location.href='dashboard.html'">
-BACK TO DASHBOARD
-</button>
+<div class="card">
+  <h2>REGISTERED STUDENTS</h2>
+
+  <p>Total Students: <span class="count" id="totalStudents">0</span></p>
+
+  <div class="no-print">
+    <input type="text" id="searchInput"
+      placeholder="Search by Admission Number or Name...">
+
+    <button class="blue" onclick="window.print()">
+      PRINT / SAVE STUDENTS PDF
+    </button>
+
+    <button class="red" onclick="loadStudents()">
+      REFRESH LIST
+    </button>
+
+    <p>
+      <a href="dashboard.html">BACK TO DASHBOARD</a>
+    </p>
+  </div>
+
+  <div id="printHeading" style="display:none">
+    <h2 style="text-align:center">SCHOOL STUDENTS REGISTER</h2>
+    <p style="text-align:center">Complete List of Registered Students</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Admission No.</th>
+          <th>Full Name</th>
+          <th>Gender</th>
+          <th>Class</th>
+          <th>Stream</th>
+          <th>Date of Birth</th>
+        </tr>
+      </thead>
+      <tbody id="studentTable">
+        <tr><td colspan="7">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 
 </div>
 
 <script type="module">
-
 import { auth, db } from "../firebase.js";
 
 import {
@@ -130,277 +210,185 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  doc,
-  getDoc,
   collection,
   addDoc,
   getDocs,
-  deleteDoc,
-  setDoc
+  query,
+  where,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const message = document.getElementById("message");
 const form = document.getElementById("studentForm");
-const list = document.getElementById("studentList");
+const message = document.getElementById("message");
+const table = document.getElementById("studentTable");
+const searchInput = document.getElementById("searchInput");
 const saveBtn = document.getElementById("saveBtn");
 
-let authorized = false;
-
-function normalizeAdmission(value) {
-  return value.trim().toUpperCase();
-}
-
-// ADMIN VERIFICATION
+let students = [];
+let adminVerified = false;
 
 onAuthStateChanged(auth, async (user) => {
-
   if (!user) {
-    window.location.href = "login.html";
+    message.textContent = "Access Denied. Please login as Admin.";
+    form.style.display = "none";
     return;
   }
 
   try {
-
-    const adminDoc = await getDoc(
-      doc(db, "admin", user.uid)
+    const { getDoc, doc } = await import(
+      "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"
     );
 
-    if (
-      !adminDoc.exists() ||
-      adminDoc.data().role !== "admin" ||
-      adminDoc.data().active !== true
-    ) {
-      message.textContent = "Administrator access denied.";
+    const adminSnap = await getDoc(doc(db, "admin", user.uid));
+
+    if (!adminSnap.exists() ||
+        adminSnap.data().role !== "admin" ||
+        adminSnap.data().active !== true) {
+      message.textContent = "Access Denied. Admin only.";
       form.style.display = "none";
       return;
     }
 
-    authorized = true;
-
-    message.style.color = "green";
-    message.textContent = "Administrator verified.";
-
-    await syncExistingStudents();
+    adminVerified = true;
     await loadStudents();
 
   } catch (error) {
-
-    message.textContent = "ERROR: " + error.message;
-
+    message.textContent = "Error: " + error.message;
   }
-
 });
-
-// CREATE VOTER ACCESS RECORDS FOR
-// STUDENTS ALREADY REGISTERED
-
-async function syncExistingStudents() {
-
-  const snapshot = await getDocs(
-    collection(db, "students")
-  );
-
-  for (const studentDoc of snapshot.docs) {
-
-    const student = studentDoc.data();
-
-    if (!student.admissionNo) continue;
-
-    const admissionNo = normalizeAdmission(
-      student.admissionNo
-    );
-
-    if (!admissionNo || admissionNo.includes("/")) {
-      continue;
-    }
-
-    await setDoc(
-      doc(db, "voterAccess", admissionNo),
-      {
-        active: true
-      },
-      { merge: true }
-    );
-
-  }
-
-}
-
-// REGISTER STUDENT
 
 form.addEventListener("submit", async (event) => {
-
   event.preventDefault();
 
-  if (!authorized) return;
+  if (!adminVerified) return;
 
-  saveBtn.disabled = true;
-  saveBtn.textContent = "SAVING...";
+  const admissionNo = document.getElementById("admissionNo").value.trim();
+  const fullName = document.getElementById("fullName").value.trim();
+  const gender = document.getElementById("gender").value;
+  const className = document.getElementById("className").value;
+  const stream = document.getElementById("stream").value.trim();
+  const dob = document.getElementById("dob").value;
+
+  if (!admissionNo || !fullName || !gender ||
+      !className || !stream || !dob) {
+    message.textContent = "Please fill all fields.";
+    return;
+  }
+
+  if (students.some(s =>
+      String(s.admissionNo).toLowerCase() === admissionNo.toLowerCase()
+  )) {
+    message.textContent = "This Admission Number is already registered.";
+    return;
+  }
 
   try {
+    saveBtn.disabled = true;
+    saveBtn.textContent = "SAVING...";
 
-    const admissionNo = normalizeAdmission(
-      document.getElementById("admissionNo").value
-    );
+    await addDoc(collection(db, "students"), {
+      admissionNo,
+      fullName,
+      gender,
+      className,
+      stream,
+      dob,
+      createdAt: serverTimestamp()
+    });
 
-    const fullName = document.getElementById("fullName")
-      .value.trim();
-
-    if (!admissionNo || admissionNo.includes("/")) {
-      throw new Error(
-        "Invalid Admission Number. Do not use / character."
-      );
-    }
-
-    const existing = await getDocs(
-      collection(db, "students")
-    );
-
-    const duplicate = existing.docs.some(item =>
-      normalizeAdmission(
-        item.data().admissionNo || ""
-      ) === admissionNo
-    );
-
-    if (duplicate) {
-      throw new Error(
-        "Admission Number already exists."
-      );
-    }
-
-    const studentData = {
-      admissionNo: admissionNo,
-      fullName: fullName,
-      gender: document.getElementById("gender").value,
-      className: document.getElementById("className").value,
-      stream: document.getElementById("stream").value.trim(),
-      dob: document.getElementById("dob").value,
-      createdAt: new Date().toISOString()
-    };
-
-    // SAVE STUDENT
-
-    await addDoc(
-      collection(db, "students"),
-      studentData
-    );
-
-    // CREATE VOTER ACCESS RECORD
-
-    await setDoc(
-      doc(db, "voterAccess", admissionNo),
-      {
-        active: true
-      }
-    );
-
+    message.textContent = "Student registered successfully!";
     message.style.color = "green";
-    message.textContent =
-      "Student registered successfully!";
 
     form.reset();
-
     await loadStudents();
 
   } catch (error) {
-
+    message.textContent = "Registration failed: " + error.message;
     message.style.color = "red";
-    message.textContent = "ERROR: " + error.message;
-
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "REGISTER STUDENT";
   }
-
-  saveBtn.disabled = false;
-  saveBtn.textContent = "SAVE STUDENT";
-
 });
 
-// DISPLAY STUDENTS
-
 async function loadStudents() {
-
   try {
+    const snapshot = await getDocs(collection(db, "students"));
 
-    const snapshot = await getDocs(
-      collection(db, "students")
+    students = snapshot.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+
+    students.sort((a, b) =>
+      String(a.fullName || "").localeCompare(String(b.fullName || ""))
     );
 
-    list.innerHTML = "";
+    document.getElementById("totalStudents").textContent = students.length;
 
-    snapshot.forEach((studentDoc) => {
-
-      const student = studentDoc.data();
-
-      const tr = document.createElement("tr");
-
-      [
-        student.admissionNo,
-        student.fullName,
-        student.gender,
-        student.className
-      ].forEach(value => {
-
-        const td = document.createElement("td");
-        td.textContent = value || "";
-        tr.appendChild(td);
-
-      });
-
-      const action = document.createElement("td");
-
-      const deleteBtn = document.createElement("button");
-
-      deleteBtn.textContent = "Delete";
-      deleteBtn.className = "delete";
-
-      deleteBtn.addEventListener("click", async () => {
-
-        if (!confirm("Delete this student?")) return;
-
-        try {
-
-          const admissionNo = normalizeAdmission(
-            student.admissionNo || ""
-          );
-
-          await deleteDoc(
-            doc(db, "students", studentDoc.id)
-          );
-
-          if (admissionNo && !admissionNo.includes("/")) {
-            await deleteDoc(
-              doc(db, "voterAccess", admissionNo)
-            );
-          }
-
-          await loadStudents();
-
-          message.style.color = "green";
-          message.textContent = "Student deleted.";
-
-        } catch (error) {
-
-          message.textContent =
-            "ERROR: " + error.message;
-
-        }
-
-      });
-
-      action.appendChild(deleteBtn);
-      tr.appendChild(action);
-      list.appendChild(tr);
-
-    });
+    displayStudents(students);
 
   } catch (error) {
-
-    message.textContent =
-      "ERROR loading students: " + error.message;
-
+    table.innerHTML =
+      `<tr><td colspan="7">Unable to load students: ${escapeHTML(error.message)}</td></tr>`;
   }
-
 }
 
+function displayStudents(list) {
+  table.innerHTML = "";
+
+  if (list.length === 0) {
+    table.innerHTML =
+      '<tr><td colspan="7">No students found.</td></tr>';
+    return;
+  }
+
+  list.forEach((student, index) => {
+    table.innerHTML += `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHTML(student.admissionNo)}</td>
+        <td>${escapeHTML(student.fullName)}</td>
+        <td>${escapeHTML(student.gender)}</td>
+        <td>${escapeHTML(student.className)}</td>
+        <td>${escapeHTML(student.stream)}</td>
+        <td>${escapeHTML(student.dob)}</td>
+      </tr>
+    `;
+  });
+}
+
+searchInput.addEventListener("input", () => {
+  const value = searchInput.value.toLowerCase().trim();
+
+  const filtered = students.filter(student =>
+    String(student.admissionNo || "").toLowerCase().includes(value) ||
+    String(student.fullName || "").toLowerCase().includes(value) ||
+    String(student.className || "").toLowerCase().includes(value)
+  );
+
+  displayStudents(filtered);
+});
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+</script>
+
+<script>
+window.addEventListener("beforeprint", () => {
+  document.getElementById("printHeading").style.display = "block";
+});
+
+window.addEventListener("afterprint", () => {
+  document.getElementById("printHeading").style.display = "none";
+});
 </script>
 
 </body>

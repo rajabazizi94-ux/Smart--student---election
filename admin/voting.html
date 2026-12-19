@@ -1,6 +1,5 @@
 
 
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -33,16 +32,16 @@ header {
   border-radius: 9px;
   box-shadow: 0 2px 7px #0001;
 }
+.position {
+  color: #17365d;
+  border-bottom: 2px solid #17365d;
+  padding-bottom: 8px;
+}
 .candidate {
   border: 1px solid #ddd;
   padding: 12px;
   margin-top: 10px;
   border-radius: 7px;
-}
-.position {
-  color: #17365d;
-  border-bottom: 2px solid #17365d;
-  padding-bottom: 8px;
 }
 #message {
   text-align: center;
@@ -57,13 +56,17 @@ header {
 
 <header>
   <h2>STUDENT GOVERNMENT ELECTION</h2>
-  <p>Official Candidates</p>
+  <p>Official Voting Page</p>
 </header>
 
 <div class="card">
+  <h3>Voter Information</h3>
   <p><b>Admission Number:</b> <span id="admission"></span></p>
-  <p id="message">Loading candidates...</p>
+  <p><b>Student Name:</b> <span id="studentName">Loading...</span></p>
+  <p><b>Class:</b> <span id="studentClass">Loading...</span></p>
 </div>
+
+<p id="message">Loading...</p>
 
 <div id="candidateList"></div>
 
@@ -75,12 +78,18 @@ import { db } from "../firebase.js";
 
 import {
   collection,
-  getDocs
+  getDocs,
+  doc,
+  getDoc,
+  query,
+  where
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const admissionNo = sessionStorage.getItem("votingAdmissionNo");
 
 const admissionEl = document.getElementById("admission");
+const nameEl = document.getElementById("studentName");
+const classEl = document.getElementById("studentClass");
 const messageEl = document.getElementById("message");
 const listEl = document.getElementById("candidateList");
 
@@ -88,20 +97,55 @@ if (!admissionNo) {
   location.href = "voting-login.html";
 } else {
   admissionEl.textContent = admissionNo;
-  loadCandidates();
+  loadPage();
 }
 
-async function loadCandidates() {
+async function loadPage() {
 
   try {
 
-    const snapshot = await getDocs(
+    // Find the exact student by Admission Number
+    const studentQuery = query(
+      collection(db, "students"),
+      where("admissionNo", "==", admissionNo)
+    );
+
+    const studentSnapshot = await getDocs(studentQuery);
+
+    if (studentSnapshot.empty) {
+      nameEl.textContent = "Student not found";
+      classEl.textContent = "-";
+      messageEl.textContent = "Admission Number not found in student records.";
+      return;
+    }
+
+    if (studentSnapshot.size > 1) {
+      nameEl.textContent = "Duplicate Admission Number";
+      messageEl.textContent = "Contact the school administrator.";
+      return;
+    }
+
+    const student = studentSnapshot.docs[0].data();
+
+    nameEl.textContent = student.fullName || "-";
+    classEl.textContent = student.className || "-";
+
+    // Check election status
+    const settings = await getDoc(doc(db, "electionSettings", "current"));
+
+    if (!settings.exists() || settings.data().status !== "Ongoing") {
+      messageEl.textContent = "Election has not started or is stopped.";
+      return;
+    }
+
+    // Load approved candidates only
+    const candidateSnapshot = await getDocs(
       collection(db, "electionCandidates")
     );
 
     const groups = {};
 
-    snapshot.forEach((item) => {
+    candidateSnapshot.forEach((item) => {
 
       const data = item.data();
 
@@ -126,10 +170,7 @@ async function loadCandidates() {
       return;
     }
 
-    messageEl.textContent =
-      "Approved candidates: " + positions.reduce(
-        (total, position) => total + groups[position].length, 0
-      );
+    messageEl.textContent = "Approved candidates are listed below.";
 
     positions.sort().forEach((position) => {
 
@@ -139,7 +180,6 @@ async function loadCandidates() {
       const heading = document.createElement("h3");
       heading.className = "position";
       heading.textContent = position;
-
       card.appendChild(heading);
 
       groups[position].forEach((candidate) => {
@@ -147,13 +187,14 @@ async function loadCandidates() {
         const item = document.createElement("div");
         item.className = "candidate";
 
-        const name = document.createElement("h4");
-        name.textContent = candidate.fullName || "Unnamed candidate";
+        const candidateName = document.createElement("h4");
+        candidateName.textContent = candidate.fullName || "-";
 
-        const className = document.createElement("p");
-        className.textContent = "Class: " + (candidate.className || "-");
+        const candidateClass = document.createElement("p");
+        candidateClass.textContent =
+          "Class: " + (candidate.className || "-");
 
-        item.append(name, className);
+        item.append(candidateName, candidateClass);
         card.appendChild(item);
 
       });
@@ -164,8 +205,7 @@ async function loadCandidates() {
 
   } catch (error) {
 
-    messageEl.textContent =
-      "Unable to load candidates: " + error.message;
+    messageEl.textContent = "Error: " + error.message;
 
   }
 

@@ -3,154 +3,110 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Smart Student Election - Admin Login</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - Smart Student Election</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #edf2f7;
-      margin: 0;
-      min-height: 100vh;
+      background: #eef2f7;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      min-height: 100vh;
+      margin: 0;
     }
-
     .login-box {
       background: white;
       padding: 30px;
-      width: 100%;
-      max-width: 380px;
       border-radius: 12px;
+      width: 85%;
+      max-width: 350px;
       box-shadow: 0 4px 15px #0002;
     }
-
-    h2 {
-      text-align: center;
-      color: #17365d;
-    }
-
+    h2 { text-align: center; color: #17365d; }
     input, button {
       width: 100%;
-      padding: 14px;
-      margin-top: 15px;
       box-sizing: border-box;
+      padding: 13px;
+      margin: 10px 0;
       border-radius: 6px;
+      font-size: 16px;
     }
-
-    input {
-      border: 1px solid #ccc;
-    }
-
+    input { border: 1px solid #bbb; }
     button {
       background: #17365d;
       color: white;
-      border: none;
-      font-weight: bold;
-      font-size: 16px;
+      border: 0;
+      cursor: pointer;
     }
-
-    #message {
-      text-align: center;
-      overflow-wrap: anywhere;
-    }
+    button:disabled { opacity: .6; }
+    #message { text-align: center; overflow-wrap: anywhere; }
   </style>
 </head>
-
 <body>
+  <div class="login-box">
+    <h2>ADMIN LOGIN</h2>
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="Admin Email" required>
+      <input id="password" type="password" placeholder="Password" required>
+      <button id="loginBtn" type="submit">LOGIN</button>
+    </form>
+    <p id="message"></p>
+  </div>
 
-<div class="login-box">
+  <script type="module">
+    import { auth, db } from "../firebase.js";
+    import {
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+    import {
+      doc, getDoc
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-  <h2>ADMIN LOGIN</h2>
-  <p>Smart Student Election System</p>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginBtn");
 
-  <form id="loginForm">
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      button.textContent = "PLEASE WAIT...";
+      message.textContent = "Checking login...";
 
-    <input type="email" id="email"
-      placeholder="Admin Email" required>
+      try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-    <input type="password" id="password"
-      placeholder="Password" required>
+        const result = await signInWithEmailAndPassword(auth, email, password);
+        message.textContent = "Checking admin permission...";
 
-    <button type="submit" id="loginBtn">
-      LOGIN
-    </button>
+        const adminRef = doc(db, "admins", result.user.uid);
+        const adminSnap = await getDoc(adminRef);
 
-  </form>
+        if (!adminSnap.exists()) {
+          throw new Error("Admin record not found in Firestore.");
+        }
 
-  <p id="message">Ready to login.</p>
+        const data = adminSnap.data();
 
-</div>
+        if (data.role !== "admin" || data.active !== true) {
+          throw new Error("Admin role or active status is incorrect.");
+        }
 
-<script>
-const form = document.getElementById("loginForm");
-const message = document.getElementById("message");
-const button = document.getElementById("loginBtn");
+        message.style.color = "green";
+        message.textContent = "Login successful!";
+        window.location.href = "dashboard.html";
 
-form.addEventListener("submit", async function(event) {
-
-  event.preventDefault();
-
-  button.disabled = true;
-  button.textContent = "PLEASE WAIT...";
-
-  message.style.color = "blue";
-  message.textContent = "Button works! Connecting to Firebase...";
-
-  try {
-
-    const { auth, db } = await import("../firebase.js");
-
-    const firebaseAuth = await import(
-      "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js"
-    );
-
-    const firestore = await import(
-      "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"
-    );
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    const result = await firebaseAuth.signInWithEmailAndPassword(
-      auth, email, password
-    );
-
-    message.textContent = "Checking administrator permission...";
-
-    const adminRef = firestore.doc(db, "admins", result.user.uid);
-    const adminSnap = await firestore.getDoc(adminRef);
-
-    if (
-      !adminSnap.exists() ||
-      adminSnap.data().role !== "admin" ||
-      adminSnap.data().active !== true
-    ) {
-      await firebaseAuth.signOut(auth);
-      throw new Error("You are not authorized as admin.");
-    }
-
-    message.style.color = "green";
-    message.textContent = "Login successful!";
-
-    window.location.href = "dashboard.html";
-
-  } catch (error) {
-
-    console.error(error);
-
-    message.style.color = "red";
-    message.textContent = "ERROR: " + error.message;
-
-    button.disabled = false;
-    button.textContent = "LOGIN";
-
-  }
-
-});
-</script>
-
+      } catch (error) {
+        console.error(error);
+        if (auth.currentUser) await signOut(auth);
+        message.style.color = "red";
+        message.textContent = "ERROR: " + error.message;
+        button.disabled = false;
+        button.textContent = "LOGIN";
+      }
+    });
+  </script>
 </body>
 </html>

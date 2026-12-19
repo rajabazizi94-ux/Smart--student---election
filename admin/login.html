@@ -1,1 +1,100 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - Smart Election</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .login-box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 85%;
+      max-width: 380px;
+      box-shadow: 0 4px 15px #0002;
+    }
+    h2 { text-align: center; color: #17365d; }
+    input, button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 15px;
+      box-sizing: border-box;
+      border-radius: 6px;
+    }
+    input { border: 1px solid #ccc; }
+    button {
+      background: #17365d;
+      color: white;
+      border: 0;
+      font-weight: bold;
+    }
+    #message { text-align: center; color: red; }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <h2>ADMIN LOGIN</h2>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Admin Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">LOGIN</button>
+    </form>
+    <p id="message"></p>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "../firebase.js";
+    import {
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+    import {
+      doc, getDoc
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      message.textContent = "Please wait...";
+
+      try {
+        const result = await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value,
+          document.getElementById("password").value
+        );
+
+        const adminRef = doc(db, "admins", result.user.uid);
+        const adminSnap = await getDoc(adminRef);
+
+        if (!adminSnap.exists() ||
+            adminSnap.data().role !== "admin" ||
+            adminSnap.data().active !== true) {
+          await signOut(auth);
+          message.textContent = "You are not authorized as admin.";
+          return;
+        }
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+        message.textContent = "Login failed. Check your email and password.";
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>

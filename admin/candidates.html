@@ -1,452 +1,348 @@
 
 
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Candidate Management</title>
+<title>Candidate Management</title>
 
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial;background:#eef2f7;margin:0;padding:15px}
-.container{max-width:1100px;margin:auto}
-h2{text-align:center;color:#17365d}
-.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.card{background:white;padding:15px;text-align:center;border-radius:9px}
-.card p{font-size:25px;font-weight:bold;margin:8px}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
-input,select{width:100%;padding:12px;border:1px solid #aaa;border-radius:6px}
-.candidate{background:white;padding:15px;border-radius:9px;margin-bottom:15px}
-.profile{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
-.profile img{width:100px;height:100px;object-fit:cover;border-radius:8px}
-.details{flex:1;min-width:180px}
-.details p{margin:7px 0}
-.status{padding:6px 10px;border-radius:5px;font-weight:bold}
-.Pending{background:#fff0c2;color:#8a6000}
-.Approved{background:#d5f5df;color:#137333}
-.Rejected{background:#ffdada;color:#b00020}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-button{padding:10px 13px;border:0;border-radius:6px;color:white;font-weight:bold;cursor:pointer}
-.approve{background:#168b45}
-.reject{background:#d93025}
-.edit{background:#1769aa}
-.photo{background:#6f42c1}
-.delete{background:#b00020}
-#message{text-align:center;margin:15px;font-weight:bold;overflow-wrap:anywhere}
-.empty{background:white;padding:25px;text-align:center;border-radius:8px}
-@media(max-width:500px){
-.summary{grid-template-columns:1fr 1fr}
-.controls{grid-template-columns:1fr}
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 15px;
 }
+.container {
+  max-width: 1000px;
+  margin: auto;
+}
+.card {
+  background: white;
+  padding: 18px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #0001;
+}
+h2 { color: #17365d; }
+button {
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  margin: 4px;
+}
+.approve { background: #198754; }
+.reject { background: #dc3545; }
+.delete { background: #6c757d; }
+.refresh { background: #0d6efd; }
+input, select {
+  padding: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 7px 0;
+}
+.candidate {
+  border: 1px solid #ddd;
+  padding: 14px;
+  border-radius: 8px;
+  margin: 12px 0;
+  background: #fff;
+}
+.candidate img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.status { font-weight: bold; }
+.error { color: #b00020; white-space: pre-wrap; }
+.success { color: green; }
 </style>
 </head>
 
 <body>
 <div class="container">
 
-<h2>STUDENT CANDIDATE MANAGEMENT</h2>
-
-<div class="summary">
-<div class="card"><h3>All Applications</h3><p id="total">0</p></div>
-<div class="card"><h3>Pending</h3><p id="pending">0</p></div>
-<div class="card"><h3>Approved</h3><p id="approved">0</p></div>
-<div class="card"><h3>Rejected</h3><p id="rejected">0</p></div>
+<div class="card">
+<h2>STUDENT ELECTION</h2>
+<h3>Candidate Management</h3>
+<p id="adminStatus">Verifying administrator...</p>
+<button class="refresh" id="refreshBtn">Refresh Applications</button>
+<button class="delete" id="logoutBtn">Logout</button>
 </div>
 
-<div class="controls">
-<input id="search" type="search" placeholder="Search name or admission number">
+<div class="card">
+<h3>Applications Summary</h3>
+<p>Total Applications: <b id="total">0</b></p>
+<p>Pending: <b id="pending">0</b></p>
+<p>Approved: <b id="approved">0</b></p>
+<p>Rejected: <b id="rejected">0</b></p>
+</div>
+
+<div class="card">
+<h3>Search Applications</h3>
+<input id="search" placeholder="Search student name or admission number">
 <select id="filter">
-<option value="All">All Applications</option>
-<option value="Pending">Pending</option>
-<option value="Approved">Approved</option>
-<option value="Rejected">Rejected</option>
+<option value="all">All Applications</option>
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
 </select>
 </div>
 
-<div id="message">Checking administrator...</div>
-<div id="candidateList"></div>
+<div class="card">
+<h3>Candidate Applications</h3>
+<div id="applications">Loading...</div>
+</div>
 
 </div>
 
 <script type="module">
-
-import {auth,db} from "../firebase.js";
-
-import {
-onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { auth, db } from "../firebase.js";
 
 import {
-collection,
-getDocs,
-doc,
-getDoc,
-setDoc,
-updateDoc,
-deleteDoc,
-serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-const message=document.getElementById("message");
-const list=document.getElementById("candidateList");
-const search=document.getElementById("search");
-const filter=document.getElementById("filter");
+import {
+  collection,
+  getDocs,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-let applications=[];
+const applicationsDiv = document.getElementById("applications");
+const adminStatus = document.getElementById("adminStatus");
 
-function showError(title,error){
-console.error(title,error);
-message.textContent=title+": "+(error.code||"")+" "+error.message;
+let allApplications = [];
+
+function showError(title, error) {
+  applicationsDiv.innerHTML =
+    `<p class="error">${title}: ${error.code || ""} ${error.message || error}</p>`;
 }
 
-onAuthStateChanged(auth,async(user)=>{
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    adminStatus.textContent = "Please login as administrator.";
+    window.location.href = "login.html";
+    return;
+  }
 
-if(!user){
-message.textContent="Admin hajalogin. Tafadhali ingia kwanza.";
-return;
-}
+  adminStatus.textContent = "Checking administrator account...";
 
-try{
+  try {
+    const adminRef = doc(db, "admin", user.uid);
+    const adminSnap = await getDoc(adminRef);
 
-message.textContent="Verifying administrator...";
+    if (!adminSnap.exists() ||
+        adminSnap.data().role !== "admin" ||
+        adminSnap.data().active !== true) {
+      adminStatus.textContent = "Access denied. Administrator only.";
+      return;
+    }
 
-const adminRef=doc(db,"admin",user.uid);
-const adminSnap=await getDoc(adminRef);
+    adminStatus.textContent = "Administrator verified.";
+    await loadApplications();
 
-if(!adminSnap.exists()){
-message.textContent="Admin document haijapatikana kwa UID hii.";
-return;
-}
-
-const admin=adminSnap.data();
-
-if(admin.role!=="admin" || admin.active!==true){
-message.textContent="Akaunti hii haina ruhusa ya Admin au haijawezeshwa.";
-return;
-}
-
-await loadCandidates();
-
-}catch(error){
-showError("ADMIN VERIFICATION ERROR",error);
-}
-
+  } catch (error) {
+    adminStatus.textContent = "Administrator check failed.";
+    showError("ADMIN CHECK ERROR", error);
+  }
 });
 
-async function loadCandidates(){
+async function loadApplications() {
+  applicationsDiv.textContent = "Loading applications...";
 
-message.textContent="Loading candidates...";
+  try {
+    const snapshot = await getDocs(
+      collection(db, "candidateApplications")
+    );
 
-try{
+    allApplications = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
 
-const snapshot=await getDocs(collection(db,"candidateApplications"));
+    updateSummary();
+    displayApplications();
 
-applications=snapshot.docs.map(d=>({
-id:d.id,
-...d.data()
-}));
-
-updateSummary();
-displayCandidates();
-
-message.textContent=applications.length
-?""
-:"Hakuna maombi ya wagombea yaliyopatikana.";
-
-}catch(error){
-showError("CANDIDATE LOADING ERROR",error);
+  } catch (error) {
+    showError("APPLICATION LOADING ERROR", error);
+  }
 }
 
+function updateSummary() {
+  document.getElementById("total").textContent = allApplications.length;
+
+  document.getElementById("pending").textContent =
+    allApplications.filter(x => x.status === "pending").length;
+
+  document.getElementById("approved").textContent =
+    allApplications.filter(x => x.status === "approved").length;
+
+  document.getElementById("rejected").textContent =
+    allApplications.filter(x => x.status === "rejected").length;
 }
 
-function updateSummary(){
+function displayApplications() {
+  const search = document.getElementById("search").value.toLowerCase();
+  const filter = document.getElementById("filter").value;
 
-document.getElementById("total").textContent=applications.length;
+  const filtered = allApplications.filter(candidate => {
+    const name = (candidate.fullName || "").toLowerCase();
+    const admission = (candidate.admissionNo || "").toLowerCase();
 
-document.getElementById("pending").textContent=
-applications.filter(x=>x.status==="Pending").length;
+    const matchesSearch =
+      name.includes(search) || admission.includes(search);
 
-document.getElementById("approved").textContent=
-applications.filter(x=>x.status==="Approved").length;
+    const matchesFilter =
+      filter === "all" || candidate.status === filter;
 
-document.getElementById("rejected").textContent=
-applications.filter(x=>x.status==="Rejected").length;
+    return matchesSearch && matchesFilter;
+  });
 
+  applicationsDiv.innerHTML = "";
+
+  if (filtered.length === 0) {
+    applicationsDiv.textContent = "No applications found.";
+    return;
+  }
+
+  filtered.forEach(candidate => {
+    const card = document.createElement("div");
+    card.className = "candidate";
+
+    const name = document.createElement("h3");
+    name.textContent = candidate.fullName || "No name";
+    card.appendChild(name);
+
+    if (candidate.photoData) {
+      const img = document.createElement("img");
+      img.src = candidate.photoData;
+      img.alt = "Candidate photo";
+      card.appendChild(img);
+    }
+
+    const details = document.createElement("p");
+    details.textContent =
+      `Admission: ${candidate.admissionNo || "-"} | Class: ${candidate.className || "-"} | Position: ${candidate.position || "-"}`;
+    card.appendChild(details);
+
+    const reason = document.createElement("p");
+    reason.textContent = "Reason: " + (candidate.reason || "-");
+    card.appendChild(reason);
+
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent = "Status: " + (candidate.status || "pending");
+    card.appendChild(status);
+
+    if (candidate.status !== "approved") {
+      const approveBtn = document.createElement("button");
+      approveBtn.className = "approve";
+      approveBtn.textContent = "Approve";
+      approveBtn.onclick = () => approveCandidate(candidate);
+      card.appendChild(approveBtn);
+    }
+
+    if (candidate.status !== "rejected") {
+      const rejectBtn = document.createElement("button");
+      rejectBtn.className = "reject";
+      rejectBtn.textContent = "Reject";
+      rejectBtn.onclick = () => rejectCandidate(candidate);
+      card.appendChild(rejectBtn);
+    }
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "delete";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.onclick = () => deleteCandidate(candidate);
+    card.appendChild(deleteBtn);
+
+    applicationsDiv.appendChild(card);
+  });
 }
 
-function button(label,css,action){
+async function approveCandidate(candidate) {
+  if (!confirm("Approve this candidate?")) return;
 
-const b=document.createElement("button");
-b.textContent=label;
-b.className=css;
-b.onclick=action;
-return b;
+  try {
+    await updateDoc(
+      doc(db, "candidateApplications", candidate.id),
+      { status: "approved" }
+    );
 
+    await setDoc(
+      doc(db, "electionCandidates", candidate.id),
+      {
+        admissionNo: candidate.admissionNo || "",
+        fullName: candidate.fullName || "",
+        className: candidate.className || "",
+        position: candidate.position || "",
+        photoData: candidate.photoData || "",
+        active: true,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    alert("Candidate approved successfully.");
+    await loadApplications();
+
+  } catch (error) {
+    alert("Approval failed: " + error.message);
+  }
 }
 
-function displayCandidates(){
+async function rejectCandidate(candidate) {
+  if (!confirm("Reject this candidate?")) return;
 
-list.innerHTML="";
+  try {
+    await updateDoc(
+      doc(db, "candidateApplications", candidate.id),
+      { status: "rejected" }
+    );
 
-const keyword=search.value.trim().toLowerCase();
-const selected=filter.value;
+    alert("Candidate rejected.");
+    await loadApplications();
 
-const filtered=applications.filter(c=>{
-
-const name=(c.fullName||"").toLowerCase();
-const admission=(c.admissionNo||"").toLowerCase();
-
-return (name.includes(keyword)||admission.includes(keyword))
-&&(selected==="All"||c.status===selected);
-
-});
-
-if(!filtered.length){
-list.innerHTML='<div class="empty">No matching candidates found.</div>';
-return;
+  } catch (error) {
+    alert("Rejection failed: " + error.message);
+  }
 }
 
-filtered.forEach(c=>{
+async function deleteCandidate(candidate) {
+  if (!confirm("Permanently delete this application?")) return;
 
-const card=document.createElement("div");
-card.className="candidate";
+  try {
+    await deleteDoc(
+      doc(db, "candidateApplications", candidate.id)
+    );
 
-const profile=document.createElement("div");
-profile.className="profile";
+    alert("Application deleted.");
+    await loadApplications();
 
-if(c.photoData){
-
-const img=document.createElement("img");
-img.src=c.photoData;
-img.alt="Candidate photo";
-profile.appendChild(img);
-
+  } catch (error) {
+    alert("Delete failed: " + error.message);
+  }
 }
 
-const details=document.createElement("div");
-details.className="details";
+document.getElementById("refreshBtn").onclick = loadApplications;
+document.getElementById("search").oninput = displayApplications;
+document.getElementById("filter").onchange = displayApplications;
 
-const name=document.createElement("h3");
-name.textContent=c.fullName||"No name";
-
-const admission=document.createElement("p");
-admission.textContent="Admission Number: "+(c.admissionNo||"-");
-
-const cls=document.createElement("p");
-cls.textContent="Class: "+(c.className||"-");
-
-const position=document.createElement("p");
-position.textContent="Position: "+(c.position||"-");
-
-const reason=document.createElement("p");
-reason.textContent="Reason: "+(c.reason||"-");
-
-const status=document.createElement("p");
-const state=c.status||"Pending";
-const badge=document.createElement("span");
-badge.className="status "+state;
-badge.textContent=state;
-status.appendChild(badge);
-
-details.append(name,admission,cls,position,reason,status);
-profile.appendChild(details);
-card.appendChild(profile);
-
-const actions=document.createElement("div");
-actions.className="actions";
-
-if(state==="Pending"){
-actions.append(
-button("APPROVE","approve",()=>approveCandidate(c)),
-button("REJECT","reject",()=>rejectCandidate(c))
-);
-}
-
-actions.append(
-button("EDIT DETAILS","edit",()=>editCandidate(c)),
-button("UPDATE PHOTO","photo",()=>updatePhoto(c)),
-button("DELETE","delete",()=>deleteCandidate(c))
-);
-
-card.appendChild(actions);
-list.appendChild(card);
-
-});
-
-}
-
-async function approveCandidate(c){
-
-if(!confirm("Approve this candidate?"))return;
-
-try{
-
-await setDoc(doc(db,"electionCandidates",c.id),{
-admissionNo:c.admissionNo||"",
-fullName:c.fullName||"",
-className:c.className||"",
-position:c.position||"",
-photoData:c.photoData||"",
-active:true,
-createdAt:serverTimestamp()
-});
-
-await updateDoc(doc(db,"candidateApplications",c.id),{
-status:"Approved"
-});
-
-alert("Candidate approved successfully.");
-await loadCandidates();
-
-}catch(error){
-showError("APPROVAL ERROR",error);
-}
-
-}
-
-async function rejectCandidate(c){
-
-if(!confirm("Reject this candidate?"))return;
-
-try{
-
-await updateDoc(doc(db,"candidateApplications",c.id),{
-status:"Rejected"
-});
-
-alert("Candidate rejected.");
-await loadCandidates();
-
-}catch(error){
-showError("REJECTION ERROR",error);
-}
-
-}
-
-async function editCandidate(c){
-
-const fullName=prompt("Candidate full name:",c.fullName||"");
-if(fullName===null)return;
-
-const admissionNo=prompt("Admission number:",c.admissionNo||"");
-if(admissionNo===null)return;
-
-const className=prompt("Class:",c.className||"");
-if(className===null)return;
-
-const position=prompt("Position:",c.position||"");
-if(position===null)return;
-
-const reason=prompt("Reason:",c.reason||"");
-if(reason===null)return;
-
-if(!fullName.trim()||!admissionNo.trim()||!position.trim()){
-alert("Name, admission number and position are required.");
-return;
-}
-
-try{
-
-const updated={
-fullName:fullName.trim(),
-admissionNo:admissionNo.trim(),
-className:className.trim(),
-position:position.trim(),
-reason:reason.trim()
+document.getElementById("logoutBtn").onclick = async () => {
+  await signOut(auth);
+  window.location.href = "login.html";
 };
-
-await updateDoc(doc(db,"candidateApplications",c.id),updated);
-
-if(c.status==="Approved"){
-await updateDoc(doc(db,"electionCandidates",c.id),updated);
-}
-
-alert("Candidate details updated.");
-await loadCandidates();
-
-}catch(error){
-showError("EDIT ERROR",error);
-}
-
-}
-
-function updatePhoto(c){
-
-const input=document.createElement("input");
-input.type="file";
-input.accept="image/*";
-
-input.onchange=()=>{
-
-const file=input.files[0];
-if(!file)return;
-
-if(file.size>1024*1024){
-alert("Picha lazima iwe chini ya 1 MB.");
-return;
-}
-
-const reader=new FileReader();
-
-reader.onload=async()=>{
-
-try{
-
-const photoData=reader.result;
-
-await updateDoc(doc(db,"candidateApplications",c.id),{
-photoData
-});
-
-if(c.status==="Approved"){
-await updateDoc(doc(db,"electionCandidates",c.id),{
-photoData
-});
-}
-
-alert("Photo updated successfully.");
-await loadCandidates();
-
-}catch(error){
-showError("PHOTO ERROR",error);
-}
-
-};
-
-reader.readAsDataURL(file);
-
-};
-
-input.click();
-
-}
-
-async function deleteCandidate(c){
-
-if(!confirm("Una uhakika unataka kufuta ombi hili?"))return;
-
-try{
-
-await deleteDoc(doc(db,"candidateApplications",c.id));
-
-if(c.status==="Approved"){
-await deleteDoc(doc(db,"electionCandidates",c.id));
-}
-
-alert("Candidate deleted.");
-await loadCandidates();
-
-}catch(error){
-showError("DELETE ERROR",error);
-}
-
-}
-
-search.addEventListener("input",displayCandidates);
-filter.addEventListener("change",displayCandidates);
-
 </script>
+
 </body>
 </html>

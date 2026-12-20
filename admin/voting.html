@@ -1,337 +1,234 @@
 
+
 <!DOCTYPE html>
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Voting</title>
-
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #eef2f7;
-  margin: 0;
-  padding: 15px;
-}
-.container {
-  max-width: 800px;
-  margin: auto;
-}
-header {
-  background: #17365d;
-  color: white;
-  padding: 18px;
-  text-align: center;
-  border-radius: 10px;
-}
-.card {
-  background: white;
-  padding: 18px;
-  margin: 15px 0;
-  border-radius: 9px;
-  box-shadow: 0 2px 7px #0001;
-}
-.position {
-  color: #17365d;
-  border-bottom: 2px solid #17365d;
-  padding-bottom: 8px;
-}
-.candidate {
-  border: 1px solid #ddd;
-  padding: 15px;
-  margin-top: 12px;
-  border-radius: 9px;
-  text-align: center;
-}
-.candidatePhoto {
-  width: 130px;
-  height: 130px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 3px solid #17365d;
-  margin: 5px auto;
-  display: block;
-}
-.noPhoto {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  background: #ddd;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 5px auto;
-  color: #555;
-}
-.voteBtn {
-  background: #16803c;
-  color: white;
-  border: 0;
-  padding: 12px;
-  width: 100%;
-  border-radius: 6px;
-  font-size: 16px;
-  margin-top: 8px;
-}
-.voteBtn:disabled {
-  opacity: .5;
-}
-#message {
-  text-align: center;
-  font-weight: bold;
-}
-.notice {
-  color: #16803c;
-  font-weight: bold;
-}
+body{font-family:Arial;background:#eef2f7;margin:0;padding:15px}
+.container{max-width:800px;margin:auto}
+header{background:#17365d;color:white;padding:18px;text-align:center;border-radius:10px}
+.card{background:white;padding:18px;margin:15px 0;border-radius:9px;box-shadow:0 2px 7px #0001}
+.position{color:#17365d;border-bottom:2px solid #17365d;padding-bottom:8px}
+.candidate{border:1px solid #ddd;padding:15px;margin-top:12px;border-radius:9px;text-align:center}
+.candidatePhoto{width:130px;height:130px;object-fit:cover;border-radius:50%;border:3px solid #17365d;margin:5px auto;display:block}
+.noPhoto{width:130px;height:130px;border-radius:50%;background:#ddd;display:flex;align-items:center;justify-content:center;margin:5px auto;color:#555}
+.voteBtn{background:#16803c;color:white;border:0;padding:12px;width:100%;border-radius:6px;font-size:16px;margin-top:8px}
+.voteBtn:disabled{opacity:.5}
+#message{text-align:center;font-weight:bold}
+.notice{color:#16803c;font-weight:bold}
+.profileLink{cursor:pointer;color:#17365d}
+.profileLink:hover{text-decoration:underline}
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <header>
-  <h2>STUDENT GOVERNMENT ELECTION</h2>
-  <p>Official Voting Page</p>
+<h2>STUDENT GOVERNMENT ELECTION</h2>
+<p>Official Voting Page</p>
 </header>
 
 <div class="card">
-  <h3>Voter Information</h3>
-  <p><b>Admission Number:</b> <span id="admission"></span></p>
-  <p><b>Student Name:</b> <span id="studentName">Loading...</span></p>
-  <p><b>Class:</b> <span id="studentClass">Loading...</span></p>
+<h3>Voter Information</h3>
+<p><b>Admission Number:</b> <span id="admission"></span></p>
+<p><b>Student Name:</b> <span id="studentName">Loading...</span></p>
+<p><b>Class:</b> <span id="studentClass">Loading...</span></p>
 </div>
 
 <p id="message">Loading...</p>
 <div id="candidateList"></div>
-
 </div>
 
 <script type="module">
-
 import { db } from "../firebase.js";
-
 import {
-  collection,
-  getDocs,
-  doc,
-  getDoc,
-  query,
-  where,
-  setDoc,
-  serverTimestamp
+collection,getDocs,doc,getDoc,query,where,setDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const admissionNo =
-  (sessionStorage.getItem("votingAdmissionNo") || "").trim().toUpperCase();
+const admissionNo=(sessionStorage.getItem("votingAdmissionNo")||"").trim().toUpperCase();
+const admissionEl=document.getElementById("admission");
+const nameEl=document.getElementById("studentName");
+const classEl=document.getElementById("studentClass");
+const messageEl=document.getElementById("message");
+const listEl=document.getElementById("candidateList");
 
-const admissionEl = document.getElementById("admission");
-const nameEl = document.getElementById("studentName");
-const classEl = document.getElementById("studentClass");
-const messageEl = document.getElementById("message");
-const listEl = document.getElementById("candidateList");
-
-if (!admissionNo) {
-  location.href = "voting-login.html";
-} else {
-  admissionEl.textContent = admissionNo;
-  loadPage();
+if(!admissionNo){
+location.href="voting-login.html";
+}else{
+admissionEl.textContent=admissionNo;
+loadPage();
 }
 
-async function loadPage() {
-  try {
+async function loadPage(){
+try{
+const studentQuery=query(collection(db,"students"),where("admissionNo","==",admissionNo));
+const studentSnapshot=await getDocs(studentQuery);
 
-    const studentQuery = query(
-      collection(db, "students"),
-      where("admissionNo", "==", admissionNo)
-    );
-
-    const studentSnapshot = await getDocs(studentQuery);
-
-    if (studentSnapshot.empty) {
-      nameEl.textContent = "Student not found";
-      classEl.textContent = "-";
-      messageEl.textContent = "Admission Number haijapatikana.";
-      return;
-    }
-
-    if (studentSnapshot.size > 1) {
-      nameEl.textContent = "Duplicate Admission Number";
-      messageEl.textContent = "Wasiliana na msimamizi.";
-      return;
-    }
-
-    const student = studentSnapshot.docs[0].data();
-    nameEl.textContent = student.fullName || "-";
-    classEl.textContent = student.className || "-";
-
-    const settings = await getDoc(
-      doc(db, "electionSettings", "current")
-    );
-
-    if (!settings.exists() || settings.data().status !== "Ongoing") {
-      messageEl.textContent = "Election has not started or is stopped.";
-      return;
-    }
-
-    const candidateSnapshot = await getDocs(
-      collection(db, "electionCandidates")
-    );
-
-    const groups = {};
-
-    candidateSnapshot.forEach((item) => {
-      const data = item.data();
-
-      if (data.active !== true) return;
-
-      const position = (data.position || "Other").trim();
-
-      if (!groups[position]) groups[position] = [];
-
-      groups[position].push({
-        id: item.id,
-        ...data
-      });
-    });
-
-    listEl.innerHTML = "";
-
-    const positions = Object.keys(groups).sort();
-
-    if (positions.length === 0) {
-      messageEl.textContent = "No approved candidates available.";
-      return;
-    }
-
-    messageEl.textContent = "Chagua mgombea mmoja kwa kila nafasi.";
-
-    for (const position of positions) {
-
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const heading = document.createElement("h3");
-      heading.className = "position";
-      heading.textContent = position;
-      card.appendChild(heading);
-
-      const voteId = admissionNo + "__" + position;
-      const voteRef = doc(db, "votes", voteId);
-      const existingVote = await getDoc(voteRef);
-
-      if (existingVote.exists()) {
-        const done = document.createElement("p");
-        done.className = "notice";
-        done.textContent = "Umeshapiga kura katika nafasi hii.";
-        card.appendChild(done);
-      }
-
-      groups[position].forEach((candidate) => {
-
-        const item = document.createElement("div");
-        item.className = "candidate";
-
-        if (candidate.photoData) {
-          const photo = document.createElement("img");
-          photo.className = "candidatePhoto";
-          photo.src = candidate.photoData;
-          photo.alt = "Picha ya " + (candidate.fullName || "mgombea");
-          photo.onerror = () => {
-            photo.replaceWith(createNoPhoto());
-          };
-          item.appendChild(photo);
-        } else {
-          item.appendChild(createNoPhoto());
-        }
-
-        const candidateName = document.createElement("h3");
-        candidateName.textContent = candidate.fullName || "-";
-
-        const candidateClass = document.createElement("p");
-        candidateClass.textContent =
-          "Class: " + (candidate.className || "-");
-
-        item.append(candidateName, candidateClass);
-
-        if (!existingVote.exists()) {
-
-          const voteButton = document.createElement("button");
-          voteButton.className = "voteBtn";
-          voteButton.textContent = "VOTE";
-
-          voteButton.addEventListener("click", async () => {
-
-            const confirmed = confirm(
-              "Una uhakika unataka kumpigia kura " +
-              candidate.fullName + " kwa nafasi ya " + position + "?"
-            );
-
-            if (!confirmed) return;
-
-            voteButton.disabled = true;
-            voteButton.textContent = "Inahifadhi kura...";
-
-            try {
-
-              const latestSettings = await getDoc(
-                doc(db, "electionSettings", "current")
-              );
-
-              if (!latestSettings.exists() ||
-                  latestSettings.data().status !== "Ongoing") {
-                throw new Error("Uchaguzi umesimamishwa.");
-              }
-
-              const checkVote = await getDoc(voteRef);
-
-              if (checkVote.exists()) {
-                throw new Error("Tayari umepiga kura katika nafasi hii.");
-              }
-
-              await setDoc(voteRef, {
-                admissionNo: admissionNo,
-                position: position,
-                candidateId: candidate.id,
-                candidateName: candidate.fullName || "",
-                createdAt: serverTimestamp()
-              });
-
-              messageEl.textContent = "Kura yako imehifadhiwa!";
-              messageEl.className = "notice";
-
-              await loadPage();
-              return;
-
-            } catch (error) {
-              alert("Kura haijahifadhiwa: " + error.message);
-              voteButton.disabled = false;
-              voteButton.textContent = "VOTE";
-            }
-
-          });
-
-          item.appendChild(voteButton);
-        }
-
-        card.appendChild(item);
-      });
-
-      listEl.appendChild(card);
-    }
-
-  } catch (error) {
-    messageEl.textContent = "Error: " + error.message;
-  }
+if(studentSnapshot.empty){
+nameEl.textContent="Student not found";
+classEl.textContent="-";
+messageEl.textContent="Admission Number haijapatikana.";
+return;
 }
 
-function createNoPhoto() {
-  const placeholder = document.createElement("div");
-  placeholder.className = "noPhoto";
-  placeholder.textContent = "NO PHOTO";
-  return placeholder;
+if(studentSnapshot.size>1){
+nameEl.textContent="Duplicate Admission Number";
+messageEl.textContent="Wasiliana na msimamizi.";
+return;
 }
 
+const student=studentSnapshot.docs[0].data();
+nameEl.textContent=student.fullName||"-";
+classEl.textContent=student.className||"-";
+
+const settings=await getDoc(doc(db,"electionSettings","current"));
+if(!settings.exists()||settings.data().status!=="Ongoing"){
+messageEl.textContent="Election has not started or is stopped.";
+return;
+}
+
+const candidateSnapshot=await getDocs(collection(db,"electionCandidates"));
+const groups={};
+
+candidateSnapshot.forEach(item=>{
+const data=item.data();
+if(data.active!==true)return;
+const position=(data.position||"Other").trim();
+if(!groups[position])groups[position]=[];
+groups[position].push({id:item.id,...data});
+});
+
+listEl.innerHTML="";
+const positions=Object.keys(groups).sort();
+
+if(positions.length===0){
+messageEl.textContent="No approved candidates available.";
+return;
+}
+
+messageEl.textContent="Chagua mgombea mmoja kwa kila nafasi.";
+
+for(const position of positions){
+const card=document.createElement("div");
+card.className="card";
+
+const heading=document.createElement("h3");
+heading.className="position";
+heading.textContent=position;
+card.appendChild(heading);
+
+const voteId=admissionNo+"__"+position;
+const voteRef=doc(db,"votes",voteId);
+const existingVote=await getDoc(voteRef);
+
+if(existingVote.exists()){
+const done=document.createElement("p");
+done.className="notice";
+done.textContent="Umeshapiga kura katika nafasi hii.";
+card.appendChild(done);
+}
+
+groups[position].forEach(candidate=>{
+const item=document.createElement("div");
+item.className="candidate";
+
+const profileUrl="candidate-profile.html?id="+encodeURIComponent(candidate.id);
+
+if(candidate.photoData){
+const photo=document.createElement("img");
+photo.className="candidatePhoto";
+photo.src=candidate.photoData;
+photo.alt="Picha ya "+(candidate.fullName||"mgombea");
+photo.style.cursor="pointer";
+photo.onclick=()=>location.href=profileUrl;
+photo.onerror=()=>photo.replaceWith(createNoPhoto());
+item.appendChild(photo);
+}else{
+const placeholder=createNoPhoto();
+placeholder.style.cursor="pointer";
+placeholder.onclick=()=>location.href=profileUrl;
+item.appendChild(placeholder);
+}
+
+const candidateName=document.createElement("h3");
+candidateName.className="profileLink";
+candidateName.textContent=candidate.fullName||"-";
+candidateName.onclick=()=>location.href=profileUrl;
+
+const candidateClass=document.createElement("p");
+candidateClass.textContent="Class: "+(candidate.className||"-");
+
+const view=document.createElement("p");
+view.className="profileLink";
+view.textContent="VIEW CANDIDATE PROFILE";
+view.onclick=()=>location.href=profileUrl;
+
+item.append(candidateName,candidateClass,view);
+
+if(!existingVote.exists()){
+const voteButton=document.createElement("button");
+voteButton.className="voteBtn";
+voteButton.textContent="VOTE";
+
+voteButton.addEventListener("click",async()=>{
+const confirmed=confirm("Una uhakika unataka kumpigia kura "+candidate.fullName+" kwa nafasi ya "+position+"?");
+if(!confirmed)return;
+
+voteButton.disabled=true;
+voteButton.textContent="Inahifadhi kura...";
+
+try{
+const latestSettings=await getDoc(doc(db,"electionSettings","current"));
+if(!latestSettings.exists()||latestSettings.data().status!=="Ongoing"){
+throw new Error("Uchaguzi umesimamishwa.");
+}
+
+const checkVote=await getDoc(voteRef);
+if(checkVote.exists()){
+throw new Error("Tayari umepiga kura katika nafasi hii.");
+}
+
+await setDoc(voteRef,{
+admissionNo:admissionNo,
+position:position,
+candidateId:candidate.id,
+candidateName:candidate.fullName||"",
+createdAt:serverTimestamp()
+});
+
+messageEl.textContent="Kura yako imehifadhiwa!";
+messageEl.className="notice";
+await loadPage();
+
+}catch(error){
+alert("Kura haijahifadhiwa: "+error.message);
+voteButton.disabled=false;
+voteButton.textContent="VOTE";
+}
+});
+
+item.appendChild(voteButton);
+}
+
+card.appendChild(item);
+});
+
+listEl.appendChild(card);
+}
+
+}catch(error){
+messageEl.textContent="Error: "+error.message;
+}
+}
+
+function createNoPhoto(){
+const placeholder=document.createElement("div");
+placeholder.className="noPhoto";
+placeholder.textContent="NO PHOTO";
+return placeholder;
+}
 </script>
 </body>
 </html>

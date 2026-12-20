@@ -5,187 +5,545 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Candidate Management</title>
+
 <style>
-body{font-family:Arial;background:#eef2f7;margin:0;padding:15px}
-.container{max-width:750px;margin:auto}
+*{box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#eef2f7;
+  margin:0;
+  padding:15px;
+}
+.container{
+  max-width:1100px;
+  margin:auto;
+}
 h2{text-align:center;color:#17365d}
-.card{background:white;padding:15px;margin:15px 0;border-radius:10px;box-shadow:0 2px 8px #ccc}
-.photo{width:100px;height:100px;object-fit:cover;border-radius:50%}
-button{padding:10px 14px;border:0;border-radius:5px;color:white;margin:5px;cursor:pointer}
-.approve{background:green}.reject{background:#c62828}.update{background:#1565c0}
-.status{font-weight:bold}
+.summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:10px;
+  margin:20px 0;
+}
+.card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  box-shadow:0 2px 7px #0001;
+}
+.card h3{margin:5px;color:#17365d}
+.card p{font-size:24px;font-weight:bold;margin:8px}
+.controls{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:10px;
+  margin-bottom:20px;
+}
+input,select{
+  width:100%;
+  padding:12px;
+  border:1px solid #bbb;
+  border-radius:6px;
+  font-size:15px;
+}
+.candidate{
+  background:white;
+  border-radius:10px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 2px 7px #0001;
+}
+.profile{
+  display:flex;
+  gap:15px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.profile img{
+  width:100px;
+  height:100px;
+  object-fit:cover;
+  border-radius:8px;
+  background:#eee;
+}
+.details{flex:1;min-width:180px}
+.details p{margin:7px 0}
+.status{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:5px;
+  font-weight:bold;
+  font-size:12px;
+}
+.Pending{background:#fff0c2;color:#8a6000}
+.Approved{background:#d5f5df;color:#137333}
+.Rejected{background:#ffdada;color:#b00020}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:15px;
+}
+button{
+  border:0;
+  padding:10px 13px;
+  border-radius:6px;
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.approve{background:#168b45}
+.reject{background:#d93025}
+.edit{background:#1769aa}
+.photo{background:#6f42c1}
+.delete{background:#b00020}
+#message{
+  text-align:center;
+  font-weight:bold;
+  margin:15px 0;
+}
+.empty{
+  background:white;
+  padding:25px;
+  text-align:center;
+  border-radius:8px;
+}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <h2>STUDENT CANDIDATE MANAGEMENT</h2>
-<div id="message">Loading...</div>
-<div id="applications"></div>
+
+<div class="summary">
+  <div class="card">
+    <h3>All Applications</h3>
+    <p id="total">0</p>
+  </div>
+  <div class="card">
+    <h3>Pending</h3>
+    <p id="pending">0</p>
+  </div>
+  <div class="card">
+    <h3>Approved</h3>
+    <p id="approved">0</p>
+  </div>
+  <div class="card">
+    <h3>Rejected</h3>
+    <p id="rejected">0</p>
+  </div>
+</div>
+
+<div class="controls">
+  <input
+    type="search"
+    id="search"
+    placeholder="Search name or admission number..."
+  >
+
+  <select id="filter">
+    <option value="All">All Applications</option>
+    <option value="Pending">Pending</option>
+    <option value="Approved">Approved</option>
+    <option value="Rejected">Rejected</option>
+  </select>
+</div>
+
+<div id="message">Loading candidates...</div>
+<div id="candidateList"></div>
+
 </div>
 
 <script type="module">
 import { auth, db } from "../firebase.js";
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
 import {
- collection, getDocs, doc, getDoc, setDoc, updateDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+import {
+  collection,
+  getDocs,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const list = document.getElementById("candidateList");
 const message = document.getElementById("message");
-const container = document.getElementById("applications");
+const search = document.getElementById("search");
+const filter = document.getElementById("filter");
 
-onAuthStateChanged(auth, async user => {
- if (!user) {
-   message.textContent = "Tafadhali ingia kama Admin.";
-   return;
- }
+let applications = [];
 
- try {
-   const adminSnap = await getDoc(doc(db,"admin",user.uid));
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
 
-   if (!adminSnap.exists() ||
-       adminSnap.data().role !== "admin" ||
-       adminSnap.data().active !== true) {
-     message.textContent = "Huna ruhusa ya kutumia ukurasa huu.";
-     return;
-   }
+  try {
+    const adminSnap = await getDoc(doc(db, "admin", user.uid));
 
-   await loadApplications();
- } catch(error) {
-   message.textContent = "Hitilafu: " + error.message;
- }
+    if (
+      !adminSnap.exists() ||
+      adminSnap.data().role !== "admin" ||
+      adminSnap.data().active !== true
+    ) {
+      alert("You are not authorized to access this page.");
+      window.location.href = "login.html";
+      return;
+    }
+
+    await loadCandidates();
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Failed to verify administrator.";
+  }
 });
 
-async function loadApplications() {
- container.innerHTML = "";
- message.textContent = "Loading candidates...";
+async function loadCandidates() {
+  message.textContent = "Loading candidates...";
 
- const snapshot = await getDocs(collection(db,"candidateApplications"));
+  try {
+    const snapshot = await getDocs(
+      collection(db, "candidateApplications")
+    );
 
- if (snapshot.empty) {
-   message.textContent = "Hakuna maombi ya wagombea.";
-   return;
- }
+    applications = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
 
- for (const item of snapshot.docs) {
-   const data = item.data();
-   const id = item.id;
+    updateSummary();
+    displayCandidates();
 
-   const card = document.createElement("div");
-   card.className = "card";
+    message.textContent = applications.length
+      ? ""
+      : "No candidate applications found.";
 
-   if (data.photoData) {
-     const image = document.createElement("img");
-     image.src = data.photoData;
-     image.className = "photo";
-     image.alt = "Candidate photo";
-     card.appendChild(image);
-   } else {
-     const noPhoto = document.createElement("p");
-     noPhoto.textContent = "NO PHOTO";
-     card.appendChild(noPhoto);
-   }
-
-   const details = document.createElement("div");
-   details.innerHTML =
-     "<h3></h3><p></p><p></p><p></p><p></p><p></p>";
-
-   details.children[0].textContent = data.fullName || "";
-   details.children[1].textContent = "Admission Number: " + (data.admissionNo || "");
-   details.children[2].textContent = "Class: " + (data.className || "");
-   details.children[3].textContent = "Position: " + (data.position || "");
-   details.children[4].textContent = "Reason: " + (data.reason || "");
-   details.children[5].textContent = "Status: " + (data.status || "");
-
-   card.appendChild(details);
-
-   if (data.status === "Pending") {
-     const approve = document.createElement("button");
-     approve.className = "approve";
-     approve.textContent = "APPROVE";
-
-     approve.onclick = async () => {
-       try {
-         await setDoc(doc(db,"electionCandidates",id), {
-           admissionNo: data.admissionNo || "",
-           fullName: data.fullName || "",
-           className: data.className || "",
-           position: data.position || "",
-           photoData: data.photoData || "",
-           active: true,
-           createdAt: serverTimestamp()
-         });
-
-         await updateDoc(doc(db,"candidateApplications",id), {
-           status: "Approved"
-         });
-
-         alert("Mgombea ameidhinishwa.");
-         await loadApplications();
-       } catch(error) {
-         alert("Hitilafu: " + error.message);
-       }
-     };
-
-     const reject = document.createElement("button");
-     reject.className = "reject";
-     reject.textContent = "REJECT";
-
-     reject.onclick = async () => {
-       if (!confirm("Una uhakika unataka kukataa ombi hili?")) return;
-       try {
-         await updateDoc(doc(db,"candidateApplications",id), {
-           status: "Rejected"
-         });
-         alert("Ombi limekataliwa.");
-         await loadApplications();
-       } catch(error) {
-         alert("Hitilafu: " + error.message);
-       }
-     };
-
-     card.append(approve,reject);
-   }
-
-   if (data.status === "Approved") {
-     const update = document.createElement("button");
-     update.className = "update";
-     update.textContent = "UPDATE PHOTO";
-
-     update.onclick = async () => {
-       if (!data.photoData) {
-         alert("Picha haipo kwenye maombi ya mgombea.");
-         return;
-       }
-
-       if (!confirm("Unataka kuhamisha picha ya mgombea kwenda kwenye orodha ya wagombea?")) return;
-
-       try {
-         const candidateRef = doc(db,"electionCandidates",id);
-         const candidateSnap = await getDoc(candidateRef);
-
-         if (!candidateSnap.exists()) {
-           alert("Rekodi ya mgombea haipo kwenye electionCandidates.");
-           return;
-         }
-
-         await updateDoc(candidateRef, {
-           photoData: data.photoData
-         });
-
-         alert("Picha imehamishwa kikamilifu!");
-       } catch(error) {
-         alert("Hitilafu: " + error.message);
-       }
-     };
-
-     card.appendChild(update);
-   }
-
-   container.appendChild(card);
- }
-
- message.textContent = "Candidate applications loaded.";
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Failed to load candidates.";
+  }
 }
+
+function updateSummary() {
+  document.getElementById("total").textContent =
+    applications.length;
+
+  document.getElementById("pending").textContent =
+    applications.filter(x => x.status === "Pending").length;
+
+  document.getElementById("approved").textContent =
+    applications.filter(x => x.status === "Approved").length;
+
+  document.getElementById("rejected").textContent =
+    applications.filter(x => x.status === "Rejected").length;
+}
+
+function displayCandidates() {
+  list.innerHTML = "";
+
+  const keyword = search.value.trim().toLowerCase();
+  const selectedStatus = filter.value;
+
+  const filtered = applications.filter(candidate => {
+    const name = (candidate.fullName || "").toLowerCase();
+    const admission = (candidate.admissionNo || "").toLowerCase();
+
+    const matchesSearch =
+      name.includes(keyword) || admission.includes(keyword);
+
+    const matchesStatus =
+      selectedStatus === "All" ||
+      candidate.status === selectedStatus;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">No matching candidates found.</div>';
+    return;
+  }
+
+  filtered.forEach(candidate => {
+    const card = document.createElement("div");
+    card.className = "candidate";
+
+    const profile = document.createElement("div");
+    profile.className = "profile";
+
+    if (candidate.photoData) {
+      const img = document.createElement("img");
+      img.src = candidate.photoData;
+      img.alt = "Candidate photo";
+      profile.appendChild(img);
+    }
+
+    const details = document.createElement("div");
+    details.className = "details";
+
+    const name = document.createElement("h3");
+    name.textContent = candidate.fullName || "No name";
+
+    const admission = document.createElement("p");
+    admission.textContent =
+      "Admission Number: " + (candidate.admissionNo || "-");
+
+    const className = document.createElement("p");
+    className.textContent =
+      "Class: " + (candidate.className || "-");
+
+    const position = document.createElement("p");
+    position.textContent =
+      "Position: " + (candidate.position || "-");
+
+    const reason = document.createElement("p");
+    reason.textContent =
+      "Reason: " + (candidate.reason || "-");
+
+    const status = document.createElement("span");
+    const statusValue = candidate.status || "Pending";
+    status.className = "status " + statusValue;
+    status.textContent = statusValue;
+
+    details.append(
+      name, admission, className, position, reason, status
+    );
+
+    profile.appendChild(details);
+    card.appendChild(profile);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    if (statusValue === "Pending") {
+      actions.append(
+        makeButton("APPROVE", "approve", () => approveCandidate(candidate)),
+        makeButton("REJECT", "reject", () => rejectCandidate(candidate))
+      );
+    }
+
+    actions.append(
+      makeButton("EDIT DETAILS", "edit", () => editCandidate(candidate)),
+      makeButton("UPDATE PHOTO", "photo", () => updatePhoto(candidate)),
+      makeButton("DELETE", "delete", () => deleteCandidate(candidate))
+    );
+
+    card.appendChild(actions);
+    list.appendChild(card);
+  });
+}
+
+function makeButton(label, className, callback) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.className = className;
+  button.addEventListener("click", callback);
+  return button;
+}
+
+async function approveCandidate(candidate) {
+  if (!confirm("Approve this candidate?")) return;
+
+  try {
+    await setDoc(
+      doc(db, "electionCandidates", candidate.id),
+      {
+        admissionNo: candidate.admissionNo || "",
+        fullName: candidate.fullName || "",
+        className: candidate.className || "",
+        position: candidate.position || "",
+        photoData: candidate.photoData || "",
+        active: true,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    await updateDoc(
+      doc(db, "candidateApplications", candidate.id),
+      { status: "Approved" }
+    );
+
+    alert("Candidate approved successfully.");
+    await loadCandidates();
+
+  } catch (error) {
+    console.error(error);
+    alert("Approval failed: " + error.message);
+  }
+}
+
+async function rejectCandidate(candidate) {
+  if (!confirm("Reject this candidate?")) return;
+
+  try {
+    await updateDoc(
+      doc(db, "candidateApplications", candidate.id),
+      { status: "Rejected" }
+    );
+
+    alert("Candidate rejected.");
+    await loadCandidates();
+
+  } catch (error) {
+    console.error(error);
+    alert("Rejection failed: " + error.message);
+  }
+}
+
+async function editCandidate(candidate) {
+  const fullName = prompt(
+    "Enter candidate full name:",
+    candidate.fullName || ""
+  );
+  if (fullName === null) return;
+
+  const admissionNo = prompt(
+    "Enter admission number:",
+    candidate.admissionNo || ""
+  );
+  if (admissionNo === null) return;
+
+  const className = prompt(
+    "Enter class:",
+    candidate.className || ""
+  );
+  if (className === null) return;
+
+  const position = prompt(
+    "Enter position:",
+    candidate.position || ""
+  );
+  if (position === null) return;
+
+  const reason = prompt(
+    "Enter reason:",
+    candidate.reason || ""
+  );
+  if (reason === null) return;
+
+  if (!fullName.trim() || !admissionNo.trim() || !position.trim()) {
+    alert("Name, admission number and position are required.");
+    return;
+  }
+
+  try {
+    const updated = {
+      fullName: fullName.trim(),
+      admissionNo: admissionNo.trim(),
+      className: className.trim(),
+      position: position.trim(),
+      reason: reason.trim()
+    };
+
+    await updateDoc(
+      doc(db, "candidateApplications", candidate.id),
+      updated
+    );
+
+    if (candidate.status === "Approved") {
+      await updateDoc(
+        doc(db, "electionCandidates", candidate.id),
+        updated
+      );
+    }
+
+    alert("Candidate details updated.");
+    await loadCandidates();
+
+  } catch (error) {
+    console.error(error);
+    alert("Update failed: " + error.message);
+  }
+}
+
+function updatePhoto(candidate) {
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/*";
+
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    if (file.size > 1024 * 1024) {
+      alert("Please choose an image smaller than 1 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = async () => {
+      try {
+        const photoData = reader.result;
+
+        await updateDoc(
+          doc(db, "candidateApplications", candidate.id),
+          { photoData }
+        );
+
+        if (candidate.status === "Approved") {
+          await updateDoc(
+            doc(db, "electionCandidates", candidate.id),
+            { photoData }
+          );
+        }
+
+        alert("Candidate photo updated.");
+        await loadCandidates();
+
+      } catch (error) {
+        console.error(error);
+        alert("Photo update failed: " + error.message);
+      }
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  fileInput.click();
+}
+
+async function deleteCandidate(candidate) {
+  const answer = confirm(
+    "Are you sure you want to delete this application? " +
+    "This action cannot be undone."
+  );
+
+  if (!answer) return;
+
+  try {
+    await deleteDoc(
+      doc(db, "candidateApplications", candidate.id)
+    );
+
+    if (candidate.status === "Approved") {
+      await deleteDoc(
+        doc(db, "electionCandidates", candidate.id)
+      );
+    }
+
+    alert("Candidate application deleted.");
+    await loadCandidates();
+
+  } catch (error) {
+    console.error(error);
+    alert("Delete failed: " + error.message);
+  }
+}
+
+search.addEventListener("input", displayCandidates);
+filter.addEventListener("change", displayCandidates);
+
 </script>
 </body>
 </html>

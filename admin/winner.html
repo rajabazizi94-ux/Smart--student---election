@@ -1,41 +1,74 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Election Winner Certificates</title>
+<title>Official Election Winners</title>
 
 <style>
 body {
   font-family: Arial, sans-serif;
   background: #eef2f7;
-  padding: 20px;
+  padding: 15px;
+  margin: 0;
 }
 .container {
-  max-width: 850px;
+  max-width: 950px;
   margin: auto;
   background: white;
   padding: 20px;
   border-radius: 10px;
 }
-input, button {
+h2, h3 {
+  color: #123c69;
+  text-align: center;
+}
+button {
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
   margin: 8px 0;
   font-size: 16px;
-}
-button {
   background: #123c69;
   color: white;
   border: none;
   border-radius: 6px;
+  cursor: pointer;
+}
+.winner-card {
+  background: #fffdf5;
+  border: 2px solid #b38b35;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 18px 0;
+  text-align: center;
+}
+.winner-photo {
+  width: 130px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid #b38b35;
+}
+.winner-name {
+  font-size: 24px;
+  font-weight: bold;
+  color: #123c69;
+  margin: 12px 0;
+}
+.winner-label {
+  color: #18723c;
+  font-weight: bold;
+  font-size: 18px;
+}
+.details {
+  line-height: 1.8;
+  white-space: pre-line;
 }
 .certificate {
   border: 8px double #b38b35;
-  padding: 35px;
+  padding: 30px;
   margin: 25px 0;
   text-align: center;
   background: #fffdf5;
@@ -47,19 +80,16 @@ button {
   color: #123c69;
 }
 .cert-title {
-  font-size: 32px;
+  font-size: 30px;
   color: #a07822;
   margin: 25px 0;
 }
-.winner {
-  font-size: 28px;
-  font-weight: bold;
-  color: #123c69;
-  margin: 20px;
-}
-.details {
-  font-size: 18px;
-  line-height: 1.8;
+.cert-photo {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #b38b35;
 }
 .signatures {
   display: flex;
@@ -72,10 +102,15 @@ button {
   border-top: 1px solid black;
   padding-top: 8px;
 }
+.status-message {
+  text-align: center;
+  font-weight: bold;
+  margin: 15px 0;
+}
 @media print {
   body { background: white; padding: 0; }
-  .container, .controls { display: none !important; }
-  #certificates { display: block !important; }
+  .controls, .no-print { display: none !important; }
+  .container { box-shadow: none; }
   .certificate { margin: 0; min-height: 85vh; }
 }
 </style>
@@ -84,21 +119,29 @@ button {
 <body>
 
 <div class="container controls">
-<h2>SMART STUDENT ELECTION</h2>
-<h3>WINNER CERTIFICATES</h3>
+<h2>MAWENI SECONDARY SCHOOL</h2>
+<h3>OFFICIAL ELECTION WINNERS</h3>
 
-<p><b>School:</b> MAWENI SECONDARY SCHOOL</p>
+<p class="status-message" id="message">Verifying administrator...</p>
 
-<label>Election Date</label>
-<input type="date" id="electionDate">
+<label><b>Election Date</b></label>
+<input type="date" id="electionDate" style="width:100%;padding:12px;box-sizing:border-box;">
 
-<button id="generateBtn">GENERATE CERTIFICATES</button>
+<button id="loadBtn">LOAD OFFICIAL WINNERS</button>
+<button id="generateBtn">GENERATE WINNER CERTIFICATES</button>
 <button onclick="window.print()">PRINT / SAVE AS PDF</button>
 
-<p id="message"></p>
+<a href="dashboard.html">BACK TO DASHBOARD</a>
 </div>
 
-<div id="certificates"></div>
+<div class="container">
+<h2>OFFICIAL WINNERS LIST</h2>
+<div id="winners"></div>
+</div>
+
+<div class="container" id="certificates">
+<h2>WINNER CERTIFICATES</h2>
+</div>
 
 <script type="module">
 import { auth, db } from "../firebase.js";
@@ -112,10 +155,16 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const message = document.getElementById("message");
+const winnersBox = document.getElementById("winners");
 const certificates = document.getElementById("certificates");
+
+const loadBtn = document.getElementById("loadBtn");
 const generateBtn = document.getElementById("generateBtn");
 
 let authorized = false;
+let officialWinners = [];
+
+const SCHOOL = "MAWENI SECONDARY SCHOOL";
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -142,85 +191,175 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
+async function getOfficialWinners() {
+  const settingsSnap = await getDoc(
+    doc(db, "electionSettings", "current")
+  );
+
+  if (!settingsSnap.exists() ||
+      settingsSnap.data().status !== "Ended") {
+    throw new Error("Please end the election before viewing official winners.");
+  }
+
+  const [votesSnap, candidatesSnap] = await Promise.all([
+    getDocs(collection(db, "votes")),
+    getDocs(collection(db, "electionCandidates"))
+  ]);
+
+  const candidates = {};
+
+  candidatesSnap.forEach(d => {
+    const c = d.data();
+
+    if (c.active === true) {
+      candidates[d.id] = c;
+    }
+  });
+
+  const positions = {};
+
+  candidatesSnap.forEach(d => {
+    const c = d.data();
+
+    if (c.active === true && c.position) {
+      if (!positions[c.position]) {
+        positions[c.position] = [];
+      }
+
+      positions[c.position].push({
+        id: d.id,
+        candidate: c,
+        votes: 0
+      });
+    }
+  });
+
+  votesSnap.forEach(d => {
+    const vote = d.data();
+    const candidate = candidates[vote.candidateId];
+
+    if (!candidate || candidate.position !== vote.position) return;
+
+    const item = positions[vote.position]?.find(
+      x => x.id === vote.candidateId
+    );
+
+    if (item) item.votes++;
+  });
+
+  const results = [];
+
+  Object.entries(positions).forEach(([position, list]) => {
+    const totalVotes = list.reduce((sum, item) => sum + item.votes, 0);
+
+    list.sort((a, b) => b.votes - a.votes);
+
+    const highest = list[0]?.votes || 0;
+
+    const leaders = list.filter(x => x.votes === highest);
+
+    if (highest > 0 && leaders.length === 1) {
+      const winner = leaders[0];
+
+      results.push({
+        position,
+        candidate: winner.candidate,
+        votes: winner.votes,
+        totalVotes,
+        percentage: totalVotes
+          ? (winner.votes / totalVotes * 100).toFixed(1)
+          : "0.0"
+      });
+    }
+  });
+
+  return results;
+}
+
+loadBtn.addEventListener("click", async () => {
+  if (!authorized) {
+    message.textContent = "Admin verification is not complete.";
+    return;
+  }
+
+  winnersBox.innerHTML = "";
+  officialWinners = [];
+  message.textContent = "Loading official winners...";
+
+  try {
+    officialWinners = await getOfficialWinners();
+
+    if (officialWinners.length === 0) {
+      winnersBox.textContent = "No official winners. Check for ties or positions without votes.";
+      message.textContent = "No winners available.";
+      return;
+    }
+
+    officialWinners.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "winner-card";
+
+      if (item.candidate.photoData) {
+        const photo = document.createElement("img");
+        photo.className = "winner-photo";
+        photo.src = item.candidate.photoData;
+        photo.alt = "Winner photo";
+        card.appendChild(photo);
+      }
+
+      const label = document.createElement("div");
+      label.className = "winner-label";
+      label.textContent = "OFFICIAL WINNER";
+
+      const name = document.createElement("div");
+      name.className = "winner-name";
+      name.textContent = item.candidate.fullName || "Unknown";
+
+      const details = document.createElement("p");
+      details.className = "details";
+      details.textContent =
+        "Class: " + (item.candidate.className || "-") +
+        "\nPosition: " + item.position +
+        "\nVotes: " + item.votes +
+        "\nPercentage: " + item.percentage + "%";
+
+      card.append(label, name, details);
+      winnersBox.appendChild(card);
+    });
+
+    message.textContent = officialWinners.length + " official winner(s) loaded.";
+
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  }
+});
+
 generateBtn.addEventListener("click", async () => {
   if (!authorized) {
     message.textContent = "Admin verification is not complete.";
     return;
   }
 
-  certificates.innerHTML = "";
+  certificates.innerHTML = "<h2>WINNER CERTIFICATES</h2>";
   message.textContent = "Generating certificates...";
 
   try {
-    const settingsSnap = await getDoc(
-      doc(db, "electionSettings", "current")
-    );
+    officialWinners = await getOfficialWinners();
 
-    if (!settingsSnap.exists() ||
-        settingsSnap.data().status !== "Ended") {
-      message.textContent =
-        "Please end the election before generating certificates.";
+    if (officialWinners.length === 0) {
+      message.textContent = "No certificates generated. Check for ties or positions without votes.";
       return;
     }
 
-    const [votesSnap, candidatesSnap] = await Promise.all([
-      getDocs(collection(db, "votes")),
-      getDocs(collection(db, "electionCandidates"))
-    ]);
-
-    const candidates = {};
-    candidatesSnap.forEach(d => {
-      const c = d.data();
-      if (c.active === true) {
-        candidates[d.id] = c;
-      }
-    });
-
-    const counts = {};
-
-    votesSnap.forEach(d => {
-      const vote = d.data();
-      const candidate = candidates[vote.candidateId];
-
-      if (!candidate || candidate.position !== vote.position) return;
-
-      const key = vote.position + "|" + vote.candidateId;
-      counts[key] = (counts[key] || 0) + 1;
-    });
-
-    const positions = {};
-
-    Object.entries(counts).forEach(([key, count]) => {
-      const [position, candidateId] = key.split("|");
-
-      if (!positions[position]) positions[position] = [];
-      positions[position].push({
-        candidateId,
-        count,
-        candidate: candidates[candidateId]
-      });
-    });
-
-    let generated = 0;
     const date = document.getElementById("electionDate").value;
 
-    for (const position of Object.keys(positions)) {
-      const list = positions[position].sort((a, b) => b.count - a.count);
-
-      if (list.length === 0 || list[0].count === 0) continue;
-
-      if (list.length > 1 && list[0].count === list[1].count) {
-        continue;
-      }
-
-      const winner = list[0];
-
+    officialWinners.forEach(item => {
       const certificate = document.createElement("div");
       certificate.className = "certificate";
 
       const school = document.createElement("div");
       school.className = "school";
-      school.textContent = "MAWENI SECONDARY SCHOOL";
+      school.textContent = SCHOOL;
 
       const title = document.createElement("div");
       title.className = "cert-title";
@@ -230,16 +369,23 @@ generateBtn.addEventListener("click", async () => {
       intro.className = "details";
       intro.textContent = "This certificate is proudly presented to";
 
+      const photo = document.createElement("img");
+      photo.className = "cert-photo";
+      photo.src = item.candidate.photoData || "";
+      photo.alt = "Winner photo";
+      photo.style.display = item.candidate.photoData ? "inline-block" : "none";
+
       const name = document.createElement("div");
-      name.className = "winner";
-      name.textContent = winner.candidate.fullName || "Unknown";
+      name.className = "winner-name";
+      name.textContent = item.candidate.fullName || "Unknown";
 
       const details = document.createElement("p");
       details.className = "details";
       details.textContent =
-        "Class: " + (winner.candidate.className || "-") +
-        "\nPosition: " + position +
-        "\nVotes received: " + winner.count +
+        "Class: " + (item.candidate.className || "-") +
+        "\nPosition: " + item.position +
+        "\nVotes received: " + item.votes +
+        "\nPercentage: " + item.percentage + "%" +
         "\nElection Date: " + (date || "________________");
 
       const statement = document.createElement("p");
@@ -257,15 +403,15 @@ generateBtn.addEventListener("click", async () => {
       head.textContent = "Head of School";
 
       signatures.append(supervisor, head);
-      certificate.append(school, title, intro, name, details, statement, signatures);
+
+      certificate.append(
+        school, title, intro, photo, name, details, statement, signatures
+      );
+
       certificates.appendChild(certificate);
+    });
 
-      generated++;
-    }
-
-    message.textContent = generated > 0
-      ? generated + " certificate(s) generated successfully."
-      : "No certificates generated. Check votes or tied positions.";
+    message.textContent = officialWinners.length + " certificate(s) generated successfully.";
 
   } catch (error) {
     message.textContent = "Error: " + error.message;

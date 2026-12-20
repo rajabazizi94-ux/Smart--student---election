@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -37,9 +38,30 @@ header {
 }
 .candidate {
   border: 1px solid #ddd;
-  padding: 12px;
-  margin-top: 10px;
-  border-radius: 7px;
+  padding: 15px;
+  margin-top: 12px;
+  border-radius: 9px;
+  text-align: center;
+}
+.candidatePhoto {
+  width: 130px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #17365d;
+  margin: 5px auto;
+  display: block;
+}
+.noPhoto {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 5px auto;
+  color: #555;
 }
 .voteBtn {
   background: #16803c;
@@ -119,7 +141,6 @@ if (!admissionNo) {
 async function loadPage() {
   try {
 
-    // Tafuta mwanafunzi kwa Admission Number
     const studentQuery = query(
       collection(db, "students"),
       where("admissionNo", "==", admissionNo)
@@ -144,7 +165,6 @@ async function loadPage() {
     nameEl.textContent = student.fullName || "-";
     classEl.textContent = student.className || "-";
 
-    // Hakiki hali ya uchaguzi
     const settings = await getDoc(
       doc(db, "electionSettings", "current")
     );
@@ -154,7 +174,6 @@ async function loadPage() {
       return;
     }
 
-    // Pakua wagombea
     const candidateSnapshot = await getDocs(
       collection(db, "electionCandidates")
     );
@@ -197,7 +216,6 @@ async function loadPage() {
       heading.textContent = position;
       card.appendChild(heading);
 
-      // Kila Admission Number ina kura moja kwa nafasi hii
       const voteId = admissionNo + "__" + position;
       const voteRef = doc(db, "votes", voteId);
       const existingVote = await getDoc(voteRef);
@@ -214,7 +232,20 @@ async function loadPage() {
         const item = document.createElement("div");
         item.className = "candidate";
 
-        const candidateName = document.createElement("h4");
+        if (candidate.photoData) {
+          const photo = document.createElement("img");
+          photo.className = "candidatePhoto";
+          photo.src = candidate.photoData;
+          photo.alt = "Picha ya " + (candidate.fullName || "mgombea");
+          photo.onerror = () => {
+            photo.replaceWith(createNoPhoto());
+          };
+          item.appendChild(photo);
+        } else {
+          item.appendChild(createNoPhoto());
+        }
+
+        const candidateName = document.createElement("h3");
         candidateName.textContent = candidate.fullName || "-";
 
         const candidateClass = document.createElement("p");
@@ -224,6 +255,7 @@ async function loadPage() {
         item.append(candidateName, candidateClass);
 
         if (!existingVote.exists()) {
+
           const voteButton = document.createElement("button");
           voteButton.className = "voteBtn";
           voteButton.textContent = "VOTE";
@@ -242,7 +274,6 @@ async function loadPage() {
 
             try {
 
-              // Hakiki kama uchaguzi bado unaendelea
               const latestSettings = await getDoc(
                 doc(db, "electionSettings", "current")
               );
@@ -252,7 +283,6 @@ async function loadPage() {
                 throw new Error("Uchaguzi umesimamishwa.");
               }
 
-              // Hakiki kama kura tayari ipo
               const checkVote = await getDoc(voteRef);
 
               if (checkVote.exists()) {
@@ -293,6 +323,13 @@ async function loadPage() {
   } catch (error) {
     messageEl.textContent = "Error: " + error.message;
   }
+}
+
+function createNoPhoto() {
+  const placeholder = document.createElement("div");
+  placeholder.className = "noPhoto";
+  placeholder.textContent = "NO PHOTO";
+  return placeholder;
 }
 
 </script>

@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Election Results</title>
+<title>Official Election Results</title>
 
 <style>
 body {
@@ -37,7 +37,16 @@ h1 {
   padding: 12px 0;
 }
 .leading {
-  color: green;
+  color: #d97706;
+  font-weight: bold;
+}
+.winner {
+  color: #16803c;
+  font-weight: bold;
+  font-size: 18px;
+}
+.tie {
+  color: #b45309;
   font-weight: bold;
 }
 button {
@@ -89,6 +98,7 @@ button {
     <h2>Election Summary</h2>
     <p>Total Votes: <strong id="totalVotes">0</strong></p>
     <p>Election Status: <strong id="electionStatus">-</strong></p>
+    <h2 id="announcement"></h2>
   </div>
 
   <div id="positions"></div>
@@ -160,6 +170,13 @@ async function loadResults() {
     document.getElementById("totalVotes").textContent = votes.length;
     document.getElementById("electionStatus").textContent = status;
 
+    const isEnded = status === "Ended";
+
+    document.getElementById("announcement").textContent =
+      isEnded ? "OFFICIAL ELECTION RESULTS" :
+      status === "Ongoing" ? "ELECTION IN PROGRESS" :
+      "ELECTION NOT STARTED";
+
     const positions = [...new Set([
       ...candidates.map(c => c.position),
       ...votes.map(v => v.position)
@@ -190,28 +207,58 @@ async function loadResults() {
         };
       });
 
-      const maxVotes = Math.max(0, ...counts.map(c => c.count));
+      counts.sort((a, b) => b.count - a.count);
+
+      const maxVotes = counts.length
+        ? counts[0].count
+        : 0;
+
+      const leaders = counts.filter(c => c.count === maxVotes);
+
+      const hasTie = maxVotes > 0 && leaders.length > 1;
 
       let html = `
         <div class="position-card">
           <h2>${escapeHTML(position)}</h2>
-          <p>Total votes in this position: <strong>${positionVotes.length}</strong></p>
+          <p>Total votes in this position:
+          <strong>${positionVotes.length}</strong></p>
       `;
 
       if (counts.length === 0) {
         html += "<p>No candidates registered.</p>";
       }
 
-      counts.sort((a, b) => b.count - a.count);
+      if (isEnded) {
+        if (maxVotes === 0) {
+          html += '<p class="tie">NO WINNER - NO VOTES CAST</p>';
+        } else if (hasTie) {
+          html += '<p class="tie">TIE - NO SINGLE WINNER</p>';
+        } else {
+          html += `
+            <p class="winner">
+              OFFICIAL WINNER: ${escapeHTML(leaders[0].name)}
+            </p>
+          `;
+        }
+      }
 
       counts.forEach(candidate => {
         const percent = positionVotes.length
           ? (candidate.count / positionVotes.length * 100).toFixed(1)
           : "0.0";
 
-        const leading = candidate.count === maxVotes &&
-          maxVotes > 0 &&
-          counts.filter(c => c.count === maxVotes).length === 1;
+        const isLeader = candidate.count === maxVotes &&
+          maxVotes > 0;
+
+        let label = "";
+
+        if (isEnded && !hasTie && isLeader && maxVotes > 0) {
+          label = '<p class="winner">OFFICIAL WINNER</p>';
+        } else if (isEnded && hasTie && isLeader) {
+          label = '<p class="tie">TIED</p>';
+        } else if (!isEnded && isLeader) {
+          label = '<p class="leading">LEADING</p>';
+        }
 
         html += `
           <div class="candidate">
@@ -219,7 +266,7 @@ async function loadResults() {
             <p>Class: ${escapeHTML(candidate.className)}</p>
             <p>Votes: <strong>${candidate.count}</strong>
             (${percent}%)</p>
-            ${leading ? '<p class="leading">LEADING</p>' : ''}
+            ${label}
           </div>
         `;
       });

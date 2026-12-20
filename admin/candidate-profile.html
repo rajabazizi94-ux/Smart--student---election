@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candidate Profile</title>
+
+<style>
+body{
+  font-family:Arial,sans-serif;
+  background:#eef2f7;
+  margin:0;
+  padding:20px;
+}
+.container{
+  max-width:600px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:0 2px 10px #ccc;
+}
+.photo{
+  width:170px;
+  height:170px;
+  border-radius:50%;
+  object-fit:cover;
+  border:4px solid #17365d;
+}
+h2{color:#17365d}
+.info{
+  text-align:left;
+  margin-top:20px;
+  line-height:1.7;
+}
+button{
+  background:#17365d;
+  color:white;
+  padding:12px 20px;
+  border:0;
+  border-radius:6px;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>CANDIDATE PROFILE</h2>
+
+<img id="photo" class="photo" alt="Candidate Photo">
+
+<h2 id="name">Loading...</h2>
+
+<div class="info">
+<p><b>Admission Number:</b> <span id="admission"></span></p>
+<p><b>Class:</b> <span id="class"></span></p>
+<p><b>Position:</b> <span id="position"></span></p>
+<p><b>Reason for Contesting:</b></p>
+<p id="reason"></p>
+<p><b>Goals:</b></p>
+<p id="goals"></p>
+</div>
+
+<button onclick="history.back()">BACK</button>
+</div>
+
+<script type="module">
+import { db } from "../firebase.js";
+import {
+ doc,
+ getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const params = new URLSearchParams(location.search);
+const id = params.get("id");
+
+async function loadProfile(){
+
+ if(!id){
+   document.getElementById("name").textContent =
+   "Candidate ID haijapatikana.";
+   return;
+ }
+
+ try{
+   const ref = doc(db,"candidateApplications",id);
+   const snap = await getDoc(ref);
+
+   if(!snap.exists()){
+     document.getElementById("name").textContent =
+     "Candidate not found.";
+     return;
+   }
+
+   const data = snap.data();
+
+   document.getElementById("name").textContent =
+   data.fullName || "";
+
+   document.getElementById("admission").textContent =
+   data.admissionNo || "";
+
+   document.getElementById("class").textContent =
+   data.className || "";
+
+   document.getElementById("position").textContent =
+   data.position || "";
+
+   document.getElementById("reason").textContent =
+   data.reason || "";
+
+   document.getElementById("goals").textContent =
+   data.goals || "";
+
+   if(data.photoData){
+     document.getElementById("photo").src =
+     data.photoData;
+   }else{
+     document.getElementById("photo").style.display="none";
+   }
+
+ }catch(error){
+   document.getElementById("name").textContent =
+   "Error: "+error.message;
+ }
+}
+
+loadProfile();
+</script>
+
+</body>
+</html>

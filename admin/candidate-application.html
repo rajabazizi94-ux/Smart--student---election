@@ -1,10 +1,11 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Candidate Application</title>
+<title>Candidate Application - Maweni Secondary School</title>
 
 <style>
 body {
@@ -14,57 +15,74 @@ body {
 }
 .container {
   max-width: 550px;
-  margin: auto;
+  margin: 20px auto;
   background: white;
   padding: 22px;
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0002;
 }
 h2 {
   text-align: center;
-  color: #173b70;
+  color: #123c69;
 }
 label {
   display: block;
-  margin-top: 14px;
+  margin-top: 15px;
   font-weight: bold;
 }
 input, select, textarea {
   width: 100%;
-  padding: 12px;
-  margin-top: 6px;
   box-sizing: border-box;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font-size: 15px;
+}
+textarea {
+  min-height: 85px;
 }
 button {
   width: 100%;
   padding: 14px;
   margin-top: 20px;
-  background: #173b70;
+  background: #123c69;
   color: white;
   border: none;
-  border-radius: 5px;
+  border-radius: 7px;
   font-size: 16px;
 }
+#preview {
+  display: none;
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  margin: 15px auto;
+  border-radius: 50%;
+  border: 3px solid #123c69;
+}
 #message {
-  margin-top: 15px;
   text-align: center;
+  font-weight: bold;
+  margin-top: 15px;
 }
 </style>
 </head>
 
 <body>
-<div class="container">
-<h2>Student Candidate Application</h2>
-<p>Fill in the form below to apply for a school leadership position.</p>
 
-<form id="candidateForm">
+<div class="container">
+
+<h2>MAWENI SECONDARY SCHOOL</h2>
+<h3 style="text-align:center">CANDIDATE APPLICATION FORM</h3>
+
+<form id="applicationForm">
 
 <label>Admission Number</label>
-<input id="admissionNo" required>
+<input type="text" id="admissionNo" required maxlength="30">
 
 <label>Full Name</label>
-<input id="fullName" required>
+<input type="text" id="fullName" required maxlength="100">
 
 <label>Class</label>
 <select id="className" required>
@@ -77,58 +95,199 @@ button {
 <option>Form Six</option>
 </select>
 
-<label>Position Applying For</label>
-<input id="position" placeholder="Enter the position you want" required>
+<label>Position You Want to Contest</label>
+<input type="text" id="position" required maxlength="60"
+placeholder="Example: Head Boy">
 
-<label>Why do you want this position?</label>
-<textarea id="reason" rows="4" required></textarea>
+<label>Why do you want to become a leader?</label>
+<textarea id="reason" required maxlength="1000"></textarea>
 
-<label>Your Leadership Goals</label>
-<textarea id="goals" rows="4" required></textarea>
+<label>Your Goals as a Leader</label>
+<textarea id="goals" required maxlength="1000"></textarea>
 
-<button type="submit">Submit Application</button>
+<label>Upload Your Passport Photo</label>
+<input type="file" id="photo" accept="image/*" required>
+
+<img id="preview" alt="Candidate photo preview">
+
+<p style="font-size:13px;color:#555">
+Choose a clear photograph of yourself. The photo will be compressed before submission.
+</p>
+
+<button type="submit" id="submitBtn">
+SUBMIT APPLICATION
+</button>
+
 </form>
 
-<p id="message"></p>
+<div id="message"></div>
+
 </div>
 
 <script type="module">
+
 import { db } from "../firebase.js";
+
 import {
   collection,
   addDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const form = document.getElementById("candidateForm");
+const form = document.getElementById("applicationForm");
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("preview");
 const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
 
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
+let photoData = "";
 
-  message.textContent = "Submitting application...";
+function compressPhoto(file) {
+  return new Promise((resolve, reject) => {
+
+    const image = new Image();
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      image.src = reader.result;
+    };
+
+    reader.onerror = () => reject(
+      new Error("Could not read selected photo.")
+    );
+
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+
+      let width = image.width;
+      let height = image.height;
+
+      const maxDimension = 800;
+
+      if (width > height && width > maxDimension) {
+        height = Math.round(height * maxDimension / width);
+        width = maxDimension;
+      } else if (height > maxDimension) {
+        width = Math.round(width * maxDimension / height);
+        height = maxDimension;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0, width, height);
+
+      let quality = 0.75;
+      let result = canvas.toDataURL("image/jpeg", quality);
+
+      while (result.length > 300000 && quality > 0.25) {
+        quality -= 0.10;
+        result = canvas.toDataURL("image/jpeg", quality);
+      }
+
+      if (result.length > 500000) {
+        reject(new Error("Photo is too large. Choose another photo."));
+        return;
+      }
+
+      resolve(result);
+    };
+
+    image.onerror = () => reject(
+      new Error("Invalid image. Please choose another photo.")
+    );
+
+    reader.readAsDataURL(file);
+  });
+}
+
+photoInput.addEventListener("change", async () => {
+
+  photoData = "";
+  preview.style.display = "none";
+
+  const file = photoInput.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    message.textContent = "Please choose an image.";
+    photoInput.value = "";
+    return;
+  }
+
+  message.textContent = "Preparing photo...";
 
   try {
-    await addDoc(collection(db, "candidateApplications"), {
-      admissionNo: document.getElementById("admissionNo").value.trim(),
-      fullName: document.getElementById("fullName").value.trim(),
-      className: document.getElementById("className").value,
-      position: document.getElementById("position").value.trim(),
-      reason: document.getElementById("reason").value.trim(),
-      goals: document.getElementById("goals").value.trim(),
-      status: "Pending",
-      createdAt: serverTimestamp()
-    });
-
-    message.textContent = "Application submitted successfully!";
-    message.style.color = "green";
-    form.reset();
-
+    photoData = await compressPhoto(file);
+    preview.src = photoData;
+    preview.style.display = "block";
+    message.textContent = "Photo ready.";
   } catch (error) {
-    message.textContent = "Error: " + error.message;
-    message.style.color = "red";
+    message.textContent = error.message;
+    photoInput.value = "";
   }
 });
+
+form.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  if (!photoData) {
+    message.textContent = "Please select your photo first.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "SUBMITTING...";
+  message.textContent = "Please wait...";
+
+  try {
+
+    await addDoc(collection(db, "candidateApplications"), {
+
+      admissionNo: document.getElementById("admissionNo").value.trim(),
+
+      fullName: document.getElementById("fullName").value.trim(),
+
+      className: document.getElementById("className").value,
+
+      position: document.getElementById("position").value.trim(),
+
+      reason: document.getElementById("reason").value.trim(),
+
+      goals: document.getElementById("goals").value.trim(),
+
+      photoData: photoData,
+
+      status: "Pending",
+
+      createdAt: serverTimestamp()
+
+    });
+
+    message.textContent =
+      "Application submitted successfully!";
+
+    form.reset();
+    preview.style.display = "none";
+    photoData = "";
+
+  } catch (error) {
+
+    message.textContent = "Submission failed: " + error.message;
+
+  } finally {
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "SUBMIT APPLICATION";
+
+  }
+
+});
+
 </script>
+
 </body>
 </html>

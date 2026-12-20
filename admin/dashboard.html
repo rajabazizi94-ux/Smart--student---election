@@ -8,12 +8,17 @@
 <title>Smart Student Election Dashboard</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #eef2f7;
   margin: 0;
-  padding: 20px;
+  padding: 15px;
 }
+
 .container {
   max-width: 650px;
   margin: 30px auto;
@@ -22,15 +27,26 @@ body {
   border-radius: 12px;
   box-shadow: 0 3px 12px #0002;
 }
+
 h2 {
   text-align: center;
   color: #123c69;
 }
+
+h3 {
+  text-align: center;
+  color: #123c69;
+}
+
 .status {
   text-align: center;
   font-weight: bold;
-  margin: 20px;
+  margin: 20px 0;
+  padding: 14px;
+  background: #eef4fa;
+  border-radius: 8px;
 }
+
 a, button {
   display: block;
   width: 100%;
@@ -44,20 +60,37 @@ a, button {
   font-size: 15px;
   cursor: pointer;
 }
+
 a {
   background: #123c69;
   color: white;
 }
+
+a:hover {
+  background: #0b2948;
+}
+
 button {
   background: #198754;
   color: white;
 }
+
 .stop {
   background: #dc3545;
 }
+
 .logout {
   background: #555;
 }
+
+.section-title {
+  color: #123c69;
+  text-align: left;
+  margin-top: 25px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ddd;
+}
+
 #passwordModal {
   display: none;
   position: fixed;
@@ -67,6 +100,7 @@ button {
   align-items: center;
   padding: 15px;
 }
+
 .modal-box {
   background: white;
   padding: 25px;
@@ -75,10 +109,12 @@ button {
   max-width: 380px;
   box-sizing: border-box;
 }
+
 .modal-box h3 {
   text-align: center;
   color: #123c69;
 }
+
 .modal-box input {
   width: 100%;
   box-sizing: border-box;
@@ -86,9 +122,11 @@ button {
   margin: 10px 0;
   font-size: 16px;
 }
+
 .cancel {
   background: #555;
 }
+
 #passwordMessage {
   color: red;
   text-align: center;
@@ -101,32 +139,65 @@ button {
 <div class="container" id="dashboard" style="display:none">
 
 <h2>SMART STUDENT ELECTION</h2>
-<h3 style="text-align:center">ADMIN DASHBOARD</h3>
+<h3>ADMIN DASHBOARD</h3>
 
 <div class="status">
-Election Status: <span id="status">Loading...</span>
+Election Status:
+<span id="status">Loading...</span>
 </div>
 
-<button onclick="startElection()">START ELECTION</button>
-<button class="stop" onclick="stopElection()">STOP ELECTION</button>
+<h3 class="section-title">ELECTION CONTROL</h3>
 
-<hr>
+<button onclick="startElection()">START ELECTION</button>
+
+<button class="stop" onclick="stopElection()">
+STOP ELECTION
+</button>
+
+<h3 class="section-title">STUDENT MANAGEMENT</h3>
 
 <a href="students.html">STUDENT REGISTRATION</a>
-<a href="candidate-application.html">CANDIDATE APPLICATION</a>
-<a href="candidates.html">CANDIDATE MANAGEMENT</a>
-<a href="voting-login.html">VOTING MANAGEMENT</a>
-<a href="voting.html">OPEN VOTING PAGE</a>
-<a href="results.html">VIEW ELECTION RESULTS</a>
-<a href="winner.html">WINNER CERTIFICATES</a>
 
-<button class="logout" onclick="logout()">LOGOUT</button>
+<a href="candidate-application.html">
+CANDIDATE APPLICATION
+</a>
+
+<a href="candidates.html">
+CANDIDATE MANAGEMENT
+</a>
+
+<h3 class="section-title">VOTING MANAGEMENT</h3>
+
+<a href="voting.html">
+OPEN VOTING PAGE
+</a>
+
+<a href="voting-login.html">
+VOTING MANAGEMENT
+</a>
+
+<h3 class="section-title">ELECTION REPORTS</h3>
+
+<a href="results.html">
+VIEW ELECTION RESULTS
+</a>
+
+<a href="winner.html">
+WINNER CERTIFICATES
+</a>
+
+<button class="logout" onclick="logout()">
+LOGOUT
+</button>
 
 </div>
 
 <div id="passwordModal">
+
   <div class="modal-box">
+
     <h3 id="modalTitle">Confirm Password</h3>
+
     <p>Enter your Admin password to continue.</p>
 
     <input
@@ -145,10 +216,13 @@ Election Status: <span id="status">Loading...</span>
     <button class="cancel" onclick="closePasswordModal()">
       CANCEL
     </button>
+
   </div>
+
 </div>
 
 <script type="module">
+
 import { auth, db } from "../firebase.js";
 
 import {
@@ -159,160 +233,270 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  doc, getDoc, setDoc
+  doc,
+  getDoc,
+  setDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const dashboard = document.getElementById("dashboard");
+
 const statusText = document.getElementById("status");
+
 const passwordModal = document.getElementById("passwordModal");
+
 const passwordInput = document.getElementById("adminPassword");
+
 const passwordMessage = document.getElementById("passwordMessage");
+
 const modalTitle = document.getElementById("modalTitle");
+
 const confirmButton = document.getElementById("confirmButton");
 
 const settingsRef = doc(db, "electionSettings", "current");
 
 let currentAdmin = null;
+
 let pendingAction = null;
 
+
+// ADMIN AUTHENTICATION
+
 onAuthStateChanged(auth, async (user) => {
+
   if (!user) {
     window.location.href = "login.html";
     return;
   }
 
   try {
+
     const adminRef = doc(db, "admin", user.uid);
+
     const adminSnap = await getDoc(adminRef);
 
-    if (!adminSnap.exists() ||
-        adminSnap.data().role !== "admin" ||
-        adminSnap.data().active !== true) {
+    if (
+      !adminSnap.exists() ||
+      adminSnap.data().role !== "admin" ||
+      adminSnap.data().active !== true
+    ) {
+
       alert("Access denied. Admin only.");
+
       await signOut(auth);
+
       window.location.href = "login.html";
+
       return;
     }
 
     currentAdmin = user;
+
     dashboard.style.display = "block";
+
     await loadStatus();
 
   } catch (error) {
+
     alert("Error: " + error.message);
+
   }
+
 });
 
+
+// LOAD ELECTION STATUS
+
 async function loadStatus() {
+
   try {
+
     const snap = await getDoc(settingsRef);
+
     statusText.textContent = snap.exists()
       ? snap.data().status
       : "Not Started";
+
   } catch (error) {
+
     statusText.textContent = "Unable to load";
+
     alert(error.message);
+
   }
+
 }
 
+
+// OPEN PASSWORD MODAL
+
 function openPasswordModal(action) {
+
   pendingAction = action;
 
   modalTitle.textContent =
-    action === "start" ? "START ELECTION" : "STOP ELECTION";
+    action === "start"
+      ? "START ELECTION"
+      : "STOP ELECTION";
 
   passwordInput.value = "";
+
   passwordMessage.textContent = "";
+
   passwordModal.style.display = "flex";
+
   passwordInput.focus();
+
 }
 
+
+// START ELECTION
+
 window.startElection = function() {
+
   openPasswordModal("start");
+
 };
+
+
+// STOP ELECTION
 
 window.stopElection = function() {
+
   openPasswordModal("stop");
+
 };
+
+
+// CLOSE MODAL
 
 window.closePasswordModal = function() {
+
   passwordModal.style.display = "none";
+
   passwordInput.value = "";
+
   passwordMessage.textContent = "";
+
   pendingAction = null;
+
 };
 
+
+// CONFIRM ELECTION ACTION
+
 window.confirmAction = async function() {
+
   if (!currentAdmin || !pendingAction) {
-    passwordMessage.textContent = "Admin session not available.";
+
+    passwordMessage.textContent =
+      "Admin session not available.";
+
     return;
+
   }
 
   const password = passwordInput.value;
 
   if (!password) {
-    passwordMessage.textContent = "Please enter your password.";
+
+    passwordMessage.textContent =
+      "Please enter your password.";
+
     return;
+
   }
 
   confirmButton.disabled = true;
+
   confirmButton.textContent = "VERIFYING...";
 
   try {
+
     const credential = EmailAuthProvider.credential(
       currentAdmin.email,
       password
     );
 
-    await reauthenticateWithCredential(currentAdmin, credential);
+    await reauthenticateWithCredential(
+      currentAdmin,
+      credential
+    );
 
     const action = pendingAction;
 
-    if (action === "start") {
-      await setDoc(settingsRef, {
-        status: "Ongoing"
-      }, { merge: true });
+    if (action === "stop") {
 
-      alert("Election started successfully.");
-
-    } else if (action === "stop") {
-      const sure = confirm("Are you sure you want to stop the election?");
+      const sure = confirm(
+        "Are you sure you want to stop the election?"
+      );
 
       if (!sure) return;
 
-      await setDoc(settingsRef, {
-        status: "Ended"
-      }, { merge: true });
-
-      alert("Election ended successfully.");
     }
 
+    await setDoc(settingsRef, {
+
+      status: action === "start"
+        ? "Ongoing"
+        : "Ended"
+
+    }, { merge: true });
+
+    alert(
+      action === "start"
+        ? "Election started successfully."
+        : "Election ended successfully."
+    );
+
     closePasswordModal();
+
     await loadStatus();
 
   } catch (error) {
+
     if (
       error.code === "auth/wrong-password" ||
       error.code === "auth/invalid-credential"
     ) {
-      passwordMessage.textContent = "Incorrect Admin password.";
-    } else if (error.code === "auth/too-many-requests") {
+
+      passwordMessage.textContent =
+        "Incorrect Admin password.";
+
+    } else if (
+      error.code === "auth/too-many-requests"
+    ) {
+
       passwordMessage.textContent =
         "Too many attempts. Please try again later.";
+
     } else {
-      passwordMessage.textContent = "Error: " + error.message;
+
+      passwordMessage.textContent =
+        "Error: " + error.message;
+
     }
 
   } finally {
+
     confirmButton.disabled = false;
+
     confirmButton.textContent = "CONFIRM";
+
   }
+
 };
 
+
+// ADMIN LOGOUT
+
 window.logout = async function() {
+
   await signOut(auth);
+
   window.location.href = "login.html";
+
 };
+
 </script>
 
 </body>

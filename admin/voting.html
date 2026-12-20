@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -22,6 +21,7 @@ header{background:#17365d;color:white;padding:18px;text-align:center;border-radi
 .notice{color:#16803c;font-weight:bold}
 .profileLink{cursor:pointer;color:#17365d}
 .successBox{background:#e2f5e8;color:#146c32;padding:22px;border-radius:10px;text-align:center;margin-top:20px}
+.error{color:#b00020}
 </style>
 </head>
 
@@ -46,262 +46,288 @@ header{background:#17365d;color:white;padding:18px;text-align:center;border-radi
 </div>
 
 <script type="module">
-import { db } from "../firebase.js";
+import { db } from "./firebase.js";
 
 import {
-collection,getDocs,doc,getDoc,query,where,setDoc,serverTimestamp
+collection,
+getDocs,
+doc,
+getDoc,
+query,
+where,
+runTransaction,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const admissionNo=(sessionStorage.getItem("votingAdmissionNo")||"").trim().toUpperCase();
+const admissionNo =
+(sessionStorage.getItem("votingAdmissionNo") || "")
+.trim().toUpperCase();
 
-const admissionEl=document.getElementById("admission");
-const nameEl=document.getElementById("studentName");
-const classEl=document.getElementById("studentClass");
-const messageEl=document.getElementById("message");
-const listEl=document.getElementById("candidateList");
+const admissionEl = document.getElementById("admission");
+const nameEl = document.getElementById("studentName");
+const classEl = document.getElementById("studentClass");
+const messageEl = document.getElementById("message");
+const listEl = document.getElementById("candidateList");
 
 let finishing = false;
 
-if(!admissionNo){
-location.href="voting-login.html";
-}else{
-admissionEl.textContent=admissionNo;
+const LOGIN_PAGE = "admin/voting-login.html";
+
+if (!admissionNo) {
+location.replace(LOGIN_PAGE);
+} else {
+admissionEl.textContent = admissionNo;
 loadPage();
 }
 
-function finishVoting(){
-if(finishing)return;
-finishing=true;
+function finishVoting() {
+if (finishing) return;
 
-listEl.innerHTML="";
+finishing = true;
+listEl.innerHTML = "";
 
-messageEl.innerHTML=`
+messageEl.innerHTML = `
 <div class="successBox">
 <h2>VOTING COMPLETED!</h2>
 <h3>Umeshapiga kura zote.</h3>
 <p>Asante kwa kushiriki uchaguzi.</p>
-<p>Unatolewa kwenye mfumo...</p>
-</div>`;
+<p>Utatolewa kwenye mfumo baada ya sekunde 5.</p>
+</div>
+`;
 
-setTimeout(()=>{
+setTimeout(() => {
 sessionStorage.removeItem("votingAdmissionNo");
-location.href="voting-login.html";
-},5000);
+location.replace(LOGIN_PAGE);
+}, 5000);
 }
 
-async function loadPage(){
-try{
+async function loadPage() {
+try {
 
-const studentQuery=query(
-collection(db,"students"),
-where("admissionNo","==",admissionNo)
+const studentQuery = query(
+collection(db, "students"),
+where("admissionNo", "==", admissionNo)
 );
 
-const studentSnapshot=await getDocs(studentQuery);
+const studentSnapshot = await getDocs(studentQuery);
 
-if(studentSnapshot.empty){
-nameEl.textContent="Student not found";
-classEl.textContent="-";
-messageEl.textContent="Admission Number haijapatikana.";
+if (studentSnapshot.empty) {
+nameEl.textContent = "Student not found";
+classEl.textContent = "-";
+messageEl.textContent = "Admission Number haijapatikana.";
 return;
 }
 
-if(studentSnapshot.size>1){
-nameEl.textContent="Duplicate Admission Number";
-messageEl.textContent="Wasiliana na msimamizi.";
+if (studentSnapshot.size > 1) {
+nameEl.textContent = "Duplicate Admission Number";
+messageEl.textContent = "Wasiliana na msimamizi.";
 return;
 }
 
-const student=studentSnapshot.docs[0].data();
+const student = studentSnapshot.docs[0].data();
 
-nameEl.textContent=student.fullName||"-";
-classEl.textContent=student.className||"-";
+nameEl.textContent = student.fullName || "-";
+classEl.textContent = student.className || "-";
 
-const settings=await getDoc(doc(db,"electionSettings","current"));
+const settings = await getDoc(
+doc(db, "electionSettings", "current")
+);
 
-if(!settings.exists()||settings.data().status!=="Ongoing"){
-messageEl.textContent="Election has not started or is stopped.";
+if (!settings.exists() || settings.data().status !== "Ongoing") {
+messageEl.textContent = "Uchaguzi haujaanza au umesimamishwa.";
 return;
 }
 
-const candidateSnapshot=await getDocs(collection(db,"electionCandidates"));
+const candidateSnapshot = await getDocs(
+collection(db, "electionCandidates")
+);
 
-const groups={};
+const groups = {};
 
-candidateSnapshot.forEach(item=>{
-const data=item.data();
+candidateSnapshot.forEach(item => {
+const data = item.data();
 
-if(data.active!==true)return;
+if (data.active !== true) return;
 
-const position=(data.position||"Other").trim();
+const position = (data.position || "Other").trim();
 
-if(!groups[position])groups[position]=[];
+if (!groups[position]) groups[position] = [];
 
 groups[position].push({
-id:item.id,
+id: item.id,
 ...data
 });
 });
 
-listEl.innerHTML="";
+const positions = Object.keys(groups).sort();
 
-const positions=Object.keys(groups).sort();
-
-if(positions.length===0){
-messageEl.textContent="No approved candidates available.";
+if (positions.length === 0) {
+messageEl.textContent = "Hakuna wagombea waliothibitishwa.";
 return;
 }
 
-// Angalia nafasi ambazo mwanafunzi ameshapigia kura
-const voteStatus={};
+// Angalia hali ya kura kwa kila nafasi
+const voteStatus = {};
 
-for(const position of positions){
+for (const position of positions) {
 
-const voteId=admissionNo+"__"+position;
-const voteRef=doc(db,"votes",voteId);
-const existingVote=await getDoc(voteRef);
+const voteId = admissionNo + "__" + position;
+const voteRef = doc(db, "votes", voteId);
+const voteSnapshot = await getDoc(voteRef);
 
-voteStatus[position]={
-ref:voteRef,
-exists:existingVote.exists()
+voteStatus[position] = {
+ref: voteRef,
+exists: voteSnapshot.exists()
 };
 
 }
 
-// Kama ameshapiga kura katika nafasi zote
-const completed=positions.every(position=>voteStatus[position].exists);
+// Kama amemaliza nafasi zote, mtoe
+const completed = positions.every(
+position => voteStatus[position].exists
+);
 
-if(completed){
+if (completed) {
 finishVoting();
 return;
 }
 
-const completedCount=positions.filter(
-position=>voteStatus[position].exists
+const completedCount = positions.filter(
+position => voteStatus[position].exists
 ).length;
 
-messageEl.textContent=
-"Chagua mgombea mmoja kwa kila nafasi. Umeshakamilisha nafasi "+completedCount+" kati ya "+positions.length+".";
+messageEl.textContent =
+"Chagua mgombea mmoja kwa kila nafasi. Umeshakamilisha " +
+completedCount + " kati ya " + positions.length + " nafasi.";
 
-for(const position of positions){
+listEl.innerHTML = "";
 
-const card=document.createElement("div");
-card.className="card";
+for (const position of positions) {
 
-const heading=document.createElement("h3");
-heading.className="position";
-heading.textContent=position;
+const card = document.createElement("div");
+card.className = "card";
 
+const heading = document.createElement("h3");
+heading.className = "position";
+heading.textContent = position;
 card.appendChild(heading);
 
-const voteRef=voteStatus[position].ref;
-const alreadyVoted=voteStatus[position].exists;
+const voteRef = voteStatus[position].ref;
+const alreadyVoted = voteStatus[position].exists;
 
-if(alreadyVoted){
-const done=document.createElement("p");
-done.className="notice";
-done.textContent="Umeshapiga kura katika nafasi hii.";
+if (alreadyVoted) {
+const done = document.createElement("p");
+done.className = "notice";
+done.textContent = "Umeshapiga kura katika nafasi hii.";
 card.appendChild(done);
 }
 
-groups[position].forEach(candidate=>{
+groups[position].forEach(candidate => {
 
-const item=document.createElement("div");
-item.className="candidate";
+const item = document.createElement("div");
+item.className = "candidate";
 
-const profileUrl="candidate-profile.html?id="+encodeURIComponent(candidate.id);
+const profileUrl =
+"candidate-profile.html?id=" +
+encodeURIComponent(candidate.id);
 
-if(candidate.photoData){
+if (candidate.photoData) {
 
-const photo=document.createElement("img");
-photo.className="candidatePhoto";
-photo.src=candidate.photoData;
-photo.alt="Picha ya mgombea";
-photo.style.cursor="pointer";
-photo.onclick=()=>location.href=profileUrl;
-photo.onerror=()=>photo.replaceWith(createNoPhoto());
+const photo = document.createElement("img");
+photo.className = "candidatePhoto";
+photo.src = candidate.photoData;
+photo.alt = "Picha ya mgombea";
+photo.style.cursor = "pointer";
+photo.onclick = () => location.href = profileUrl;
+photo.onerror = () => photo.replaceWith(createNoPhoto());
 
 item.appendChild(photo);
 
-}else{
+} else {
 
-const placeholder=createNoPhoto();
-placeholder.style.cursor="pointer";
-placeholder.onclick=()=>location.href=profileUrl;
+const placeholder = createNoPhoto();
+placeholder.style.cursor = "pointer";
+placeholder.onclick = () => location.href = profileUrl;
 item.appendChild(placeholder);
 
 }
 
-const candidateName=document.createElement("h3");
-candidateName.className="profileLink";
-candidateName.textContent=candidate.fullName||"-";
-candidateName.onclick=()=>location.href=profileUrl;
+const candidateName = document.createElement("h3");
+candidateName.className = "profileLink";
+candidateName.textContent = candidate.fullName || "-";
+candidateName.onclick = () => location.href = profileUrl;
 
-const candidateClass=document.createElement("p");
-candidateClass.textContent="Class: "+(candidate.className||"-");
+const candidateClass = document.createElement("p");
+candidateClass.textContent =
+"Class: " + (candidate.className || "-");
 
-const view=document.createElement("p");
-view.className="profileLink";
-view.textContent="VIEW CANDIDATE PROFILE";
-view.onclick=()=>location.href=profileUrl;
+const view = document.createElement("p");
+view.className = "profileLink";
+view.textContent = "VIEW CANDIDATE PROFILE";
+view.onclick = () => location.href = profileUrl;
 
-item.append(candidateName,candidateClass,view);
+item.append(candidateName, candidateClass, view);
 
-if(!alreadyVoted){
+if (!alreadyVoted) {
 
-const voteButton=document.createElement("button");
-voteButton.className="voteBtn";
-voteButton.textContent="VOTE";
+const voteButton = document.createElement("button");
+voteButton.className = "voteBtn";
+voteButton.textContent = "VOTE";
 
-voteButton.addEventListener("click",async()=>{
+voteButton.addEventListener("click", async () => {
 
-const confirmed=confirm(
-"Una uhakika unataka kumpigia kura "+
-(candidate.fullName||"mgombea")+
-" kwa nafasi ya "+position+"?"
+const confirmed = confirm(
+"Una uhakika unataka kumpigia kura " +
+(candidate.fullName || "mgombea") +
+" kwa nafasi ya " + position + "?"
 );
 
-if(!confirmed)return;
+if (!confirmed) return;
 
-voteButton.disabled=true;
-voteButton.textContent="Inahifadhi kura...";
+voteButton.disabled = true;
+voteButton.textContent = "Inahifadhi kura...";
 
-try{
+try {
 
-const latestSettings=await getDoc(
-doc(db,"electionSettings","current")
+const latestSettings = await getDoc(
+doc(db, "electionSettings", "current")
 );
 
-if(!latestSettings.exists()||
-latestSettings.data().status!=="Ongoing"){
+if (!latestSettings.exists() ||
+latestSettings.data().status !== "Ongoing") {
 throw new Error("Uchaguzi umesimamishwa.");
 }
 
-const checkVote=await getDoc(voteRef);
+// Transaction inazuia kuandika kura juu ya kura iliyopo
+await runTransaction(db, async transaction => {
 
-if(checkVote.exists()){
+const existing = await transaction.get(voteRef);
+
+if (existing.exists()) {
 throw new Error("Tayari umepiga kura katika nafasi hii.");
 }
 
-await setDoc(voteRef,{
-admissionNo:admissionNo,
-position:position,
-candidateId:candidate.id,
-candidateName:candidate.fullName||"",
-createdAt:serverTimestamp()
+transaction.set(voteRef, {
+admissionNo: admissionNo,
+position: position,
+candidateId: candidate.id,
+candidateName: candidate.fullName || "",
+createdAt: serverTimestamp()
 });
 
-messageEl.textContent="Kura yako imehifadhiwa!";
-messageEl.className="notice";
+});
+
+messageEl.textContent = "Kura yako imehifadhiwa!";
+messageEl.className = "notice";
 
 await loadPage();
 
-}catch(error){
+} catch (error) {
 
-alert("Kura haijahifadhiwa: "+error.message);
+alert("Kura haijahifadhiwa: " + error.message);
 
-voteButton.disabled=false;
-voteButton.textContent="VOTE";
+voteButton.disabled = false;
+voteButton.textContent = "VOTE";
 
 }
 
@@ -319,18 +345,19 @@ listEl.appendChild(card);
 
 }
 
-}catch(error){
+} catch (error) {
 
-messageEl.textContent="Error: "+error.message;
+messageEl.textContent = "Error: " + error.message;
+messageEl.className = "error";
 
 }
 
 }
 
-function createNoPhoto(){
-const placeholder=document.createElement("div");
-placeholder.className="noPhoto";
-placeholder.textContent="NO PHOTO";
+function createNoPhoto() {
+const placeholder = document.createElement("div");
+placeholder.className = "noPhoto";
+placeholder.textContent = "NO PHOTO";
 return placeholder;
 }
 

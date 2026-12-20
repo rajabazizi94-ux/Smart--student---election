@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -21,11 +22,12 @@ header{background:#17365d;color:white;padding:18px;text-align:center;border-radi
 .notice{color:#16803c;font-weight:bold}
 .profileLink{cursor:pointer;color:#17365d}
 .successBox{background:#e2f5e8;color:#146c32;padding:22px;border-radius:10px;text-align:center;margin-top:20px}
-.error{color:#b00020}
+.error{background:#ffe5e5;color:#a00000;padding:15px;border-radius:8px}
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <header>
@@ -35,7 +37,7 @@ header{background:#17365d;color:white;padding:18px;text-align:center;border-radi
 
 <div class="card">
 <h3>Voter Information</h3>
-<p><b>Admission Number:</b> <span id="admission"></span></p>
+<p><b>Admission Number:</b> <span id="admission">Loading...</span></p>
 <p><b>Student Name:</b> <span id="studentName">Loading...</span></p>
 <p><b>Class:</b> <span id="studentClass">Loading...</span></p>
 </div>
@@ -46,7 +48,8 @@ header{background:#17365d;color:white;padding:18px;text-align:center;border-radi
 </div>
 
 <script type="module">
-import { db } from "./firebase.js";
+
+import { db } from "../firebase.js";
 
 import {
 collection,
@@ -59,9 +62,11 @@ runTransaction,
 serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const admissionNo =
-(sessionStorage.getItem("votingAdmissionNo") || "")
-.trim().toUpperCase();
+const LOGIN_PAGE = "voting-login.html";
+
+const admissionNo = (
+sessionStorage.getItem("votingAdmissionNo") || ""
+).trim().toUpperCase();
 
 const admissionEl = document.getElementById("admission");
 const nameEl = document.getElementById("studentName");
@@ -71,8 +76,6 @@ const listEl = document.getElementById("candidateList");
 
 let finishing = false;
 
-const LOGIN_PAGE = "admin/voting-login.html";
-
 if (!admissionNo) {
 location.replace(LOGIN_PAGE);
 } else {
@@ -81,6 +84,7 @@ loadPage();
 }
 
 function finishVoting() {
+
 if (finishing) return;
 
 finishing = true;
@@ -91,7 +95,7 @@ messageEl.innerHTML = `
 <h2>VOTING COMPLETED!</h2>
 <h3>Umeshapiga kura zote.</h3>
 <p>Asante kwa kushiriki uchaguzi.</p>
-<p>Utatolewa kwenye mfumo baada ya sekunde 5.</p>
+<p>Unatolewa kwenye mfumo baada ya sekunde 5.</p>
 </div>
 `;
 
@@ -99,9 +103,11 @@ setTimeout(() => {
 sessionStorage.removeItem("votingAdmissionNo");
 location.replace(LOGIN_PAGE);
 }, 5000);
+
 }
 
 async function loadPage() {
+
 try {
 
 const studentQuery = query(
@@ -145,6 +151,7 @@ collection(db, "electionCandidates")
 const groups = {};
 
 candidateSnapshot.forEach(item => {
+
 const data = item.data();
 
 if (data.active !== true) return;
@@ -157,6 +164,7 @@ groups[position].push({
 id: item.id,
 ...data
 });
+
 });
 
 const positions = Object.keys(groups).sort();
@@ -166,7 +174,6 @@ messageEl.textContent = "Hakuna wagombea waliothibitishwa.";
 return;
 }
 
-// Angalia hali ya kura kwa kila nafasi
 const voteStatus = {};
 
 for (const position of positions) {
@@ -182,7 +189,6 @@ exists: voteSnapshot.exists()
 
 }
 
-// Kama amemaliza nafasi zote, mtoe
 const completed = positions.every(
 position => voteStatus[position].exists
 );
@@ -210,16 +216,20 @@ card.className = "card";
 const heading = document.createElement("h3");
 heading.className = "position";
 heading.textContent = position;
+
 card.appendChild(heading);
 
 const voteRef = voteStatus[position].ref;
 const alreadyVoted = voteStatus[position].exists;
 
 if (alreadyVoted) {
+
 const done = document.createElement("p");
 done.className = "notice";
 done.textContent = "Umeshapiga kura katika nafasi hii.";
+
 card.appendChild(done);
+
 }
 
 groups[position].forEach(candidate => {
@@ -248,6 +258,7 @@ item.appendChild(photo);
 const placeholder = createNoPhoto();
 placeholder.style.cursor = "pointer";
 placeholder.onclick = () => location.href = profileUrl;
+
 item.appendChild(placeholder);
 
 }
@@ -298,7 +309,6 @@ latestSettings.data().status !== "Ongoing") {
 throw new Error("Uchaguzi umesimamishwa.");
 }
 
-// Transaction inazuia kuandika kura juu ya kura iliyopo
 await runTransaction(db, async transaction => {
 
 const existing = await transaction.get(voteRef);
@@ -347,18 +357,21 @@ listEl.appendChild(card);
 
 } catch (error) {
 
-messageEl.textContent = "Error: " + error.message;
-messageEl.className = "error";
+messageEl.innerHTML =
+'<div class="error">Kosa: ' + error.message + '</div>';
 
 }
 
 }
 
 function createNoPhoto() {
+
 const placeholder = document.createElement("div");
 placeholder.className = "noPhoto";
 placeholder.textContent = "NO PHOTO";
+
 return placeholder;
+
 }
 
 </script>

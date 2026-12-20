@@ -1,268 +1,191 @@
 
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Candidate Management</title>
-
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #eef2f7;
-  margin: 0;
-  padding: 15px;
-}
-.container {
-  max-width: 800px;
-  margin: auto;
-}
-h2 {
-  text-align: center;
-  color: #123b63;
-}
-.card {
-  background: white;
-  padding: 15px;
-  margin: 15px 0;
-  border-radius: 10px;
-  box-shadow: 0 2px 7px #ccc;
-}
-.photo {
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #ddd;
-  display: block;
-  margin-bottom: 12px;
-}
-button {
-  padding: 11px 15px;
-  border: none;
-  border-radius: 5px;
-  color: white;
-  margin: 5px;
-  cursor: pointer;
-}
-.approve { background: #168344; }
-.reject { background: #c62828; }
-.refresh { background: #1769aa; }
-.back { background: #444; }
-.status { font-weight: bold; }
-#message { text-align: center; font-weight: bold; }
+body{font-family:Arial;background:#eef2f7;margin:0;padding:15px}
+.container{max-width:750px;margin:auto}
+h2{text-align:center;color:#17365d}
+.card{background:white;padding:15px;margin:15px 0;border-radius:10px;box-shadow:0 2px 8px #ccc}
+.photo{width:100px;height:100px;object-fit:cover;border-radius:50%}
+button{padding:10px 14px;border:0;border-radius:5px;color:white;margin:5px;cursor:pointer}
+.approve{background:green}.reject{background:#c62828}.update{background:#1565c0}
+.status{font-weight:bold}
 </style>
 </head>
-
 <body>
 <div class="container">
-
-<h2>STUDENT ELECTION</h2>
-<h2>CANDIDATE APPLICATION MANAGEMENT</h2>
-
-<p id="message">Loading applications...</p>
-
-<button class="refresh" id="refreshBtn">REFRESH LIST</button>
-<button class="back" onclick="location.href='dashboard.html'">
-BACK TO DASHBOARD
-</button>
-
+<h2>STUDENT CANDIDATE MANAGEMENT</h2>
+<div id="message">Loading...</div>
 <div id="applications"></div>
-
 </div>
 
 <script type="module">
 import { auth, db } from "../firebase.js";
-
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
-import {
-  collection,
-  getDocs,
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc,
-  serverTimestamp
+ collection, getDocs, doc, getDoc, setDoc, updateDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const message = document.getElementById("message");
-const applications = document.getElementById("applications");
+const container = document.getElementById("applications");
 
-let adminReady = false;
+onAuthStateChanged(auth, async user => {
+ if (!user) {
+   message.textContent = "Tafadhali ingia kama Admin.";
+   return;
+ }
 
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    location.href = "login.html";
-    return;
-  }
+ try {
+   const adminSnap = await getDoc(doc(db,"admin",user.uid));
 
-  try {
-    const adminSnap = await getDoc(doc(db, "admin", user.uid));
+   if (!adminSnap.exists() ||
+       adminSnap.data().role !== "admin" ||
+       adminSnap.data().active !== true) {
+     message.textContent = "Huna ruhusa ya kutumia ukurasa huu.";
+     return;
+   }
 
-    if (!adminSnap.exists() ||
-        adminSnap.data().role !== "admin" ||
-        adminSnap.data().active !== true) {
-      message.textContent = "Access denied. Admin only.";
-      return;
-    }
-
-    adminReady = true;
-    loadApplications();
-
-  } catch (error) {
-    message.textContent = "Error: " + error.message;
-  }
+   await loadApplications();
+ } catch(error) {
+   message.textContent = "Hitilafu: " + error.message;
+ }
 });
 
 async function loadApplications() {
-  if (!adminReady) return;
+ container.innerHTML = "";
+ message.textContent = "Loading candidates...";
 
-  applications.innerHTML = "";
-  message.textContent = "Loading applications...";
+ const snapshot = await getDocs(collection(db,"candidateApplications"));
 
-  try {
-    const snapshot = await getDocs(
-      collection(db, "candidateApplications")
-    );
+ if (snapshot.empty) {
+   message.textContent = "Hakuna maombi ya wagombea.";
+   return;
+ }
 
-    if (snapshot.empty) {
-      message.textContent = "No candidate applications found.";
-      return;
-    }
+ for (const item of snapshot.docs) {
+   const data = item.data();
+   const id = item.id;
 
-    message.textContent =
-      "Applications loaded successfully: " + snapshot.size;
+   const card = document.createElement("div");
+   card.className = "card";
 
-    snapshot.forEach((applicationDoc) => {
-      const data = applicationDoc.data();
-      const id = applicationDoc.id;
+   if (data.photoData) {
+     const image = document.createElement("img");
+     image.src = data.photoData;
+     image.className = "photo";
+     image.alt = "Candidate photo";
+     card.appendChild(image);
+   } else {
+     const noPhoto = document.createElement("p");
+     noPhoto.textContent = "NO PHOTO";
+     card.appendChild(noPhoto);
+   }
 
-      const card = document.createElement("div");
-      card.className = "card";
+   const details = document.createElement("div");
+   details.innerHTML =
+     "<h3></h3><p></p><p></p><p></p><p></p><p></p>";
 
-      const image = document.createElement("img");
-      image.className = "photo";
-      image.alt = "Candidate photo";
+   details.children[0].textContent = data.fullName || "";
+   details.children[1].textContent = "Admission Number: " + (data.admissionNo || "");
+   details.children[2].textContent = "Class: " + (data.className || "");
+   details.children[3].textContent = "Position: " + (data.position || "");
+   details.children[4].textContent = "Reason: " + (data.reason || "");
+   details.children[5].textContent = "Status: " + (data.status || "");
 
-      if (data.photoData) {
-        image.src = data.photoData;
-      } else {
-        image.alt = "No photo uploaded";
-      }
+   card.appendChild(details);
 
-      const name = document.createElement("h3");
-      name.textContent = data.fullName || "No name";
+   if (data.status === "Pending") {
+     const approve = document.createElement("button");
+     approve.className = "approve";
+     approve.textContent = "APPROVE";
 
-      const admission = document.createElement("p");
-      admission.textContent =
-        "Admission Number: " + (data.admissionNo || "-");
+     approve.onclick = async () => {
+       try {
+         await setDoc(doc(db,"electionCandidates",id), {
+           admissionNo: data.admissionNo || "",
+           fullName: data.fullName || "",
+           className: data.className || "",
+           position: data.position || "",
+           photoData: data.photoData || "",
+           active: true,
+           createdAt: serverTimestamp()
+         });
 
-      const studentClass = document.createElement("p");
-      studentClass.textContent =
-        "Class: " + (data.className || "-");
+         await updateDoc(doc(db,"candidateApplications",id), {
+           status: "Approved"
+         });
 
-      const position = document.createElement("p");
-      position.textContent =
-        "Position: " + (data.position || "-");
+         alert("Mgombea ameidhinishwa.");
+         await loadApplications();
+       } catch(error) {
+         alert("Hitilafu: " + error.message);
+       }
+     };
 
-      const reason = document.createElement("p");
-      reason.textContent =
-        "Reason: " + (data.reason || "-");
+     const reject = document.createElement("button");
+     reject.className = "reject";
+     reject.textContent = "REJECT";
 
-      const goals = document.createElement("p");
-      goals.textContent =
-        "Goals: " + (data.goals || "-");
+     reject.onclick = async () => {
+       if (!confirm("Una uhakika unataka kukataa ombi hili?")) return;
+       try {
+         await updateDoc(doc(db,"candidateApplications",id), {
+           status: "Rejected"
+         });
+         alert("Ombi limekataliwa.");
+         await loadApplications();
+       } catch(error) {
+         alert("Hitilafu: " + error.message);
+       }
+     };
 
-      const status = document.createElement("p");
-      status.className = "status";
-      status.textContent =
-        "Status: " + (data.status || "Pending");
+     card.append(approve,reject);
+   }
 
-      card.append(
-        image, name, admission, studentClass,
-        position, reason, goals, status
-      );
+   if (data.status === "Approved") {
+     const update = document.createElement("button");
+     update.className = "update";
+     update.textContent = "UPDATE PHOTO";
 
-      if ((data.status || "Pending") === "Pending") {
+     update.onclick = async () => {
+       if (!data.photoData) {
+         alert("Picha haipo kwenye maombi ya mgombea.");
+         return;
+       }
 
-        const approveBtn = document.createElement("button");
-        approveBtn.className = "approve";
-        approveBtn.textContent = "APPROVE";
+       if (!confirm("Unataka kuhamisha picha ya mgombea kwenda kwenye orodha ya wagombea?")) return;
 
-        approveBtn.onclick = async () => {
-          if (!confirm("Approve this candidate?")) return;
+       try {
+         const candidateRef = doc(db,"electionCandidates",id);
+         const candidateSnap = await getDoc(candidateRef);
 
-          approveBtn.disabled = true;
-          approveBtn.textContent = "Approving...";
+         if (!candidateSnap.exists()) {
+           alert("Rekodi ya mgombea haipo kwenye electionCandidates.");
+           return;
+         }
 
-          try {
-            await setDoc(
-              doc(db, "electionCandidates", id),
-              {
-                admissionNo: data.admissionNo || "",
-                fullName: data.fullName || "",
-                className: data.className || "",
-                position: data.position || "",
-                photoData: data.photoData || "",
-                active: true,
-                createdAt: serverTimestamp()
-              }
-            );
+         await updateDoc(candidateRef, {
+           photoData: data.photoData
+         });
 
-            await updateDoc(
-              doc(db, "candidateApplications", id),
-              { status: "Approved" }
-            );
+         alert("Picha imehamishwa kikamilifu!");
+       } catch(error) {
+         alert("Hitilafu: " + error.message);
+       }
+     };
 
-            alert("Candidate approved successfully!");
-            loadApplications();
+     card.appendChild(update);
+   }
 
-          } catch (error) {
-            alert("Approval failed: " + error.message);
-            approveBtn.disabled = false;
-            approveBtn.textContent = "APPROVE";
-          }
-        };
+   container.appendChild(card);
+ }
 
-        const rejectBtn = document.createElement("button");
-        rejectBtn.className = "reject";
-        rejectBtn.textContent = "REJECT";
-
-        rejectBtn.onclick = async () => {
-          if (!confirm("Reject this application?")) return;
-
-          try {
-            await updateDoc(
-              doc(db, "candidateApplications", id),
-              { status: "Rejected" }
-            );
-
-            alert("Application rejected.");
-            loadApplications();
-
-          } catch (error) {
-            alert("Error: " + error.message);
-          }
-        };
-
-        card.append(approveBtn, rejectBtn);
-      }
-
-      applications.appendChild(card);
-    });
-
-  } catch (error) {
-    message.textContent = "Error: " + error.message;
-  }
+ message.textContent = "Candidate applications loaded.";
 }
-
-document.getElementById("refreshBtn").onclick =
-  loadApplications;
-
 </script>
 </body>
 </html>

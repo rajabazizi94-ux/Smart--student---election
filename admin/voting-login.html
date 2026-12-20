@@ -98,7 +98,9 @@ import { db } from "../firebase.js";
 
 import {
   collection,
-  getDocs
+  getDocs,
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const form = document.getElementById("loginForm");
@@ -109,6 +111,8 @@ const loginBtn = document.getElementById("loginBtn");
 form.addEventListener("submit", async (event) => {
 
   event.preventDefault();
+
+  sessionStorage.removeItem("votingAdmissionNo");
 
   const admissionNo = admissionInput.value
     .trim()
@@ -122,46 +126,89 @@ form.addEventListener("submit", async (event) => {
 
   loginBtn.disabled = true;
   loginBtn.textContent = "CHECKING...";
+  message.textContent = "";
 
   try {
 
-    // Read registered students
-    const snapshot = await getDocs(
+    // Check registered student
+    const studentsSnapshot = await getDocs(
       collection(db, "students")
     );
 
-    // Match admission number without case sensitivity
-    const matchingStudents = snapshot.docs.filter(item => {
-
+    const matchingStudents = studentsSnapshot.docs.filter(item => {
       const student = item.data();
 
       return String(student.admissionNo || "")
         .trim()
         .toUpperCase() === admissionNo;
-
     });
 
     if (matchingStudents.length === 0) {
-
       message.style.color = "red";
       message.textContent =
         "Admission Number not found. Contact Administrator.";
-
       return;
     }
 
     if (matchingStudents.length > 1) {
-
       message.style.color = "red";
       message.textContent =
         "Duplicate Admission Number. Contact Administrator.";
-
       return;
     }
 
     const student = matchingStudents[0].data();
 
-    // Save voter information
+    // Load active election positions
+    const candidatesSnapshot = await getDocs(
+      collection(db, "electionCandidates")
+    );
+
+    const positions = [
+      ...new Set(
+        candidatesSnapshot.docs
+          .map(item => item.data())
+          .filter(candidate => candidate.active === true)
+          .map(candidate => String(candidate.position || "").trim())
+          .filter(position => position !== "")
+      )
+    ];
+
+    if (positions.length === 0) {
+      message.style.color = "red";
+      message.textContent =
+        "No active voting positions found. Contact Administrator.";
+      return;
+    }
+
+    // Check whether the student has voted in every position
+    let completedPositions = 0;
+
+    for (const position of positions) {
+
+      const voteId = admissionNo + "__" + position;
+
+      const voteSnapshot = await getDoc(
+        doc(db, "votes", voteId)
+      );
+
+      if (voteSnapshot.exists()) {
+        completedPositions++;
+      }
+
+    }
+
+    // Block students who have completed all positions
+    if (completedPositions === positions.length) {
+
+      message.style.color = "red";
+      message.textContent =
+        "Tayari umeshapiga kura zote. Huwezi kupiga kura tena.";
+
+      return;
+    }
+
+    // Allow student to continue
     sessionStorage.setItem(
       "votingAdmissionNo",
       admissionNo

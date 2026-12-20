@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +14,7 @@ body {
   margin: 0;
   padding: 20px;
 }
+
 .container {
   max-width: 420px;
   margin: 70px auto;
@@ -21,14 +23,17 @@ body {
   border-radius: 12px;
   box-shadow: 0 3px 12px rgba(0,0,0,0.1);
 }
+
 h2 {
   color: #17365d;
   text-align: center;
 }
+
 p {
   text-align: center;
   color: #555;
 }
+
 input, button {
   width: 100%;
   box-sizing: border-box;
@@ -36,15 +41,24 @@ input, button {
   margin-top: 12px;
   font-size: 16px;
 }
+
+input {
+  border: 1px solid #bbb;
+  border-radius: 6px;
+}
+
 button {
   background: #17365d;
   color: white;
   border: none;
   border-radius: 6px;
+  cursor: pointer;
 }
+
 button:disabled {
   opacity: 0.6;
 }
+
 #message {
   font-weight: bold;
 }
@@ -83,8 +97,8 @@ CONTINUE TO VOTE
 import { db } from "../firebase.js";
 
 import {
-  doc,
-  getDoc
+  collection,
+  getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const form = document.getElementById("loginForm");
@@ -100,9 +114,9 @@ form.addEventListener("submit", async (event) => {
     .trim()
     .toUpperCase();
 
-  if (!admissionNo || admissionNo.includes("/")) {
+  if (!admissionNo) {
     message.style.color = "red";
-    message.textContent = "Enter a valid Admission Number.";
+    message.textContent = "Enter Admission Number.";
     return;
   }
 
@@ -111,28 +125,51 @@ form.addEventListener("submit", async (event) => {
 
   try {
 
-    const voterRef = doc(db, "voterAccess", admissionNo);
-    const voterDoc = await getDoc(voterRef);
+    // Read registered students
+    const snapshot = await getDocs(
+      collection(db, "students")
+    );
 
-    if (!voterDoc.exists() ||
-        voterDoc.data().active !== true) {
+    // Match admission number without case sensitivity
+    const matchingStudents = snapshot.docs.filter(item => {
+
+      const student = item.data();
+
+      return String(student.admissionNo || "")
+        .trim()
+        .toUpperCase() === admissionNo;
+
+    });
+
+    if (matchingStudents.length === 0) {
 
       message.style.color = "red";
       message.textContent =
-        "Admission Number not found or inactive.";
+        "Admission Number not found. Contact Administrator.";
 
       return;
     }
 
-    // Temporary navigation only.
-    // This is NOT secure identity verification.
+    if (matchingStudents.length > 1) {
+
+      message.style.color = "red";
+      message.textContent =
+        "Duplicate Admission Number. Contact Administrator.";
+
+      return;
+    }
+
+    const student = matchingStudents[0].data();
+
+    // Save voter information
     sessionStorage.setItem(
       "votingAdmissionNo",
       admissionNo
     );
 
     message.style.color = "green";
-    message.textContent = "Admission Number found.";
+    message.textContent =
+      "Welcome " + student.fullName + ". Opening voting page...";
 
     window.location.href = "voting.html";
 

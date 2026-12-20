@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voting Management Dashboard</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 15px;
+  color: #333;
+}
+
+.container {
+  max-width: 850px;
+  margin: 20px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0002;
+}
+
+h2 {
+  text-align: center;
+  color: #123c69;
+}
+
+.subtitle {
+  text-align: center;
+  color: #666;
+}
+
+.status {
+  text-align: center;
+  padding: 15px;
+  background: #eef4fa;
+  border-radius: 8px;
+  margin: 20px 0;
+  font-weight: bold;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.card {
+  background: #f4f7fb;
+  padding: 18px 10px;
+  border-radius: 9px;
+  text-align: center;
+  border: 1px solid #e0e6ee;
+}
+
+.card h3 {
+  font-size: 25px;
+  color: #123c69;
+  margin: 8px 0;
+}
+
+.card p {
+  font-size: 13px;
+  margin: 0;
+  color: #555;
+}
+
+.section-title {
+  color: #123c69;
+  margin-top: 25px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 8px;
+}
+
+.progress-bg {
+  background: #ddd;
+  height: 18px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.progress-fill {
+  background: #198754;
+  height: 100%;
+  width: 0%;
+  transition: width .4s;
+}
+
+.progress-text {
+  text-align: center;
+  font-weight: bold;
+}
+
+.position {
+  background: #f7f9fc;
+  padding: 14px;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+.position strong {
+  color: #123c69;
+}
+
+.position span {
+  float: right;
+  font-weight: bold;
+}
+
+button, a {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 7px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button {
+  background: #198754;
+  color: white;
+}
+
+a {
+  background: #123c69;
+  color: white;
+}
+
+.message {
+  text-align: center;
+  color: #c0392b;
+  margin: 15px 0;
+}
+
+@media (max-width: 420px) {
+  .container { padding: 14px; }
+  .card h3 { font-size: 21px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="dashboard" style="display:none">
+
+<h2>VOTING MANAGEMENT</h2>
+<p class="subtitle">Election Monitoring Dashboard</p>
+
+<div class="status">
+Election Status:
+<span id="electionStatus">Loading...</span>
+</div>
+
+<div class="cards">
+
+  <div class="card">
+    <p>REGISTERED STUDENTS</p>
+    <h3 id="totalStudents">0</h3>
+  </div>
+
+  <div class="card">
+    <p>STUDENTS WHO HAVE VOTED</p>
+    <h3 id="votedStudents">0</h3>
+  </div>
+
+  <div class="card">
+    <p>COMPLETED ALL POSITIONS</p>
+    <h3 id="completedStudents">0</h3>
+  </div>
+
+  <div class="card">
+    <p>NOT YET COMPLETED</p>
+    <h3 id="pendingStudents">0</h3>
+  </div>
+
+  <div class="card">
+    <p>TOTAL VOTES CAST</p>
+    <h3 id="totalVotes">0</h3>
+  </div>
+
+  <div class="card">
+    <p>ACTIVE POSITIONS</p>
+    <h3 id="totalPositions">0</h3>
+  </div>
+
+</div>
+
+<h3 class="section-title">OVERALL VOTING PROGRESS</h3>
+
+<div class="progress-bg">
+  <div class="progress-fill" id="progressBar"></div>
+</div>
+
+<p class="progress-text" id="progressText">0%</p>
+
+<h3 class="section-title">VOTES BY POSITION</h3>
+
+<div id="positionResults">
+  Loading voting information...
+</div>
+
+<p class="message" id="errorMessage"></p>
+
+<button onclick="refreshData()">REFRESH DATA</button>
+
+<a href="dashboard.html">BACK TO ADMIN DASHBOARD</a>
+
+</div>
+
+<script type="module">
+
+import { auth, db } from "../firebase.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  collection,
+  doc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+
+const dashboard = document.getElementById("dashboard");
+const errorMessage = document.getElementById("errorMessage");
+
+let students = [];
+let candidates = [];
+let votes = [];
+let electionStatus = "Not Started";
+
+let dataReady = {
+  students: false,
+  candidates: false,
+  votes: false,
+  settings: false
+};
+
+let unsubscribeFunctions = [];
+
+
+// ADMIN SECURITY
+
+onAuthStateChanged(auth, async (user) => {
+
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  try {
+
+    const { getDoc } = await import(
+      "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"
+    );
+
+    const adminSnap = await getDoc(
+      doc(db, "admin", user.uid)
+    );
+
+    if (
+      !adminSnap.exists() ||
+      adminSnap.data().role !== "admin" ||
+      adminSnap.data().active !== true
+    ) {
+
+      alert("Access denied. Admin only.");
+
+      await signOut(auth);
+
+      window.location.href = "login.html";
+      return;
+    }
+
+    dashboard.style.display = "block";
+
+    startMonitoring();
+
+  } catch (error) {
+
+    errorMessage.textContent = error.message;
+
+  }
+
+});
+
+
+// REAL-TIME FIREBASE MONITORING
+
+function startMonitoring() {
+
+  unsubscribeFunctions.forEach(unsubscribe => unsubscribe());
+
+  unsubscribeFunctions = [];
+
+  unsubscribeFunctions.push(
+
+    onSnapshot(collection(db, "students"), snapshot => {
+
+      students = snapshot.docs.map(item => item.data());
+
+      dataReady.students = true;
+
+      updateDashboard();
+
+    }, showError)
+
+  );
+
+
+  unsubscribeFunctions.push(
+
+    onSnapshot(collection(db, "electionCandidates"), snapshot => {
+
+      candidates = snapshot.docs.map(item => item.data());
+
+      dataReady.candidates = true;
+
+      updateDashboard();
+
+    }, showError)
+
+  );
+
+
+  unsubscribeFunctions.push(
+
+    onSnapshot(collection(db, "votes"), snapshot => {
+
+      votes = snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+      }));
+
+      dataReady.votes = true;
+
+      updateDashboard();
+
+    }, showError)
+
+  );
+
+
+  unsubscribeFunctions.push(
+
+    onSnapshot(doc(db, "electionSettings", "current"), snapshot => {
+
+      electionStatus = snapshot.exists()
+        ? snapshot.data().status || "Not Started"
+        : "Not Started";
+
+      dataReady.settings = true;
+
+      updateDashboard();
+
+    }, showError)
+
+  );
+
+}
+
+
+// UPDATE DASHBOARD
+
+function updateDashboard() {
+
+  if (!Object.values(dataReady).every(Boolean)) {
+    return;
+  }
+
+  const activePositions = [
+    ...new Set(
+      candidates
+        .filter(candidate => candidate.active === true)
+        .map(candidate => String(candidate.position || "").trim())
+        .filter(position => position !== "")
+    )
+  ];
+
+  const admissions = [
+    ...new Set(
+      students
+        .map(student =>
+          String(student.admissionNo || "").trim().toUpperCase()
+        )
+        .filter(Boolean)
+    )
+  ];
+
+  const totalStudents = admissions.length;
+  const totalPositions = activePositions.length;
+  const totalVotes = votes.length;
+
+  const votedAdmissions = new Set();
+
+  const completedAdmissions = new Set();
+
+  const positionCounts = {};
+
+  activePositions.forEach(position => {
+
+    positionCounts[position] = 0;
+
+  });
+
+  admissions.forEach(admission => {
+
+    let studentVotes = 0;
+
+    activePositions.forEach(position => {
+
+      const voteId = admission + "__" + position;
+
+      const hasVoted = votes.some(vote => vote.id === voteId);
+
+      if (hasVoted) {
+
+        studentVotes++;
+
+        positionCounts[position]++;
+
+      }
+
+    });
+
+    if (studentVotes > 0) {
+      votedAdmissions.add(admission);
+    }
+
+    if (
+      totalPositions > 0 &&
+      studentVotes === totalPositions
+    ) {
+      completedAdmissions.add(admission);
+    }
+
+  });
+
+  const pendingStudents =
+    totalStudents - completedAdmissions.size;
+
+  const expectedVotes =
+    totalStudents * totalPositions;
+
+  const progress = expectedVotes > 0
+    ? Math.min(100, (totalVotes / expectedVotes) * 100)
+    : 0;
+
+
+  document.getElementById("electionStatus").textContent =
+    electionStatus;
+
+  document.getElementById("totalStudents").textContent =
+    totalStudents;
+
+  document.getElementById("votedStudents").textContent =
+    votedAdmissions.size;
+
+  document.getElementById("completedStudents").textContent =
+    completedAdmissions.size;
+
+  document.getElementById("pendingStudents").textContent =
+    pendingStudents;
+
+  document.getElementById("totalVotes").textContent =
+    totalVotes;
+
+  document.getElementById("totalPositions").textContent =
+    totalPositions;
+
+  document.getElementById("progressBar").style.width =
+    progress + "%";
+
+  document.getElementById("progressText").textContent =
+    progress.toFixed(1) + "%";
+
+
+  // VOTES BY POSITION
+
+  const positionResults =
+    document.getElementById("positionResults");
+
+  positionResults.innerHTML = "";
+
+  if (totalPositions === 0) {
+
+    positionResults.textContent =
+      "No active voting positions found.";
+
+  } else {
+
+    activePositions.forEach(position => {
+
+      const div = document.createElement("div");
+
+      div.className = "position";
+
+      const title = document.createElement("strong");
+      title.textContent = position;
+
+      const count = document.createElement("span");
+      count.textContent = positionCounts[position] + " votes";
+
+      div.appendChild(title);
+      div.appendChild(count);
+
+      positionResults.appendChild(div);
+
+    });
+
+  }
+
+}
+
+
+// ERROR HANDLING
+
+function showError(error) {
+
+  errorMessage.textContent =
+    "Firebase Error: " + error.message;
+
+}
+
+
+// REFRESH
+
+window.refreshData = function() {
+
+  errorMessage.textContent = "";
+
+  startMonitoring();
+
+};
+
+</script>
+
+</body>
+</html>

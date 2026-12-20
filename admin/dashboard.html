@@ -27,12 +27,7 @@ body {
   box-shadow: 0 3px 12px #0002;
 }
 
-h2 {
-  text-align: center;
-  color: #123c69;
-}
-
-h3 {
+h2, h3 {
   text-align: center;
   color: #123c69;
 }
@@ -71,10 +66,6 @@ a:hover {
 button {
   background: #198754;
   color: white;
-}
-
-.stop {
-  background: #dc3545;
 }
 
 .logout {
@@ -146,10 +137,6 @@ Election Status:
 
 <button onclick="startElection()">START ELECTION</button>
 
-<button class="stop" onclick="stopElection()">
-STOP ELECTION
-</button>
-
 <h3 class="section-title">STUDENT MANAGEMENT</h3>
 
 <a href="students.html">STUDENT REGISTRATION</a>
@@ -192,7 +179,7 @@ LOGOUT
 
   <div class="modal-box">
 
-    <h3 id="modalTitle">Confirm Password</h3>
+    <h3>START ELECTION</h3>
 
     <p>Enter your Admin password to continue.</p>
 
@@ -241,13 +228,11 @@ const passwordModal = document.getElementById("passwordModal");
 const passwordInput = document.getElementById("adminPassword");
 const passwordMessage = document.getElementById("passwordMessage");
 
-const modalTitle = document.getElementById("modalTitle");
 const confirmButton = document.getElementById("confirmButton");
 
 const settingsRef = doc(db, "electionSettings", "current");
 
 let currentAdmin = null;
-let pendingAction = null;
 
 
 // ADMIN AUTHENTICATION
@@ -318,14 +303,7 @@ async function loadStatus() {
 
 // OPEN PASSWORD MODAL
 
-function openPasswordModal(action) {
-
-  pendingAction = action;
-
-  modalTitle.textContent =
-    action === "start"
-      ? "START ELECTION"
-      : "STOP ELECTION";
+function openPasswordModal() {
 
   passwordInput.value = "";
   passwordMessage.textContent = "";
@@ -341,21 +319,12 @@ function openPasswordModal(action) {
 
 window.startElection = function() {
 
-  openPasswordModal("start");
+  openPasswordModal();
 
 };
 
 
-// STOP ELECTION
-
-window.stopElection = function() {
-
-  openPasswordModal("stop");
-
-};
-
-
-// CLOSE MODAL
+// CLOSE PASSWORD MODAL
 
 window.closePasswordModal = function() {
 
@@ -364,16 +333,14 @@ window.closePasswordModal = function() {
   passwordInput.value = "";
   passwordMessage.textContent = "";
 
-  pendingAction = null;
-
 };
 
 
-// CONFIRM ACTION
+// CONFIRM START ELECTION
 
 window.confirmAction = async function() {
 
-  if (!currentAdmin || !pendingAction) {
+  if (!currentAdmin) {
 
     passwordMessage.textContent =
       "Admin session not available.";
@@ -408,31 +375,11 @@ window.confirmAction = async function() {
       credential
     );
 
-    const action = pendingAction;
-
-    if (action === "stop") {
-
-      const sure = confirm(
-        "Are you sure you want to stop the election?"
-      );
-
-      if (!sure) return;
-
-    }
-
     await setDoc(settingsRef, {
-
-      status: action === "start"
-        ? "Ongoing"
-        : "Ended"
-
+      status: "Ongoing"
     }, { merge: true });
 
-    alert(
-      action === "start"
-        ? "Election started successfully."
-        : "Election ended successfully."
-    );
+    alert("Election started successfully.");
 
     closePasswordModal();
 
@@ -442,7 +389,8 @@ window.confirmAction = async function() {
 
     if (
       error.code === "auth/wrong-password" ||
-      error.code === "auth/invalid-credential"
+      error.code === "auth/invalid-credential" ||
+      error.code === "auth/invalid-login-credentials"
     ) {
 
       passwordMessage.textContent =

@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,6 +58,41 @@ button {
 .logout {
   background: #555;
 }
+#passwordModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+}
+.modal-box {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 380px;
+  box-sizing: border-box;
+}
+.modal-box h3 {
+  text-align: center;
+  color: #123c69;
+}
+.modal-box input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin: 10px 0;
+  font-size: 16px;
+}
+.cancel {
+  background: #555;
+}
+#passwordMessage {
+  color: red;
+  text-align: center;
+}
 </style>
 </head>
 
@@ -88,12 +124,38 @@ Election Status: <span id="status">Loading...</span>
 
 </div>
 
+<div id="passwordModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">Confirm Password</h3>
+    <p>Enter your Admin password to continue.</p>
+
+    <input
+      type="password"
+      id="adminPassword"
+      placeholder="Enter Admin Password"
+      autocomplete="current-password"
+    >
+
+    <p id="passwordMessage"></p>
+
+    <button id="confirmButton" onclick="confirmAction()">
+      CONFIRM
+    </button>
+
+    <button class="cancel" onclick="closePasswordModal()">
+      CANCEL
+    </button>
+  </div>
+</div>
+
 <script type="module">
 import { auth, db } from "../firebase.js";
 
 import {
   onAuthStateChanged,
-  signOut
+  signOut,
+  EmailAuthProvider,
+  reauthenticateWithCredential
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
@@ -102,7 +164,16 @@ import {
 
 const dashboard = document.getElementById("dashboard");
 const statusText = document.getElementById("status");
+const passwordModal = document.getElementById("passwordModal");
+const passwordInput = document.getElementById("adminPassword");
+const passwordMessage = document.getElementById("passwordMessage");
+const modalTitle = document.getElementById("modalTitle");
+const confirmButton = document.getElementById("confirmButton");
+
 const settingsRef = doc(db, "electionSettings", "current");
+
+let currentAdmin = null;
+let pendingAction = null;
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -123,6 +194,7 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
 
+    currentAdmin = user;
     dashboard.style.display = "block";
     await loadStatus();
 
@@ -143,33 +215,97 @@ async function loadStatus() {
   }
 }
 
-window.startElection = async function() {
-  try {
-    await setDoc(settingsRef, {
-      status: "Ongoing"
-    }, { merge: true });
+function openPasswordModal(action) {
+  pendingAction = action;
 
-    alert("Election started successfully.");
-    await loadStatus();
+  modalTitle.textContent =
+    action === "start" ? "START ELECTION" : "STOP ELECTION";
 
-  } catch (error) {
-    alert("Error: " + error.message);
-  }
+  passwordInput.value = "";
+  passwordMessage.textContent = "";
+  passwordModal.style.display = "flex";
+  passwordInput.focus();
+}
+
+window.startElection = function() {
+  openPasswordModal("start");
 };
 
-window.stopElection = async function() {
-  if (!confirm("Are you sure you want to stop the election?")) return;
+window.stopElection = function() {
+  openPasswordModal("stop");
+};
+
+window.closePasswordModal = function() {
+  passwordModal.style.display = "none";
+  passwordInput.value = "";
+  passwordMessage.textContent = "";
+  pendingAction = null;
+};
+
+window.confirmAction = async function() {
+  if (!currentAdmin || !pendingAction) {
+    passwordMessage.textContent = "Admin session not available.";
+    return;
+  }
+
+  const password = passwordInput.value;
+
+  if (!password) {
+    passwordMessage.textContent = "Please enter your password.";
+    return;
+  }
+
+  confirmButton.disabled = true;
+  confirmButton.textContent = "VERIFYING...";
 
   try {
-    await setDoc(settingsRef, {
-      status: "Ended"
-    }, { merge: true });
+    const credential = EmailAuthProvider.credential(
+      currentAdmin.email,
+      password
+    );
 
-    alert("Election ended successfully.");
+    await reauthenticateWithCredential(currentAdmin, credential);
+
+    const action = pendingAction;
+
+    if (action === "start") {
+      await setDoc(settingsRef, {
+        status: "Ongoing"
+      }, { merge: true });
+
+      alert("Election started successfully.");
+
+    } else if (action === "stop") {
+      const sure = confirm("Are you sure you want to stop the election?");
+
+      if (!sure) return;
+
+      await setDoc(settingsRef, {
+        status: "Ended"
+      }, { merge: true });
+
+      alert("Election ended successfully.");
+    }
+
+    closePasswordModal();
     await loadStatus();
 
   } catch (error) {
-    alert("Error: " + error.message);
+    if (
+      error.code === "auth/wrong-password" ||
+      error.code === "auth/invalid-credential"
+    ) {
+      passwordMessage.textContent = "Incorrect Admin password.";
+    } else if (error.code === "auth/too-many-requests") {
+      passwordMessage.textContent =
+        "Too many attempts. Please try again later.";
+    } else {
+      passwordMessage.textContent = "Error: " + error.message;
+    }
+
+  } finally {
+    confirmButton.disabled = false;
+    confirmButton.textContent = "CONFIRM";
   }
 };
 

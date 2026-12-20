@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,7 +49,6 @@ h3 {
 a, button {
   display: block;
   width: 100%;
-  box-sizing: border-box;
   padding: 14px;
   margin: 10px 0;
   border: none;
@@ -107,7 +105,6 @@ button {
   border-radius: 10px;
   width: 100%;
   max-width: 380px;
-  box-sizing: border-box;
 }
 
 .modal-box h3 {
@@ -117,7 +114,6 @@ button {
 
 .modal-box input {
   width: 100%;
-  box-sizing: border-box;
   padding: 13px;
   margin: 10px 0;
   font-size: 16px;
@@ -172,7 +168,7 @@ CANDIDATE MANAGEMENT
 OPEN VOTING PAGE
 </a>
 
-<a href="voting-login.html">
+<a href="voting-management.html">
 VOTING MANAGEMENT
 </a>
 
@@ -239,23 +235,18 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const dashboard = document.getElementById("dashboard");
-
 const statusText = document.getElementById("status");
 
 const passwordModal = document.getElementById("passwordModal");
-
 const passwordInput = document.getElementById("adminPassword");
-
 const passwordMessage = document.getElementById("passwordMessage");
 
 const modalTitle = document.getElementById("modalTitle");
-
 const confirmButton = document.getElementById("confirmButton");
 
 const settingsRef = doc(db, "electionSettings", "current");
 
 let currentAdmin = null;
-
 let pendingAction = null;
 
 
@@ -271,7 +262,6 @@ onAuthStateChanged(auth, async (user) => {
   try {
 
     const adminRef = doc(db, "admin", user.uid);
-
     const adminSnap = await getDoc(adminRef);
 
     if (
@@ -285,7 +275,6 @@ onAuthStateChanged(auth, async (user) => {
       await signOut(auth);
 
       window.location.href = "login.html";
-
       return;
     }
 
@@ -339,7 +328,6 @@ function openPasswordModal(action) {
       : "STOP ELECTION";
 
   passwordInput.value = "";
-
   passwordMessage.textContent = "";
 
   passwordModal.style.display = "flex";
@@ -374,7 +362,6 @@ window.closePasswordModal = function() {
   passwordModal.style.display = "none";
 
   passwordInput.value = "";
-
   passwordMessage.textContent = "";
 
   pendingAction = null;
@@ -382,7 +369,7 @@ window.closePasswordModal = function() {
 };
 
 
-// CONFIRM ELECTION ACTION
+// CONFIRM ACTION
 
 window.confirmAction = async function() {
 
@@ -407,7 +394,6 @@ window.confirmAction = async function() {
   }
 
   confirmButton.disabled = true;
-
   confirmButton.textContent = "VERIFYING...";
 
   try {
@@ -479,7 +465,6 @@ window.confirmAction = async function() {
   } finally {
 
     confirmButton.disabled = false;
-
     confirmButton.textContent = "CONFIRM";
 
   }

@@ -7,11 +7,10 @@
 <title>Candidate Management | Smart School</title>
 
 <style>
-:root {
+:root{
   --navy:#101d35;
   --navy2:#172b4d;
   --gold:#d6ad55;
-  --goldLight:#f3d994;
   --bg:#f2f5fa;
   --text:#263449;
   --muted:#718096;
@@ -19,702 +18,321 @@
   --green:#168451;
   --red:#bd3434;
 }
-
 *{box-sizing:border-box}
-
 body{
   margin:0;
   font-family:Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
 }
-
 .layout{
-  display:flex;
+  display:none;
   min-height:100vh;
+  width:100%;
 }
-
-/* SIDEBAR */
-
 .sidebar{
-  width:250px;
+  width:245px;
   background:var(--navy);
   color:white;
-  padding:25px 16px;
+  padding:22px 15px;
   flex-shrink:0;
 }
-
 .brand{
   display:flex;
   align-items:center;
   gap:12px;
-  padding-bottom:22px;
-  border-bottom:1px solid #ffffff20;
+  padding-bottom:20px;
+  border-bottom:1px solid #ffffff25;
 }
-
 .brand-icon{
-  width:48px;
-  height:48px;
+  width:45px;height:45px;
+  display:flex;align-items:center;justify-content:center;
   background:var(--gold);
   color:var(--navy);
-  border-radius:13px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:24px;
-  font-weight:bold;
+  border-radius:12px;
+  font-size:23px;font-weight:bold;
 }
-
-.brand h2{
-  margin:0;
-  font-size:17px;
-  color:white;
-}
-
-.brand p{
-  color:var(--goldLight);
-  font-size:10px;
-  letter-spacing:1px;
-  margin:5px 0 0;
-}
-
+.brand h2{font-size:16px;margin:0}
+.brand p{font-size:10px;color:#f3d994;margin:5px 0 0}
 .menu-title{
-  color:#9eabc0;
-  font-size:11px;
-  margin:28px 10px 12px;
-  letter-spacing:1px;
+  color:#9eabc0;font-size:11px;
+  margin:25px 8px 10px;
 }
-
 .nav-link{
   display:block;
-  padding:13px 14px;
-  margin:5px 0;
-  text-decoration:none;
   color:#dce5f2;
+  text-decoration:none;
+  padding:12px;
+  margin:5px 0;
   border-radius:8px;
   font-size:13px;
 }
-
-.nav-link:hover,
-.nav-link.active{
+.nav-link:hover,.nav-link.active{
   background:#263d60;
-  color:var(--goldLight);
+  color:#f3d994;
   border-left:4px solid var(--gold);
 }
-
-.sidebar-footer{
-  margin-top:35px;
-  padding:15px 10px;
-  color:#9eabc0;
-  font-size:11px;
-  border-top:1px solid #ffffff20;
-}
-
-/* MAIN */
-
-.main{
-  flex:1;
-  min-width:0;
-  padding:25px;
-}
-
+.main{flex:1;min-width:0;padding:24px}
 .topbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:24px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin-bottom:22px;
 }
-
-.topbar h1{
-  margin:0;
-  font-size:25px;
-  color:var(--navy);
-}
-
-.topbar p{
-  margin:7px 0 0;
-  color:var(--muted);
-  font-size:13px;
-}
-
+.topbar h1{margin:0;color:var(--navy);font-size:24px}
+.topbar p{color:var(--muted);font-size:13px;margin:7px 0 0}
 .admin-label{
-  background:white;
+  background:white;padding:10px 14px;
   border:1px solid var(--border);
-  padding:10px 15px;
-  border-radius:25px;
-  color:var(--navy);
-  font-size:12px;
-  font-weight:bold;
+  border-radius:20px;font-size:12px;
 }
-
-/* CARDS */
-
 .card{
-  background:white;
-  padding:21px;
-  margin-bottom:20px;
-  border-radius:13px;
-  border:1px solid #e9edf3;
-  box-shadow:0 4px 18px #10213b0a;
-}
-
-.section-heading{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin-bottom:18px;
-}
-
-.section-icon{
-  width:43px;
-  height:43px;
-  border-radius:10px;
-  background:#fff6df;
-  color:#a77a22;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:21px;
-}
-
-.section-heading h2{
-  margin:0;
-  color:var(--navy);
-  font-size:18px;
-}
-
-.section-heading p{
-  margin:5px 0 0;
-  color:var(--muted);
-  font-size:12px;
-}
-
-/* BUTTONS */
-
-button{
-  border:0;
-  padding:11px 15px;
-  border-radius:8px;
-  cursor:pointer;
-  font-size:12px;
-  font-weight:bold;
-  margin:4px;
-}
-
-button:disabled{
-  opacity:.6;
-  cursor:not-allowed;
-}
-
-.gold-btn{
-  background:var(--gold);
-  color:var(--navy);
-}
-
-.blue-btn{
-  background:var(--navy2);
-  color:white;
-}
-
-.green-btn{
-  background:var(--green);
-  color:white;
-}
-
-.red-btn{
-  background:#fff0f0;
-  color:var(--red);
-  border:1px solid #f2cccc;
-}
-
-.gray-btn{
-  background:#edf0f5;
-  color:#475569;
-}
-
-.logout-btn{
-  background:#fff0f0;
-  color:var(--red);
-}
-
-/* SUMMARY */
-
-.summary-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:14px;
-}
-
-.summary-item{
-  background:#f8fafd;
+  background:white;padding:20px;
+  margin-bottom:18px;border-radius:12px;
   border:1px solid var(--border);
-  border-radius:11px;
-  padding:17px;
-}
-
-.summary-item p{
-  color:var(--muted);
-  font-size:12px;
-  margin:0 0 10px;
-}
-
-.summary-item strong{
-  font-size:27px;
-  color:var(--navy);
-}
-
-.summary-item.pending strong{color:#b27d1d}
-.summary-item.approved strong{color:var(--green)}
-.summary-item.rejected strong{color:var(--red)}
-
-/* SEARCH */
-
-.search-grid{
-  display:grid;
-  grid-template-columns:2fr 1fr;
-  gap:12px;
-}
-
-input,select{
-  width:100%;
-  padding:13px;
-  border:1px solid #d7deea;
-  border-radius:8px;
-  background:#fbfcfe;
-  font-size:14px;
-  outline:none;
-}
-
-input:focus,select:focus{
-  border-color:var(--gold);
-  box-shadow:0 0 0 3px #d6ad5520;
-}
-
-/* CANDIDATE */
-
-.candidate{
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:18px;
-  margin:13px 0;
-  background:#fff;
-  display:flex;
-  gap:17px;
-  align-items:flex-start;
-}
-
-.candidate:hover{
-  border-color:#d6ad55;
   box-shadow:0 4px 15px #10213b0a;
 }
-
-.candidate img{
-  width:105px;
-  height:105px;
-  object-fit:cover;
+.heading{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:17px;
+}
+.heading-icon{
+  width:42px;height:42px;
+  background:#fff6df;color:#a77a22;
   border-radius:10px;
-  border:2px solid #f0d99e;
+  display:flex;align-items:center;justify-content:center;
+  font-size:21px;
+}
+.heading h2{font-size:17px;color:var(--navy);margin:0}
+.heading p{font-size:12px;color:var(--muted);margin:5px 0 0}
+button{
+  border:0;border-radius:8px;padding:11px 15px;
+  cursor:pointer;font-weight:bold;font-size:12px;
+  margin:4px;
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+.blue{background:var(--navy2);color:white}
+.gold{background:var(--gold);color:var(--navy)}
+.green{background:var(--green);color:white}
+.red{background:#fff0f0;color:var(--red);border:1px solid #f2cccc}
+.gray{background:#edf0f5;color:#475569}
+.logout{background:#fff0f0;color:var(--red)}
+.summary{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+}
+.summary-item{
+  background:#f8fafd;border:1px solid var(--border);
+  border-radius:10px;padding:15px;
+}
+.summary-item p{font-size:12px;color:var(--muted);margin:0 0 9px}
+.summary-item strong{font-size:26px;color:var(--navy)}
+.pending strong{color:#b27d1d}
+.approved strong{color:var(--green)}
+.rejected strong{color:var(--red)}
+.search-grid{
+  display:grid;grid-template-columns:2fr 1fr;gap:12px;
+}
+input,select{
+  width:100%;padding:13px;
+  border:1px solid #d7deea;border-radius:8px;
+  background:#fbfcfe;font-size:14px;
+}
+.candidate{
+  display:flex;gap:16px;align-items:flex-start;
+  padding:17px;margin:12px 0;
+  border:1px solid var(--border);
+  border-radius:11px;background:white;
+}
+.candidate img{
+  width:100px;height:100px;object-fit:cover;
+  border-radius:10px;border:2px solid #f0d99e;
   flex-shrink:0;
 }
-
-.candidate-info{
-  flex:1;
-  min-width:0;
-}
-
-.candidate-info h3{
-  color:var(--navy);
-  margin:0 0 12px;
-  font-size:17px;
-}
-
+.candidate-info{flex:1;min-width:0}
+.candidate-info h3{margin:0 0 12px;color:var(--navy)}
 .details{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-  font-size:12px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;font-size:12px;
 }
-
 .detail{
-  background:#f8fafd;
-  padding:9px;
-  border-radius:7px;
+  background:#f8fafd;padding:9px;
+  border-radius:7px;overflow-wrap:anywhere;
+}
+.detail b{
+  display:block;color:var(--muted);
+  font-size:10px;margin-bottom:4px;
+}
+.reason{font-size:13px;line-height:1.5}
+.status{
+  display:inline-block;padding:6px 10px;
+  border-radius:20px;font-size:11px;font-weight:bold;
+}
+.status.pending{background:#fff4d9;color:#9b6a13}
+.status.approved{background:#e5f6ed;color:#168451}
+.status.rejected{background:#ffe8e8;color:#bd3434}
+.candidate-actions{margin-top:12px}
+#applicationMessage{
+  padding:10px 0;font-size:13px;color:var(--muted);
   overflow-wrap:anywhere;
 }
-
-.detail b{
-  display:block;
-  color:var(--muted);
-  margin-bottom:4px;
-  font-size:10px;
-  text-transform:uppercase;
-}
-
-.reason{
-  font-size:13px;
-  margin:12px 0;
-  line-height:1.5;
-}
-
-.status{
-  display:inline-block;
-  padding:6px 11px;
-  border-radius:20px;
-  font-size:11px;
-  font-weight:bold;
-  text-transform:uppercase;
-}
-
-.status.pending{
-  background:#fff4d9;
-  color:#9b6a13;
-}
-
-.status.approved{
-  background:#e5f6ed;
-  color:#168451;
-}
-
-.status.rejected{
-  background:#ffe8e8;
-  color:#bd3434;
-}
-
-.candidate-actions{
-  margin-top:12px;
-  display:flex;
-  flex-wrap:wrap;
-  gap:5px;
-}
-
-#applicationMessage{
-  font-size:13px;
-  color:var(--muted);
-  padding:10px 0;
-}
-
-/* PASSWORD GATE */
-
 #passwordGate{
-  max-width:440px;
-  margin:70px auto;
+  max-width:430px;margin:65px auto;
   border-top:5px solid var(--gold);
 }
-
-#passwordGate h2{
-  color:var(--navy);
-  margin-top:0;
+#passwordGate h2{color:var(--navy)}
+#passwordGate p{font-size:13px;color:var(--muted);line-height:1.5}
+#verifyButton{width:100%;background:var(--gold);color:var(--navy)}
+#gateMessage{white-space:pre-wrap;color:var(--red)}
+@media(max-width:850px){
+  .summary{grid-template-columns:repeat(2,1fr)}
 }
-
-#passwordGate p{
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.5;
-}
-
-#adminPassword{
-  margin:10px 0;
-}
-
-#verifyButton{
-  width:100%;
-  padding:14px;
-  background:var(--gold);
-  color:var(--navy);
-}
-
-#gateMessage{
-  color:var(--red);
-  white-space:pre-wrap;
-}
-
-/* MOBILE */
-
-@media(max-width:900px){
-  .summary-grid{
-    grid-template-columns:repeat(2,1fr);
-  }
-
-  .sidebar{
-    width:220px;
-  }
-}
-
 @media(max-width:700px){
-  .layout{display:block}
-
-  .sidebar{
-    width:100%;
-    padding:14px;
-  }
-
-  .brand{
-    padding-bottom:12px;
-  }
-
-  .menu-title,.sidebar-footer{
-    display:none;
-  }
-
-  .sidebar nav{
-    display:flex;
-    overflow-x:auto;
-    gap:5px;
-    padding-top:12px;
-  }
-
-  .nav-link{
-    white-space:nowrap;
-    margin:0;
-    padding:10px;
-    font-size:11px;
-  }
-
-  .main{padding:15px}
-
-  .topbar h1{font-size:20px}
-
+  .layout{flex-direction:column}
+  .sidebar{width:100%;padding:14px}
+  .sidebar nav{display:flex;overflow-x:auto;gap:5px}
+  .nav-link{white-space:nowrap;font-size:11px;padding:10px}
+  .menu-title{display:none}
+  .main{padding:14px}
   .admin-label{display:none}
+  .topbar h1{font-size:20px}
 }
-
 @media(max-width:480px){
-  .summary-grid{
-    grid-template-columns:repeat(2,1fr);
-    gap:9px;
-  }
-
-  .summary-item{padding:12px}
-  .summary-item strong{font-size:23px}
-
-  .candidate{
-    display:block;
-  }
-
-  .candidate img{
-    width:90px;
-    height:90px;
-    margin-bottom:12px;
-  }
-
-  .details{
-    grid-template-columns:1fr;
-  }
-
-  .search-grid{
-    grid-template-columns:1fr;
-  }
-
-  .card{padding:15px}
+  .candidate{display:block}
+  .candidate img{width:90px;height:90px;margin-bottom:10px}
+  .details,.search-grid{grid-template-columns:1fr}
+  .card{padding:14px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- ADMIN PASSWORD GATE -->
-
+<!-- PASSWORD GATE -->
 <div class="card" id="passwordGate">
+  <div class="heading">
+    <div class="heading-icon">♙</div>
+    <div>
+      <h2>SMART SCHOOL SECURITY</h2>
+      <p>Candidate Management</p>
+    </div>
+  </div>
 
-  <div class="section-icon">♙</div>
+  <p>Ingiza password ya Admin ili kuendelea.</p>
 
-  <h2>SMART SCHOOL SECURITY</h2>
+  <input type="password" id="adminPassword"
+         placeholder="Admin Password"
+         autocomplete="current-password">
 
-  <h3>Candidate Management</h3>
-
-  <p>
-    Enter your Admin password to access Candidate Management.
-  </p>
-
-  <input
-    type="password"
-    id="adminPassword"
-    placeholder="Enter Admin Password"
-    autocomplete="current-password"
-  >
-
-  <button id="verifyButton">
-    VERIFY PASSWORD
-  </button>
-
-  <p id="gateMessage"></p>
-
-  <button class="logout-btn" id="gateLogout">
-    LOGOUT
-  </button>
-
+  <button id="verifyButton">VERIFY PASSWORD</button>
+  <p id="gateMessage">Checking administrator account...</p>
+  <button class="logout" id="gateLogout">LOGOUT</button>
 </div>
 
+<!-- DASHBOARD -->
+<div class="layout" id="dashboard">
 
-<!-- MAIN DASHBOARD -->
-
-<div class="layout" id="dashboard" style="display:none">
-
-<aside class="sidebar">
-
-  <div class="brand">
-    <div class="brand-icon">S</div>
-    <div>
-      <h2>SMART SCHOOL</h2>
-      <p>MANAGEMENT SYSTEM</p>
-    </div>
-  </div>
-
-  <div class="menu-title">MAIN MENU</div>
-
-  <nav>
-    <a class="nav-link" href="dashboard.html">⌂ Dashboard</a>
-    <a class="nav-link" href="students.html">♙ Students</a>
-    <a class="nav-link" href="candidate-application.html">▤ Applications</a>
-    <a class="nav-link active" href="candidates.html">★ Candidates</a>
-    <a class="nav-link" href="voting-management.html">◉ Voting Management</a>
-    <a class="nav-link" href="results.html">▥ Results</a>
-    <a class="nav-link" href="winner.html">♛ Winner Certificates</a>
-  </nav>
-
-  <div class="sidebar-footer">
-    PREMIUM SCHOOL SYSTEM<br>
-    Candidate Administration
-  </div>
-
-</aside>
-
-
-<main class="main">
-
-  <div class="topbar">
-    <div>
-      <h1>Candidate Management</h1>
-      <p>Review and manage student election applications</p>
-    </div>
-
-    <div class="admin-label">● ADMIN PANEL</div>
-  </div>
-
-
-  <!-- HEADER -->
-
-  <div class="card">
-
-    <div class="section-heading">
-      <div class="section-icon">★</div>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">S</div>
       <div>
-        <h2>STUDENT ELECTION</h2>
-        <p>Candidate administration centre</p>
+        <h2>SMART SCHOOL</h2>
+        <p>MANAGEMENT SYSTEM</p>
       </div>
     </div>
 
-    <p id="adminStatus" style="font-size:13px;color:#168451">
-      Administrator verified.
-    </p>
+    <div class="menu-title">MAIN MENU</div>
+    <nav>
+      <a class="nav-link" href="dashboard.html">⌂ Dashboard</a>
+      <a class="nav-link" href="students.html">♙ Students</a>
+      <a class="nav-link" href="candidate-application.html">▤ Candidate Registration</a>
+      <a class="nav-link active" href="candidates.html">★ Candidate Management</a>
+      <a class="nav-link" href="voting-management.html">◉ Voting Management</a>
+      <a class="nav-link" href="results.html">▥ Results</a>
+      <a class="nav-link" href="winner.html">♛ Winner Certificates</a>
+    </nav>
+  </aside>
 
-    <button class="blue-btn" id="refreshBtn">
-      ↻ REFRESH APPLICATIONS
-    </button>
-
-    <button class="logout-btn" id="logoutBtn">
-      LOGOUT
-    </button>
-
-  </div>
-
-
-  <!-- SUMMARY -->
-
-  <div class="card">
-
-    <div class="section-heading">
-      <div class="section-icon">▥</div>
+  <main class="main">
+    <div class="topbar">
       <div>
-        <h2>APPLICATIONS SUMMARY</h2>
-        <p>Overview of candidate applications</p>
+        <h1>Candidate Management</h1>
+        <p>Review and manage student election applications</p>
+      </div>
+      <div class="admin-label">● ADMIN PANEL</div>
+    </div>
+
+    <div class="card">
+      <div class="heading">
+        <div class="heading-icon">★</div>
+        <div>
+          <h2>STUDENT ELECTION</h2>
+          <p>Candidate administration centre</p>
+        </div>
+      </div>
+      <p id="adminStatus">Administrator verified.</p>
+      <button class="blue" id="refreshBtn">↻ REFRESH APPLICATIONS</button>
+      <button class="logout" id="logoutBtn">LOGOUT</button>
+    </div>
+
+    <div class="card">
+      <div class="heading">
+        <div class="heading-icon">▥</div>
+        <div>
+          <h2>APPLICATIONS SUMMARY</h2>
+          <p>Overview of candidate applications</p>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="summary-item">
+          <p>Total Applications</p><strong id="total">0</strong>
+        </div>
+        <div class="summary-item pending">
+          <p>Pending</p><strong id="pending">0</strong>
+        </div>
+        <div class="summary-item approved">
+          <p>Approved</p><strong id="approved">0</strong>
+        </div>
+        <div class="summary-item rejected">
+          <p>Rejected</p><strong id="rejected">0</strong>
+        </div>
       </div>
     </div>
 
-    <div class="summary-grid">
-
-      <div class="summary-item">
-        <p>Total Applications</p>
-        <strong id="total">0</strong>
+    <div class="card">
+      <div class="heading">
+        <div class="heading-icon">⌕</div>
+        <div>
+          <h2>SEARCH APPLICATIONS</h2>
+          <p>Search by student name or admission number</p>
+        </div>
       </div>
 
-      <div class="summary-item pending">
-        <p>Pending</p>
-        <strong id="pending">0</strong>
-      </div>
-
-      <div class="summary-item approved">
-        <p>Approved</p>
-        <strong id="approved">0</strong>
-      </div>
-
-      <div class="summary-item rejected">
-        <p>Rejected</p>
-        <strong id="rejected">0</strong>
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <!-- SEARCH -->
-
-  <div class="card">
-
-    <div class="section-heading">
-      <div class="section-icon">⌕</div>
-      <div>
-        <h2>SEARCH APPLICATIONS</h2>
-        <p>Find applications by name or admission number</p>
+      <div class="search-grid">
+        <input id="search" placeholder="Search name or admission number...">
+        <select id="filter">
+          <option value="all">All Applications</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
       </div>
     </div>
 
-    <div class="search-grid">
-
-      <input
-        id="search"
-        placeholder="Search student name or admission number..."
-      >
-
-      <select id="filter">
-        <option value="all">All Applications</option>
-        <option value="pending">Pending</option>
-        <option value="approved">Approved</option>
-        <option value="rejected">Rejected</option>
-      </select>
-
-    </div>
-
-  </div>
-
-
-  <!-- APPLICATIONS -->
-
-  <div class="card">
-
-    <div class="section-heading">
-      <div class="section-icon">♙</div>
-      <div>
-        <h2>CANDIDATE APPLICATIONS</h2>
-        <p>Review applicant details and make decisions</p>
+    <div class="card">
+      <div class="heading">
+        <div class="heading-icon">♙</div>
+        <div>
+          <h2>CANDIDATE APPLICATIONS</h2>
+          <p>Review applicant details and make decisions</p>
+        </div>
       </div>
+
+      <div id="applicationMessage">Applications will appear here.</div>
+      <div id="applications"></div>
     </div>
-
-    <div id="applicationMessage">
-      Loading applications...
-    </div>
-
-    <div id="applications"></div>
-
-  </div>
-
-</main>
+  </main>
 </div>
-
 
 <script type="module">
-
 import { auth, db } from "../firebase.js";
 
 import {
@@ -735,272 +353,180 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
+const $ = id => document.getElementById(id);
 
-const applicationsDiv =
-  document.getElementById("applications");
+const passwordGate = $("passwordGate");
+const dashboard = $("dashboard");
+const passwordInput = $("adminPassword");
+const gateMessage = $("gateMessage");
+const verifyButton = $("verifyButton");
+const applicationsDiv = $("applications");
+const applicationMessage = $("applicationMessage");
 
-const applicationMessage =
-  document.getElementById("applicationMessage");
-
-const adminStatus =
-  document.getElementById("adminStatus");
-
-const passwordGate =
-  document.getElementById("passwordGate");
-
-const dashboard =
-  document.getElementById("dashboard");
-
-const passwordInput =
-  document.getElementById("adminPassword");
-
-const gateMessage =
-  document.getElementById("gateMessage");
-
-const verifyButton =
-  document.getElementById("verifyButton");
-
-
-let allApplications = [];
 let currentAdmin = null;
 let adminVerified = false;
 let checkingAdmin = true;
+let allApplications = [];
 
+function showDashboard(){
+  passwordGate.style.display = "none";
+  dashboard.style.display = "flex";
+}
 
-// ADMIN LOGIN VERIFICATION
+function showPasswordGate(message){
+  dashboard.style.display = "none";
+  passwordGate.style.display = "block";
+  gateMessage.textContent = message;
+}
 
-onAuthStateChanged(auth, async (user) => {
-
-  if (!user) {
+// CHECK ADMIN ACCOUNT
+onAuthStateChanged(auth, async user => {
+  if(!user){
     window.location.href = "login.html";
     return;
   }
 
   currentAdmin = user;
+  checkingAdmin = true;
+  gateMessage.textContent = "Checking administrator account...";
 
-  try {
+  try{
+    const adminSnap = await getDoc(doc(db,"admin",user.uid));
 
-    const adminRef = doc(db, "admin", user.uid);
-    const adminSnap = await getDoc(adminRef);
-
-    if (
-      !adminSnap.exists() ||
-      adminSnap.data().role !== "admin" ||
-      adminSnap.data().active !== true
-    ) {
+    if(!adminSnap.exists() ||
+       adminSnap.data().role !== "admin" ||
+       adminSnap.data().active !== true){
 
       alert("Access denied. Administrator only.");
-
       await signOut(auth);
-
       window.location.href = "login.html";
       return;
     }
 
     checkingAdmin = false;
+    showPasswordGate("Administrator verified. Enter your password.");
 
-    passwordGate.style.display = "block";
-    dashboard.style.display = "none";
-
-    gateMessage.textContent =
-      "Administrator verified. Enter your password.";
-
-  } catch (error) {
-
-    gateMessage.textContent =
-      "ADMIN CHECK ERROR: " + error.message;
-
+  }catch(error){
+    checkingAdmin = false;
+    showPasswordGate(
+      "ADMIN CHECK ERROR: " + error.code + " " + error.message
+    );
   }
-
 });
 
-
-// VERIFY ADMIN PASSWORD
-
-verifyButton.onclick = async function() {
-
-  if (checkingAdmin || !currentAdmin) {
-    gateMessage.textContent =
-      "Please wait. Checking Admin account...";
+// VERIFY PASSWORD
+verifyButton.onclick = async () => {
+  if(checkingAdmin || !currentAdmin){
+    gateMessage.textContent = "Please wait. Checking Admin account...";
     return;
   }
 
-  const password = passwordInput.value;
+  const password = passwordInput.value.trim();
 
-  if (!password) {
-    gateMessage.textContent =
-      "Please enter your Admin password.";
+  if(!password){
+    gateMessage.textContent = "Please enter your Admin password.";
     return;
   }
 
-  if (!currentAdmin.email) {
-    gateMessage.textContent =
-      "Admin email is unavailable. Please login again.";
+  if(!currentAdmin.email){
+    gateMessage.textContent = "Admin email is unavailable. Login again.";
     return;
   }
 
   verifyButton.disabled = true;
   verifyButton.textContent = "VERIFYING...";
 
-  try {
-
+  try{
     const credential = EmailAuthProvider.credential(
-      currentAdmin.email,
-      password
+      currentAdmin.email,password
     );
 
-    await reauthenticateWithCredential(
-      currentAdmin,
-      credential
-    );
+    await reauthenticateWithCredential(currentAdmin,credential);
 
     adminVerified = true;
-
-    passwordGate.style.display = "none";
-    dashboard.style.display = "flex";
-
-    adminStatus.textContent =
-      "Administrator verified. Access granted.";
+    showDashboard();
+    $("adminStatus").textContent = "Administrator verified. Access granted.";
 
     await loadApplications();
 
-  } catch (error) {
-
+  }catch(error){
     adminVerified = false;
+    gateMessage.textContent =
+      "Verification failed: " + error.code + " - " + error.message;
 
-    if (
-      error.code === "auth/wrong-password" ||
-      error.code === "auth/invalid-credential" ||
-      error.code === "auth/invalid-login-credentials"
-    ) {
-
-      gateMessage.textContent =
-        "Incorrect Admin password.";
-
-    } else if (
-      error.code === "auth/too-many-requests"
-    ) {
-
-      gateMessage.textContent =
-        "Too many attempts. Try again later.";
-
-    } else {
-
-      gateMessage.textContent =
-        "Verification failed: " + error.message;
-
-    }
-
-  } finally {
-
+  }finally{
     verifyButton.disabled = false;
     verifyButton.textContent = "VERIFY PASSWORD";
-
   }
-
 };
 
-
 // LOAD APPLICATIONS
+async function loadApplications(){
+  if(!adminVerified) return;
 
-async function loadApplications() {
+  applicationMessage.textContent = "Loading applications...";
+  applicationsDiv.innerHTML = "";
 
-  if (!adminVerified) return;
-
-  applicationMessage.textContent =
-    "Loading applications...";
-
-  try {
-
+  try{
     const snapshot = await getDocs(
-      collection(db, "candidateApplications")
+      collection(db,"candidateApplications")
     );
 
     allApplications = snapshot.docs.map(item => ({
-      id: item.id,
+      id:item.id,
       ...item.data()
     }));
 
     updateSummary();
     displayApplications();
 
-  } catch (error) {
-
+  }catch(error){
     applicationMessage.textContent =
       "APPLICATION LOADING ERROR: " +
-      (error.code || "") + " " + error.message;
-
+      error.code + " - " + error.message;
   }
-
 }
 
+// SUMMARY
+function updateSummary(){
+  $("total").textContent = allApplications.length;
 
-// UPDATE SUMMARY
+  $("pending").textContent = allApplications.filter(
+    x => (x.status || "pending") === "pending"
+  ).length;
 
-function updateSummary() {
+  $("approved").textContent = allApplications.filter(
+    x => x.status === "approved"
+  ).length;
 
-  document.getElementById("total").textContent =
-    allApplications.length;
-
-  document.getElementById("pending").textContent =
-    allApplications.filter(x =>
-      (x.status || "pending") === "pending"
-    ).length;
-
-  document.getElementById("approved").textContent =
-    allApplications.filter(x =>
-      x.status === "approved"
-    ).length;
-
-  document.getElementById("rejected").textContent =
-    allApplications.filter(x =>
-      x.status === "rejected"
-    ).length;
-
+  $("rejected").textContent = allApplications.filter(
+    x => x.status === "rejected"
+  ).length;
 }
-
 
 // DISPLAY APPLICATIONS
+function displayApplications(){
+  if(!adminVerified) return;
 
-function displayApplications() {
-
-  if (!adminVerified) return;
-
-  const search =
-    document.getElementById("search").value.toLowerCase().trim();
-
-  const filter =
-    document.getElementById("filter").value;
+  const search = $("search").value.toLowerCase().trim();
+  const filter = $("filter").value;
 
   const filtered = allApplications.filter(candidate => {
+    const name = String(candidate.fullName || "").toLowerCase();
+    const admission = String(candidate.admissionNo || "").toLowerCase();
+    const status = candidate.status || "pending";
 
-    const name =
-      (candidate.fullName || "").toLowerCase();
-
-    const admission =
-      (candidate.admissionNo || "").toLowerCase();
-
-    const matchesSearch =
-      name.includes(search) ||
-      admission.includes(search);
-
-    const status =
-      candidate.status || "pending";
-
-    const matchesFilter =
-      filter === "all" || status === filter;
-
-    return matchesSearch && matchesFilter;
-
+    return (name.includes(search) || admission.includes(search)) &&
+      (filter === "all" || status === filter);
   });
 
   applicationsDiv.innerHTML = "";
 
-  if (filtered.length === 0) {
-
+  if(filtered.length === 0){
     applicationMessage.textContent =
-      "No applications found.";
-
+      allApplications.length === 0
+      ? "Hakuna maombi yaliyopatikana kwenye candidateApplications."
+      : "No applications match your search or filter.";
     return;
   }
 
@@ -1008,17 +534,14 @@ function displayApplications() {
     "Showing " + filtered.length + " application(s).";
 
   filtered.forEach(candidate => {
-
     const card = document.createElement("div");
     card.className = "candidate";
 
-    if (candidate.photoData) {
-
+    if(candidate.photoData){
       const img = document.createElement("img");
       img.src = candidate.photoData;
       img.alt = "Candidate photo";
       card.appendChild(img);
-
     }
 
     const info = document.createElement("div");
@@ -1032,14 +555,14 @@ function displayApplications() {
     details.className = "details";
 
     const fields = [
-      ["Admission Number", candidate.admissionNo || "-"],
-      ["Class", candidate.className || "-"],
-      ["Stream / Combination", candidate.stream || candidate.streamCombination || "-"],
-      ["Position", candidate.position || "-"]
+      ["Admission Number",candidate.admissionNo || "-"],
+      ["Class",candidate.className || "-"],
+      ["Stream / Combination",
+        candidate.stream || candidate.streamCombination || "-"],
+      ["Position",candidate.position || "-"]
     ];
 
-    fields.forEach(([label, value]) => {
-
+    fields.forEach(([label,value]) => {
       const item = document.createElement("div");
       item.className = "detail";
 
@@ -1049,10 +572,8 @@ function displayApplications() {
       const content = document.createElement("span");
       content.textContent = value;
 
-      item.appendChild(title);
-      item.appendChild(content);
+      item.append(title,content);
       details.appendChild(item);
-
     });
 
     info.appendChild(details);
@@ -1061,203 +582,150 @@ function displayApplications() {
     reason.className = "reason";
     reason.textContent =
       "Reason for contesting: " + (candidate.reason || "-");
-
     info.appendChild(reason);
 
-    const status = document.createElement("span");
     const currentStatus = candidate.status || "pending";
-
+    const status = document.createElement("span");
     status.className = "status " + currentStatus;
     status.textContent = "Status: " + currentStatus;
-
     info.appendChild(status);
 
     const actions = document.createElement("div");
     actions.className = "candidate-actions";
 
-
-    if (currentStatus !== "approved") {
-
-      const approveBtn = document.createElement("button");
-
-      approveBtn.className = "green-btn";
-      approveBtn.textContent = "✓ APPROVE";
-
-      approveBtn.onclick = () =>
-        approveCandidate(candidate);
-
-      actions.appendChild(approveBtn);
-
+    if(currentStatus !== "approved"){
+      const approve = document.createElement("button");
+      approve.className = "green";
+      approve.textContent = "✓ APPROVE";
+      approve.onclick = () => approveCandidate(candidate);
+      actions.appendChild(approve);
     }
 
-
-    if (currentStatus !== "rejected") {
-
-      const rejectBtn = document.createElement("button");
-
-      rejectBtn.className = "red-btn";
-      rejectBtn.textContent = "✕ REJECT";
-
-      rejectBtn.onclick = () =>
-        rejectCandidate(candidate);
-
-      actions.appendChild(rejectBtn);
-
+    if(currentStatus !== "rejected"){
+      const reject = document.createElement("button");
+      reject.className = "red";
+      reject.textContent = "✕ REJECT";
+      reject.onclick = () => rejectCandidate(candidate);
+      actions.appendChild(reject);
     }
 
-
-    const deleteBtn = document.createElement("button");
-
-    deleteBtn.className = "gray-btn";
-    deleteBtn.textContent = "DELETE";
-
-    deleteBtn.onclick = () =>
-      deleteCandidate(candidate);
-
-    actions.appendChild(deleteBtn);
+    const del = document.createElement("button");
+    del.className = "gray";
+    del.textContent = "DELETE";
+    del.onclick = () => deleteCandidate(candidate);
+    actions.appendChild(del);
 
     info.appendChild(actions);
-
     card.appendChild(info);
-
     applicationsDiv.appendChild(card);
-
   });
-
 }
 
+// APPROVE
+async function approveCandidate(candidate){
+  if(!adminVerified || !confirm("Approve this candidate?")) return;
 
-// APPROVE CANDIDATE
-
-async function approveCandidate(candidate) {
-
-  if (!adminVerified) return;
-
-  if (!confirm("Approve this candidate?")) return;
-
-  try {
-
+  try{
     await updateDoc(
-      doc(db, "candidateApplications", candidate.id),
-      { status: "approved" }
+      doc(db,"candidateApplications",candidate.id),
+      {status:"approved"}
     );
 
     await setDoc(
-      doc(db, "electionCandidates", candidate.id),
+      doc(db,"electionCandidates",candidate.id),
       {
-        admissionNo: candidate.admissionNo || "",
-        fullName: candidate.fullName || "",
-        className: candidate.className || "",
-        stream: candidate.stream || candidate.streamCombination || "",
-        position: candidate.position || "",
-        photoData: candidate.photoData || "",
-        active: true,
-        createdAt: serverTimestamp()
+        admissionNo:candidate.admissionNo || "",
+        fullName:candidate.fullName || "",
+        className:candidate.className || "",
+        stream:candidate.stream || candidate.streamCombination || "",
+        position:candidate.position || "",
+        photoData:candidate.photoData || "",
+        active:true,
+        createdAt:serverTimestamp()
       }
     );
 
     alert("Candidate approved successfully.");
-
     await loadApplications();
 
-  } catch (error) {
-
+  }catch(error){
     alert("Approval failed: " + error.message);
-
   }
-
 }
 
+// REJECT
+async function rejectCandidate(candidate){
+  if(!adminVerified || !confirm("Reject this candidate?")) return;
 
-// REJECT CANDIDATE
-
-async function rejectCandidate(candidate) {
-
-  if (!adminVerified) return;
-
-  if (!confirm("Reject this candidate?")) return;
-
-  try {
-
+  try{
     await updateDoc(
-      doc(db, "candidateApplications", candidate.id),
-      { status: "rejected" }
+      doc(db,"candidateApplications",candidate.id),
+      {status:"rejected"}
     );
 
     alert("Candidate rejected.");
-
     await loadApplications();
 
-  } catch (error) {
-
+  }catch(error){
     alert("Rejection failed: " + error.message);
-
   }
-
 }
 
+// DELETE
+async function deleteCandidate(candidate){
+  if(!adminVerified ||
+     !confirm("Permanently delete this application?")) return;
 
-// DELETE CANDIDATE
-
-async function deleteCandidate(candidate) {
-
-  if (!adminVerified) return;
-
-  if (!confirm("Permanently delete this application?")) return;
-
-  try {
-
+  try{
     await deleteDoc(
-      doc(db, "candidateApplications", candidate.id)
+      doc(db,"candidateApplications",candidate.id)
     );
 
     alert("Application deleted.");
-
     await loadApplications();
 
-  } catch (error) {
-
+  }catch(error){
     alert("Delete failed: " + error.message);
-
   }
-
 }
 
-
-// REFRESH
-
-document.getElementById("refreshBtn").onclick =
-  loadApplications;
-
-
-// SEARCH
-
-document.getElementById("search").oninput =
-  displayApplications;
-
-
-// FILTER
-
-document.getElementById("filter").onchange =
-  displayApplications;
-
+// SEARCH AND FILTER
+$("search").addEventListener("input",displayApplications);
+$("filter").addEventListener("change",displayApplications);
+$("refreshBtn").onclick = loadApplications;
 
 // LOGOUT
-
-async function logoutAdmin() {
-
+async function logoutAdmin(){
   await signOut(auth);
-
   window.location.href = "login.html";
-
 }
 
-document.getElementById("logoutBtn").onclick =
-  logoutAdmin;
+$("logoutBtn").onclick = logoutAdmin;
+$("gateLogout").onclick = logoutAdmin;
 
-document.getElementById("gateLogout").onclick =
-  logoutAdmin;
+// SHOW MODULE ERRORS
+window.addEventListener("error",event => {
+  if(adminVerified){
+    applicationMessage.textContent =
+      "PAGE ERROR: " + event.message;
+  }else{
+    gateMessage.textContent =
+      "PAGE ERROR: " + event.message;
+  }
+});
 
+window.addEventListener("unhandledrejection",event => {
+  const error = event.reason;
+  const message = error?.message || String(error);
+
+  if(adminVerified){
+    applicationMessage.textContent =
+      "SYSTEM ERROR: " + message;
+  }else{
+    gateMessage.textContent =
+      "SYSTEM ERROR: " + message;
+  }
+});
 </script>
 
 </body>

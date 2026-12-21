@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,291 +7,433 @@
 <title>Official Election Results</title>
 
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #eef2f7;
-  margin: 0;
-  padding: 15px;
+*{box-sizing:border-box}
+
+body{
+font-family:Arial,sans-serif;
+background:#eef2f7;
+margin:0;
+padding:15px;
 }
-.container {
-  max-width: 900px;
-  margin: auto;
+
+.container{max-width:900px;margin:auto}
+
+h1{text-align:center;color:#17365d}
+
+.summary,.position-card{
+background:white;
+padding:18px;
+margin:15px 0;
+border-radius:10px;
+box-shadow:0 2px 7px #0001;
 }
-h1 {
-  text-align: center;
-  color: #17365d;
+
+.summary p{font-size:18px}
+
+.candidate{
+border-top:1px solid #ddd;
+padding:12px 0;
 }
-.summary, .position-card {
-  background: white;
-  padding: 18px;
-  margin: 15px 0;
-  border-radius: 10px;
-  box-shadow: 0 2px 7px #0001;
+
+.leading{color:#d97706;font-weight:bold}
+.winner{color:#16803c;font-weight:bold;font-size:18px}
+.tie{color:#b45309;font-weight:bold}
+
+button{
+padding:12px 18px;
+border:0;
+border-radius:6px;
+background:#176b3a;
+color:white;
+font-size:16px;
+margin:5px;
+cursor:pointer;
 }
-.summary p {
-  font-size: 18px;
+
+#message{color:#b00020;text-align:center}
+
+#passwordGate{
+display:none;
+max-width:430px;
+margin:25px auto;
+background:white;
+padding:22px;
+border-radius:10px;
+box-shadow:0 2px 7px #0001;
 }
-.candidate {
-  border-top: 1px solid #ddd;
-  padding: 12px 0;
+
+#passwordGate input{
+width:100%;
+padding:13px;
+margin:12px 0;
+border:1px solid #aaa;
+border-radius:6px;
+font-size:16px;
 }
-.leading {
-  color: #d97706;
-  font-weight: bold;
+
+.verify-btn{
+background:#17365d;
+width:100%;
 }
-.winner {
-  color: #16803c;
-  font-weight: bold;
-  font-size: 18px;
+
+#entryMessage{
+color:#b00020;
+font-size:14px;
 }
-.tie {
-  color: #b45309;
-  font-weight: bold;
+
+@media print{
+body{background:white;padding:0}
+.no-print{display:none!important}
+.summary,.position-card{
+box-shadow:none;
+border:1px solid #ccc;
+break-inside:avoid;
 }
-button {
-  padding: 12px 18px;
-  border: 0;
-  border-radius: 6px;
-  background: #176b3a;
-  color: white;
-  font-size: 16px;
-  margin: 5px;
-}
-#message {
-  color: #b00020;
-  text-align: center;
-}
-@media print {
-  body {
-    background: white;
-    padding: 0;
-  }
-  .no-print {
-    display: none !important;
-  }
-  .summary, .position-card {
-    box-shadow: none;
-    border: 1px solid #ccc;
-    break-inside: avoid;
-  }
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <h1>STUDENT ELECTION RESULTS</h1>
 
+<!-- ADMIN PASSWORD -->
+<div id="passwordGate">
+<h2>ADMIN VERIFICATION</h2>
+<p>Ingiza password yako ya Admin ili kuona matokeo.</p>
+
+<input type="password"
+id="entryPassword"
+placeholder="Enter Admin Password">
+
+<button class="verify-btn"
+id="verifyButton"
+onclick="verifyEntryPassword()">
+VERIFY & CONTINUE
+</button>
+
+<p id="entryMessage"></p>
+</div>
+
+<div id="resultsArea" style="display:none">
+
 <div class="no-print" style="text-align:center">
-  <button onclick="window.print()">PRINT / SAVE AS PDF</button>
-  <button onclick="location.reload()">REFRESH RESULTS</button>
-  <a href="dashboard.html">BACK TO DASHBOARD</a>
+<button onclick="window.print()">PRINT / SAVE AS PDF</button>
+<button onclick="location.reload()">REFRESH RESULTS</button>
+<a href="dashboard.html">BACK TO DASHBOARD</a>
 </div>
 
 <p id="message">Loading results...</p>
 
 <div id="results" style="display:none">
 
-  <div class="summary">
-    <h2>Election Summary</h2>
-    <p>Total Votes: <strong id="totalVotes">0</strong></p>
-    <p>Election Status: <strong id="electionStatus">-</strong></p>
-    <h2 id="announcement"></h2>
-  </div>
+<div class="summary">
+<h2>Election Summary</h2>
+<p>Total Votes: <strong id="totalVotes">0</strong></p>
+<p>Election Status: <strong id="electionStatus">-</strong></p>
+<h2 id="announcement"></h2>
+</div>
 
-  <div id="positions"></div>
+<div id="positions"></div>
+
+</div>
 </div>
 
 </div>
 
 <script type="module">
-import { auth, db } from "../firebase.js";
+
+import {auth,db} from "../firebase.js";
 
 import {
-  onAuthStateChanged
+onAuthStateChanged,
+EmailAuthProvider,
+reauthenticateWithCredential,
+signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  collection,
-  doc,
-  getDoc,
-  getDocs
+collection,
+doc,
+getDoc,
+getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const message = document.getElementById("message");
-const results = document.getElementById("results");
+const message=document.getElementById("message");
+const results=document.getElementById("results");
+const passwordGate=document.getElementById("passwordGate");
+const resultsArea=document.getElementById("resultsArea");
 
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    message.textContent = "Access Denied. Please login as Admin.";
-    return;
-  }
+let currentAdmin=null;
+let verificationInProgress=false;
 
-  try {
-    const adminSnap = await getDoc(doc(db, "admin", user.uid));
+// CHECK ADMIN
+onAuthStateChanged(auth,async(user)=>{
 
-    if (!adminSnap.exists() ||
-        adminSnap.data().role !== "admin" ||
-        adminSnap.data().active !== true) {
-      message.textContent = "Access Denied. Admin only.";
-      return;
-    }
+if(!user){
+location.href="login.html";
+return;
+}
 
-    await loadResults();
+try{
 
-  } catch (error) {
-    message.textContent = "Error: " + error.message;
-  }
+const adminSnap=await getDoc(doc(db,"admin",user.uid));
+
+if(!adminSnap.exists()||
+adminSnap.data().role!=="admin"||
+adminSnap.data().active!==true){
+
+await signOut(auth);
+alert("Access denied. Admin only.");
+location.href="login.html";
+return;
+}
+
+currentAdmin=user;
+passwordGate.style.display="block";
+
+}catch(error){
+
+passwordGate.style.display="none";
+alert("Unable to verify Admin: "+error.message);
+
+}
+
 });
 
-async function loadResults() {
-  try {
-    const settingsSnap = await getDoc(
-      doc(db, "electionSettings", "current")
-    );
+// VERIFY PASSWORD
+window.verifyEntryPassword=async function(){
 
-    const status = settingsSnap.exists()
-      ? settingsSnap.data().status || "Not Started"
-      : "Not Started";
+if(verificationInProgress)return;
 
-    const votesSnap = await getDocs(collection(db, "votes"));
-    const candidatesSnap = await getDocs(
-      collection(db, "electionCandidates")
-    );
+const password=document.getElementById("entryPassword").value;
+const entryMessage=document.getElementById("entryMessage");
+const button=document.getElementById("verifyButton");
 
-    const votes = votesSnap.docs.map(d => d.data());
-    const candidates = candidatesSnap.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    document.getElementById("totalVotes").textContent = votes.length;
-    document.getElementById("electionStatus").textContent = status;
-
-    const isEnded = status === "Ended";
-
-    document.getElementById("announcement").textContent =
-      isEnded ? "OFFICIAL ELECTION RESULTS" :
-      status === "Ongoing" ? "ELECTION IN PROGRESS" :
-      "ELECTION NOT STARTED";
-
-    const positions = [...new Set([
-      ...candidates.map(c => c.position),
-      ...votes.map(v => v.position)
-    ])];
-
-    const positionsContainer = document.getElementById("positions");
-    positionsContainer.innerHTML = "";
-
-    if (positions.length === 0) {
-      positionsContainer.innerHTML = "<p>No election results available.</p>";
-    }
-
-    positions.forEach(position => {
-      const positionVotes = votes.filter(v => v.position === position);
-      const positionCandidates = candidates.filter(
-        c => c.position === position
-      );
-
-      const counts = positionCandidates.map(candidate => {
-        const count = positionVotes.filter(
-          v => v.candidateId === candidate.id
-        ).length;
-
-        return {
-          name: candidate.fullName,
-          className: candidate.className || "",
-          count
-        };
-      });
-
-      counts.sort((a, b) => b.count - a.count);
-
-      const maxVotes = counts.length
-        ? counts[0].count
-        : 0;
-
-      const leaders = counts.filter(c => c.count === maxVotes);
-
-      const hasTie = maxVotes > 0 && leaders.length > 1;
-
-      let html = `
-        <div class="position-card">
-          <h2>${escapeHTML(position)}</h2>
-          <p>Total votes in this position:
-          <strong>${positionVotes.length}</strong></p>
-      `;
-
-      if (counts.length === 0) {
-        html += "<p>No candidates registered.</p>";
-      }
-
-      if (isEnded) {
-        if (maxVotes === 0) {
-          html += '<p class="tie">NO WINNER - NO VOTES CAST</p>';
-        } else if (hasTie) {
-          html += '<p class="tie">TIE - NO SINGLE WINNER</p>';
-        } else {
-          html += `
-            <p class="winner">
-              OFFICIAL WINNER: ${escapeHTML(leaders[0].name)}
-            </p>
-          `;
-        }
-      }
-
-      counts.forEach(candidate => {
-        const percent = positionVotes.length
-          ? (candidate.count / positionVotes.length * 100).toFixed(1)
-          : "0.0";
-
-        const isLeader = candidate.count === maxVotes &&
-          maxVotes > 0;
-
-        let label = "";
-
-        if (isEnded && !hasTie && isLeader && maxVotes > 0) {
-          label = '<p class="winner">OFFICIAL WINNER</p>';
-        } else if (isEnded && hasTie && isLeader) {
-          label = '<p class="tie">TIED</p>';
-        } else if (!isEnded && isLeader) {
-          label = '<p class="leading">LEADING</p>';
-        }
-
-        html += `
-          <div class="candidate">
-            <h3>${escapeHTML(candidate.name)}</h3>
-            <p>Class: ${escapeHTML(candidate.className)}</p>
-            <p>Votes: <strong>${candidate.count}</strong>
-            (${percent}%)</p>
-            ${label}
-          </div>
-        `;
-      });
-
-      html += "</div>";
-      positionsContainer.innerHTML += html;
-    });
-
-    message.style.display = "none";
-    results.style.display = "block";
-
-  } catch (error) {
-    message.style.display = "block";
-    message.textContent = "Unable to load results: " + error.message;
-  }
+if(!password){
+entryMessage.textContent="Please enter your Admin password.";
+return;
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+if(!currentAdmin||!currentAdmin.email){
+entryMessage.textContent="Admin session invalid. Login again.";
+return;
 }
+
+verificationInProgress=true;
+button.disabled=true;
+button.textContent="VERIFYING...";
+entryMessage.textContent="";
+
+try{
+
+const credential=EmailAuthProvider.credential(
+currentAdmin.email,
+password
+);
+
+await reauthenticateWithCredential(currentAdmin,credential);
+
+passwordGate.style.display="none";
+resultsArea.style.display="block";
+
+await loadResults();
+
+}catch(error){
+
+if(
+error.code==="auth/wrong-password"||
+error.code==="auth/invalid-credential"||
+error.code==="auth/invalid-login-credentials"
+){
+entryMessage.textContent="Incorrect Admin password.";
+}else{
+entryMessage.textContent="Verification failed: "+error.message;
+}
+
+}finally{
+
+verificationInProgress=false;
+button.disabled=false;
+button.textContent="VERIFY & CONTINUE";
+
+}
+
+};
+
+// LOAD RESULTS
+async function loadResults(){
+
+try{
+
+message.style.display="block";
+message.textContent="Loading results...";
+
+const settingsSnap=await getDoc(
+doc(db,"electionSettings","current")
+);
+
+const status=settingsSnap.exists()
+?settingsSnap.data().status||"Not Started"
+:"Not Started";
+
+const votesSnap=await getDocs(collection(db,"votes"));
+
+const candidatesSnap=await getDocs(
+collection(db,"electionCandidates")
+);
+
+const votes=votesSnap.docs.map(d=>({
+id:d.id,
+...d.data()
+}));
+
+const candidates=candidatesSnap.docs.map(d=>({
+id:d.id,
+...d.data()
+}));
+
+document.getElementById("totalVotes").textContent=votes.length;
+
+document.getElementById("electionStatus").textContent=status;
+
+const isEnded=status==="Ended";
+
+document.getElementById("announcement").textContent=
+isEnded?"OFFICIAL ELECTION RESULTS":
+status==="Ongoing"?"ELECTION IN PROGRESS":
+"ELECTION NOT STARTED";
+
+const positions=[...new Set([
+...candidates.map(c=>c.position),
+...votes.map(v=>v.position)
+].filter(Boolean))];
+
+const positionsContainer=document.getElementById("positions");
+positionsContainer.innerHTML="";
+
+if(positions.length===0){
+positionsContainer.innerHTML="<p>No election results available.</p>";
+}
+
+positions.forEach(position=>{
+
+const positionVotes=votes.filter(v=>v.position===position);
+
+const positionCandidates=candidates.filter(
+c=>c.position===position
+);
+
+const counts=positionCandidates.map(candidate=>{
+
+const count=positionVotes.filter(
+v=>v.candidateId===candidate.id
+).length;
+
+return{
+name:candidate.fullName,
+className:candidate.className||"",
+count
+};
+
+});
+
+counts.sort((a,b)=>b.count-a.count);
+
+const maxVotes=counts.length?counts[0].count:0;
+
+const leaders=counts.filter(c=>c.count===maxVotes);
+
+const hasTie=maxVotes>0&&leaders.length>1;
+
+let html=`
+<div class="position-card">
+<h2>${escapeHTML(position)}</h2>
+<p>Total votes in this position:
+<strong>${positionVotes.length}</strong></p>
+`;
+
+if(counts.length===0){
+html+="<p>No candidates registered.</p>";
+}
+
+if(isEnded){
+
+if(maxVotes===0){
+html+='<p class="tie">NO WINNER - NO VOTES CAST</p>';
+}else if(hasTie){
+html+='<p class="tie">TIE - NO SINGLE WINNER</p>';
+}else{
+html+=`
+<p class="winner">
+OFFICIAL WINNER: ${escapeHTML(leaders[0].name)}
+</p>`;
+}
+
+}
+
+counts.forEach(candidate=>{
+
+const percent=positionVotes.length
+?(candidate.count/positionVotes.length*100).toFixed(1)
+:"0.0";
+
+const isLeader=candidate.count===maxVotes&&maxVotes>0;
+
+let label="";
+
+if(isEnded&&!hasTie&&isLeader&&maxVotes>0){
+label='<p class="winner">OFFICIAL WINNER</p>';
+}else if(isEnded&&hasTie&&isLeader){
+label='<p class="tie">TIED</p>';
+}else if(!isEnded&&isLeader){
+label='<p class="leading">LEADING</p>';
+}
+
+html+=`
+<div class="candidate">
+<h3>${escapeHTML(candidate.name)}</h3>
+<p>Class: ${escapeHTML(candidate.className)}</p>
+<p>Votes: <strong>${candidate.count}</strong> (${percent}%)</p>
+${label}
+</div>
+`;
+
+});
+
+html+="</div>";
+
+positionsContainer.innerHTML+=html;
+
+});
+
+message.style.display="none";
+results.style.display="block";
+
+}catch(error){
+
+message.style.display="block";
+message.textContent="Unable to load results: "+error.message;
+
+}
+
+}
+
+function escapeHTML(value){
+
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+})[char]);
+
+}
+
 </script>
+
 </body>
 </html>

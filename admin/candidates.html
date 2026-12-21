@@ -26,6 +26,7 @@ body {
   box-shadow: 0 2px 8px #0001;
 }
 h2 { color: #17365d; }
+
 button {
   border: 0;
   padding: 10px 14px;
@@ -38,12 +39,15 @@ button {
 .reject { background: #dc3545; }
 .delete { background: #6c757d; }
 .refresh { background: #0d6efd; }
+.logout { background: #555; }
+
 input, select {
   padding: 10px;
   width: 100%;
   box-sizing: border-box;
   margin: 7px 0;
 }
+
 .candidate {
   border: 1px solid #ddd;
   padding: 14px;
@@ -51,27 +55,92 @@ input, select {
   margin: 12px 0;
   background: #fff;
 }
+
 .candidate img {
   width: 100px;
   height: 100px;
   object-fit: cover;
   border-radius: 8px;
 }
+
 .status { font-weight: bold; }
 .error { color: #b00020; white-space: pre-wrap; }
 .success { color: green; }
+
+#passwordGate {
+  max-width: 430px;
+  margin: 60px auto;
+}
+
+#passwordGate input {
+  padding: 14px;
+  font-size: 16px;
+}
+
+#verifyButton {
+  width: 100%;
+  background: #17365d;
+  padding: 14px;
+}
+
+#gateMessage {
+  color: #b00020;
+  white-space: pre-wrap;
+}
+
 </style>
 </head>
 
 <body>
-<div class="container">
+
+<!-- ADMIN PASSWORD GATE -->
+
+<div class="card" id="passwordGate">
+
+<h2>ADMIN SECURITY</h2>
+
+<h3>Candidate Management</h3>
+
+<p>
+Please enter your Admin password to access Candidate Management.
+</p>
+
+<input
+  type="password"
+  id="adminPassword"
+  placeholder="Enter Admin Password"
+  autocomplete="current-password"
+>
+
+<button id="verifyButton">
+VERIFY PASSWORD
+</button>
+
+<p id="gateMessage"></p>
+
+<button class="logout" id="gateLogout">
+LOGOUT
+</button>
+
+</div>
+
+
+<!-- CANDIDATE MANAGEMENT -->
+
+<div class="container" id="dashboard" style="display:none">
 
 <div class="card">
 <h2>STUDENT ELECTION</h2>
 <h3>Candidate Management</h3>
-<p id="adminStatus">Verifying administrator...</p>
-<button class="refresh" id="refreshBtn">Refresh Applications</button>
-<button class="delete" id="logoutBtn">Logout</button>
+<p id="adminStatus">Administrator verified.</p>
+
+<button class="refresh" id="refreshBtn">
+Refresh Applications
+</button>
+
+<button class="logout" id="logoutBtn">
+Logout
+</button>
 </div>
 
 <div class="card">
@@ -84,7 +153,10 @@ input, select {
 
 <div class="card">
 <h3>Search Applications</h3>
-<input id="search" placeholder="Search student name or admission number">
+
+<input id="search"
+placeholder="Search student name or admission number">
+
 <select id="filter">
 <option value="all">All Applications</option>
 <option value="pending">Pending</option>
@@ -100,12 +172,16 @@ input, select {
 
 </div>
 
+
 <script type="module">
+
 import { auth, db } from "../firebase.js";
 
 import {
   onAuthStateChanged,
-  signOut
+  signOut,
+  EmailAuthProvider,
+  reauthenticateWithCredential
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
@@ -119,49 +195,192 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const applicationsDiv = document.getElementById("applications");
-const adminStatus = document.getElementById("adminStatus");
+
+const applicationsDiv =
+  document.getElementById("applications");
+
+const adminStatus =
+  document.getElementById("adminStatus");
+
+const passwordGate =
+  document.getElementById("passwordGate");
+
+const dashboard =
+  document.getElementById("dashboard");
+
+const passwordInput =
+  document.getElementById("adminPassword");
+
+const gateMessage =
+  document.getElementById("gateMessage");
+
+const verifyButton =
+  document.getElementById("verifyButton");
+
 
 let allApplications = [];
+let currentAdmin = null;
+let adminVerified = false;
+let checkingAdmin = true;
 
-function showError(title, error) {
-  applicationsDiv.innerHTML =
-    `<p class="error">${title}: ${error.code || ""} ${error.message || error}</p>`;
-}
+
+// ADMIN LOGIN VERIFICATION
 
 onAuthStateChanged(auth, async (user) => {
+
   if (!user) {
-    adminStatus.textContent = "Please login as administrator.";
     window.location.href = "login.html";
     return;
   }
 
-  adminStatus.textContent = "Checking administrator account...";
+  currentAdmin = user;
 
   try {
+
     const adminRef = doc(db, "admin", user.uid);
     const adminSnap = await getDoc(adminRef);
 
-    if (!adminSnap.exists() ||
-        adminSnap.data().role !== "admin" ||
-        adminSnap.data().active !== true) {
-      adminStatus.textContent = "Access denied. Administrator only.";
+    if (
+      !adminSnap.exists() ||
+      adminSnap.data().role !== "admin" ||
+      adminSnap.data().active !== true
+    ) {
+
+      alert("Access denied. Administrator only.");
+
+      await signOut(auth);
+
+      window.location.href = "login.html";
       return;
     }
 
-    adminStatus.textContent = "Administrator verified.";
+    checkingAdmin = false;
+
+    passwordGate.style.display = "block";
+    dashboard.style.display = "none";
+
+    gateMessage.textContent =
+      "Administrator verified. Enter your password.";
+
+  } catch (error) {
+
+    gateMessage.textContent =
+      "ADMIN CHECK ERROR: " + error.message;
+
+  }
+
+});
+
+
+// VERIFY ADMIN PASSWORD
+
+verifyButton.onclick = async function() {
+
+  if (checkingAdmin || !currentAdmin) {
+    gateMessage.textContent =
+      "Please wait. Checking Admin account...";
+    return;
+  }
+
+  const password = passwordInput.value;
+
+  if (!password) {
+    gateMessage.textContent =
+      "Please enter your Admin password.";
+    return;
+  }
+
+  if (!currentAdmin.email) {
+    gateMessage.textContent =
+      "Admin email is unavailable. Please login again.";
+    return;
+  }
+
+  verifyButton.disabled = true;
+  verifyButton.textContent = "VERIFYING...";
+
+  try {
+
+    const credential = EmailAuthProvider.credential(
+      currentAdmin.email,
+      password
+    );
+
+    await reauthenticateWithCredential(
+      currentAdmin,
+      credential
+    );
+
+    adminVerified = true;
+
+    passwordGate.style.display = "none";
+    dashboard.style.display = "block";
+
+    adminStatus.textContent =
+      "Administrator verified. Access granted.";
+
     await loadApplications();
 
   } catch (error) {
-    adminStatus.textContent = "Administrator check failed.";
-    showError("ADMIN CHECK ERROR", error);
+
+    adminVerified = false;
+
+    if (
+      error.code === "auth/wrong-password" ||
+      error.code === "auth/invalid-credential" ||
+      error.code === "auth/invalid-login-credentials"
+    ) {
+
+      gateMessage.textContent =
+        "Incorrect Admin password.";
+
+    } else if (
+      error.code === "auth/too-many-requests"
+    ) {
+
+      gateMessage.textContent =
+        "Too many attempts. Try again later.";
+
+    } else {
+
+      gateMessage.textContent =
+        "Verification failed: " + error.message;
+
+    }
+
+  } finally {
+
+    verifyButton.disabled = false;
+    verifyButton.textContent = "VERIFY PASSWORD";
+
   }
-});
+
+};
+
+
+// SHOW ERROR
+
+function showError(title, error) {
+
+  applicationsDiv.textContent =
+    title + ": " +
+    (error.code || "") + " " +
+    (error.message || error);
+
+}
+
+
+// LOAD APPLICATIONS
 
 async function loadApplications() {
-  applicationsDiv.textContent = "Loading applications...";
+
+  if (!adminVerified) return;
+
+  applicationsDiv.textContent =
+    "Loading applications...";
 
   try {
+
     const snapshot = await getDocs(
       collection(db, "candidateApplications")
     );
@@ -175,48 +394,81 @@ async function loadApplications() {
     displayApplications();
 
   } catch (error) {
+
     showError("APPLICATION LOADING ERROR", error);
+
   }
+
 }
+
+
+// UPDATE SUMMARY
 
 function updateSummary() {
-  document.getElementById("total").textContent = allApplications.length;
+
+  document.getElementById("total").textContent =
+    allApplications.length;
 
   document.getElementById("pending").textContent =
-    allApplications.filter(x => x.status === "pending").length;
+    allApplications.filter(x =>
+      x.status === "pending"
+    ).length;
 
   document.getElementById("approved").textContent =
-    allApplications.filter(x => x.status === "approved").length;
+    allApplications.filter(x =>
+      x.status === "approved"
+    ).length;
 
   document.getElementById("rejected").textContent =
-    allApplications.filter(x => x.status === "rejected").length;
+    allApplications.filter(x =>
+      x.status === "rejected"
+    ).length;
+
 }
 
+
+// DISPLAY APPLICATIONS
+
 function displayApplications() {
-  const search = document.getElementById("search").value.toLowerCase();
-  const filter = document.getElementById("filter").value;
+
+  if (!adminVerified) return;
+
+  const search =
+    document.getElementById("search").value.toLowerCase();
+
+  const filter =
+    document.getElementById("filter").value;
 
   const filtered = allApplications.filter(candidate => {
-    const name = (candidate.fullName || "").toLowerCase();
-    const admission = (candidate.admissionNo || "").toLowerCase();
+
+    const name =
+      (candidate.fullName || "").toLowerCase();
+
+    const admission =
+      (candidate.admissionNo || "").toLowerCase();
 
     const matchesSearch =
-      name.includes(search) || admission.includes(search);
+      name.includes(search) ||
+      admission.includes(search);
 
     const matchesFilter =
-      filter === "all" || candidate.status === filter;
+      filter === "all" ||
+      candidate.status === filter;
 
     return matchesSearch && matchesFilter;
+
   });
 
   applicationsDiv.innerHTML = "";
 
   if (filtered.length === 0) {
-    applicationsDiv.textContent = "No applications found.";
+    applicationsDiv.textContent =
+      "No applications found.";
     return;
   }
 
   filtered.forEach(candidate => {
+
     const card = document.createElement("div");
     card.className = "candidate";
 
@@ -225,56 +477,97 @@ function displayApplications() {
     card.appendChild(name);
 
     if (candidate.photoData) {
+
       const img = document.createElement("img");
       img.src = candidate.photoData;
       img.alt = "Candidate photo";
       card.appendChild(img);
+
     }
 
     const details = document.createElement("p");
+
     details.textContent =
       `Admission: ${candidate.admissionNo || "-"} | Class: ${candidate.className || "-"} | Position: ${candidate.position || "-"}`;
+
     card.appendChild(details);
 
     const reason = document.createElement("p");
-    reason.textContent = "Reason: " + (candidate.reason || "-");
+
+    reason.textContent =
+      "Reason: " + (candidate.reason || "-");
+
     card.appendChild(reason);
 
     const status = document.createElement("p");
     status.className = "status";
-    status.textContent = "Status: " + (candidate.status || "pending");
+
+    status.textContent =
+      "Status: " + (candidate.status || "pending");
+
     card.appendChild(status);
 
+
     if (candidate.status !== "approved") {
-      const approveBtn = document.createElement("button");
+
+      const approveBtn =
+        document.createElement("button");
+
       approveBtn.className = "approve";
       approveBtn.textContent = "Approve";
-      approveBtn.onclick = () => approveCandidate(candidate);
+
+      approveBtn.onclick = () =>
+        approveCandidate(candidate);
+
       card.appendChild(approveBtn);
+
     }
+
 
     if (candidate.status !== "rejected") {
-      const rejectBtn = document.createElement("button");
+
+      const rejectBtn =
+        document.createElement("button");
+
       rejectBtn.className = "reject";
       rejectBtn.textContent = "Reject";
-      rejectBtn.onclick = () => rejectCandidate(candidate);
+
+      rejectBtn.onclick = () =>
+        rejectCandidate(candidate);
+
       card.appendChild(rejectBtn);
+
     }
 
-    const deleteBtn = document.createElement("button");
+
+    const deleteBtn =
+      document.createElement("button");
+
     deleteBtn.className = "delete";
     deleteBtn.textContent = "Delete";
-    deleteBtn.onclick = () => deleteCandidate(candidate);
+
+    deleteBtn.onclick = () =>
+      deleteCandidate(candidate);
+
     card.appendChild(deleteBtn);
 
     applicationsDiv.appendChild(card);
+
   });
+
 }
 
+
+// APPROVE CANDIDATE
+
 async function approveCandidate(candidate) {
+
+  if (!adminVerified) return;
+
   if (!confirm("Approve this candidate?")) return;
 
   try {
+
     await updateDoc(
       doc(db, "candidateApplications", candidate.id),
       { status: "approved" }
@@ -294,54 +587,107 @@ async function approveCandidate(candidate) {
     );
 
     alert("Candidate approved successfully.");
+
     await loadApplications();
 
   } catch (error) {
+
     alert("Approval failed: " + error.message);
+
   }
+
 }
 
+
+// REJECT CANDIDATE
+
 async function rejectCandidate(candidate) {
+
+  if (!adminVerified) return;
+
   if (!confirm("Reject this candidate?")) return;
 
   try {
+
     await updateDoc(
       doc(db, "candidateApplications", candidate.id),
       { status: "rejected" }
     );
 
     alert("Candidate rejected.");
+
     await loadApplications();
 
   } catch (error) {
+
     alert("Rejection failed: " + error.message);
+
   }
+
 }
 
+
+// DELETE CANDIDATE
+
 async function deleteCandidate(candidate) {
+
+  if (!adminVerified) return;
+
   if (!confirm("Permanently delete this application?")) return;
 
   try {
+
     await deleteDoc(
       doc(db, "candidateApplications", candidate.id)
     );
 
     alert("Application deleted.");
+
     await loadApplications();
 
   } catch (error) {
+
     alert("Delete failed: " + error.message);
+
   }
+
 }
 
-document.getElementById("refreshBtn").onclick = loadApplications;
-document.getElementById("search").oninput = displayApplications;
-document.getElementById("filter").onchange = displayApplications;
 
-document.getElementById("logoutBtn").onclick = async () => {
+// REFRESH
+
+document.getElementById("refreshBtn").onclick =
+  loadApplications;
+
+
+// SEARCH
+
+document.getElementById("search").oninput =
+  displayApplications;
+
+
+// FILTER
+
+document.getElementById("filter").onchange =
+  displayApplications;
+
+
+// LOGOUT
+
+async function logoutAdmin() {
+
   await signOut(auth);
+
   window.location.href = "login.html";
-};
+
+}
+
+document.getElementById("logoutBtn").onclick =
+  logoutAdmin;
+
+document.getElementById("gateLogout").onclick =
+  logoutAdmin;
+
 </script>
 
 </body>

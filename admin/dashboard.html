@@ -4,204 +4,565 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Student Election Dashboard</title>
+<title>Premium Election Dashboard</title>
 
 <style>
-* {
-  box-sizing: border-box;
+:root{
+  --navy:#071a35;
+  --navy2:#102b50;
+  --gold:#d6ad55;
+  --gold-light:#f4d990;
+  --white:#ffffff;
+  --bg:#f3f5f9;
+  --text:#17243a;
+  --muted:#778397;
+  --border:#e6eaf0;
 }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #eef2f7;
-  margin: 0;
-  padding: 15px;
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
 }
 
-.container {
-  max-width: 650px;
-  margin: 30px auto;
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px #0002;
+button,a{font-family:inherit}
+
+.layout{
+  display:flex;
+  min-height:100vh;
 }
 
-h2, h3 {
-  text-align: center;
-  color: #123c69;
+/* SIDEBAR */
+.sidebar{
+  width:255px;
+  background:var(--navy);
+  color:white;
+  padding:24px 16px;
+  position:fixed;
+  top:0;
+  bottom:0;
+  left:0;
+  overflow-y:auto;
 }
 
-.status {
-  text-align: center;
-  font-weight: bold;
-  margin: 20px 0;
-  padding: 14px;
-  background: #eef4fa;
-  border-radius: 8px;
+.brand{
+  text-align:center;
+  padding:10px 5px 25px;
+  border-bottom:1px solid #ffffff20;
 }
 
-a, button {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  margin: 10px 0;
-  border: none;
-  border-radius: 7px;
-  text-align: center;
-  text-decoration: none;
-  font-size: 15px;
-  cursor: pointer;
+.brand-logo{
+  width:65px;
+  height:65px;
+  margin:auto;
+  border:2px solid var(--gold);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--gold-light);
+  font-size:27px;
+  font-weight:bold;
 }
 
-a {
-  background: #123c69;
-  color: white;
+.brand h3{
+  color:var(--gold-light);
+  margin:12px 0 5px;
+  font-size:16px;
+  letter-spacing:1px;
 }
 
-a:hover {
-  background: #0b2948;
+.brand p{
+  color:#b9c5d6;
+  font-size:11px;
+  margin:0;
 }
 
-button {
-  background: #198754;
-  color: white;
+.menu-title{
+  color:#8c9bb0;
+  font-size:11px;
+  margin:25px 10px 12px;
+  letter-spacing:1px;
 }
 
-.logout {
-  background: #555;
+.nav-link{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 12px;
+  margin:5px 0;
+  border-radius:9px;
+  text-decoration:none;
+  color:#dce4ef;
+  font-size:14px;
+  transition:.2s;
 }
 
-.section-title {
-  color: #123c69;
-  text-align: left;
-  margin-top: 25px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #ddd;
+.nav-link:hover,
+.nav-link.active{
+  background:#ffffff14;
+  color:var(--gold-light);
+  border-left:3px solid var(--gold);
 }
 
-#passwordModal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #0009;
-  justify-content: center;
-  align-items: center;
-  padding: 15px;
+.nav-icon{
+  width:23px;
+  text-align:center;
+  font-size:17px;
 }
 
-.modal-box {
-  background: white;
-  padding: 25px;
-  border-radius: 10px;
-  width: 100%;
-  max-width: 380px;
+.sidebar-footer{
+  margin-top:30px;
+  border-top:1px solid #ffffff20;
+  padding-top:18px;
 }
 
-.modal-box h3 {
-  text-align: center;
-  color: #123c69;
+.logout-btn{
+  width:100%;
+  padding:12px;
+  background:#a93232;
+  border:0;
+  color:white;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
 }
 
-.modal-box input {
-  width: 100%;
-  padding: 13px;
-  margin: 10px 0;
-  font-size: 16px;
+/* MAIN */
+.main{
+  margin-left:255px;
+  width:calc(100% - 255px);
+  padding:25px;
 }
 
-.cancel {
-  background: #555;
+.topbar{
+  background:white;
+  padding:16px 20px;
+  border-radius:13px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  box-shadow:0 3px 15px #071a3509;
 }
 
-#passwordMessage {
-  color: red;
-  text-align: center;
+.topbar h2{
+  margin:0;
+  color:var(--navy);
+  font-size:19px;
+}
+
+.topbar p{
+  margin:5px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.admin-label{
+  background:#f8f1df;
+  color:#80601e;
+  padding:10px 14px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.welcome{
+  margin:25px 0 20px;
+  background:linear-gradient(120deg,var(--navy),var(--navy2));
+  color:white;
+  padding:27px;
+  border-radius:15px;
+  position:relative;
+  overflow:hidden;
+}
+
+.welcome:after{
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  border:25px solid #d6ad5520;
+  border-radius:50%;
+  right:-35px;
+  top:-55px;
+}
+
+.welcome h1{
+  color:var(--gold-light);
+  margin:0 0 10px;
+  font-size:25px;
+}
+
+.welcome p{
+  color:#d3dce8;
+  margin:0;
+  font-size:14px;
+  line-height:1.6;
+}
+
+.section-title{
+  font-size:17px;
+  color:var(--navy);
+  margin:25px 0 15px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
+}
+
+.stat-card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  box-shadow:0 3px 12px #071a3506;
+}
+
+.stat-icon{
+  width:42px;
+  height:42px;
+  background:#f8f1df;
+  color:#a47a25;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:21px;
+}
+
+.stat-card h3{
+  font-size:26px;
+  color:var(--navy);
+  margin:14px 0 5px;
+}
+
+.stat-card p{
+  color:var(--muted);
+  font-size:12px;
+  margin:0;
+}
+
+/* ELECTION STATUS */
+.status-panel{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+}
+
+.status-panel h3{
+  margin:0 0 8px;
+  color:var(--navy);
+}
+
+.status-panel p{
+  color:var(--muted);
+  font-size:13px;
+  margin:0;
+}
+
+.status-badge{
+  display:inline-block;
+  padding:9px 15px;
+  border-radius:20px;
+  background:#fff1d7;
+  color:#936817;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.start-btn{
+  background:var(--gold);
+  color:var(--navy);
+  border:0;
+  padding:13px 20px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.start-btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+/* MANAGEMENT */
+.management{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
+
+.manage-card{
+  background:white;
+  padding:19px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  text-decoration:none;
+  color:var(--text);
+  transition:.2s;
+  display:block;
+}
+
+.manage-card:hover{
+  transform:translateY(-3px);
+  border-color:var(--gold);
+  box-shadow:0 6px 18px #071a3510;
+}
+
+.manage-icon{
+  font-size:25px;
+  margin-bottom:12px;
+}
+
+.manage-card h3{
+  color:var(--navy);
+  font-size:14px;
+  margin:0 0 7px;
+}
+
+.manage-card p{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  margin:0;
+}
+
+.footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:30px 10px 10px;
+}
+
+/* MOBILE */
+@media(max-width:900px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .management{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:650px){
+  .layout{display:block}
+  .sidebar{
+    position:relative;
+    width:100%;
+    padding:15px;
+  }
+  .brand{padding-bottom:15px}
+  .sidebar .menu{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:5px;
+  }
+  .menu-title{margin-top:18px}
+  .nav-link{font-size:12px;padding:11px 7px}
+  .sidebar-footer{margin-top:15px}
+  .main{
+    margin:0;
+    width:100%;
+    padding:13px;
+  }
+  .topbar{padding:13px}
+  .topbar h2{font-size:16px}
+  .welcome{padding:22px 17px}
+  .welcome h1{font-size:21px}
+  .stats{gap:10px}
+  .stat-card{padding:14px}
+  .stat-card h3{font-size:22px}
+  .management{grid-template-columns:repeat(2,1fr);gap:10px}
+  .manage-card{padding:14px}
 }
 </style>
 </head>
 
 <body>
 
-<div class="container" id="dashboard" style="display:none">
+<div class="layout">
 
-<h2>SMART STUDENT ELECTION</h2>
-<h3>ADMIN DASHBOARD</h3>
+<!-- SIDEBAR -->
+<aside class="sidebar">
 
-<div class="status">
-Election Status:
-<span id="status">Loading...</span>
-</div>
-
-<h3 class="section-title">ELECTION CONTROL</h3>
-
-<button onclick="startElection()">START ELECTION</button>
-
-<h3 class="section-title">STUDENT MANAGEMENT</h3>
-
-<a href="students.html">STUDENT REGISTRATION</a>
-
-<a href="candidate-application.html">
-CANDIDATE APPLICATION
-</a>
-
-<a href="candidates.html">
-CANDIDATE MANAGEMENT
-</a>
-
-<h3 class="section-title">VOTING MANAGEMENT</h3>
-
-<a href="voting.html">
-OPEN VOTING PAGE
-</a>
-
-<a href="voting-management.html">
-VOTING MANAGEMENT
-</a>
-
-<h3 class="section-title">ELECTION REPORTS</h3>
-
-<a href="results.html">
-VIEW ELECTION RESULTS
-</a>
-
-<a href="winner.html">
-WINNER CERTIFICATES
-</a>
-
-<button class="logout" onclick="logout()">
-LOGOUT
-</button>
-
-</div>
-
-<div id="passwordModal">
-
-  <div class="modal-box">
-
-    <h3>START ELECTION</h3>
-
-    <p>Enter your Admin password to continue.</p>
-
-    <input
-      type="password"
-      id="adminPassword"
-      placeholder="Enter Admin Password"
-      autocomplete="current-password"
-    >
-
-    <p id="passwordMessage"></p>
-
-    <button id="confirmButton" onclick="confirmAction()">
-      CONFIRM
-    </button>
-
-    <button class="cancel" onclick="closePasswordModal()">
-      CANCEL
-    </button>
-
+  <div class="brand">
+    <div class="brand-logo">SE</div>
+    <h3>SMART ELECTION</h3>
+    <p>PREMIUM SCHOOL SYSTEM</p>
   </div>
 
+  <div class="menu-title">MAIN MENU</div>
+
+  <nav class="menu">
+    <a class="nav-link active" href="dashboard.html">
+      <span class="nav-icon">⌂</span> Dashboard
+    </a>
+
+    <a class="nav-link" href="students.html">
+      <span class="nav-icon">♟</span> Students
+    </a>
+
+    <a class="nav-link" href="candidate-application.html">
+      <span class="nav-icon">✍</span> Applications
+    </a>
+
+    <a class="nav-link" href="candidates.html">
+      <span class="nav-icon">★</span> Candidates
+    </a>
+
+    <a class="nav-link" href="voting-management.html">
+      <span class="nav-icon">⚙</span> Voting Management
+    </a>
+
+    <a class="nav-link" href="voting.html">
+      <span class="nav-icon">✓</span> Voting Page
+    </a>
+
+    <a class="nav-link" href="results.html">
+      <span class="nav-icon">▤</span> Results
+    </a>
+
+    <a class="nav-link" href="winner.html">
+      <span class="nav-icon">♛</span> Winner Certificates
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" id="logoutBtn">
+      ⇥ LOGOUT
+    </button>
+  </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <div class="topbar">
+    <div>
+      <h2>Admin Dashboard</h2>
+      <p>School Election Management Portal</p>
+    </div>
+    <div class="admin-label">★ ADMINISTRATOR</div>
+  </div>
+
+  <section class="welcome">
+    <h1>Welcome, Administrator</h1>
+    <p>
+      Manage your school elections, students, candidates
+      and official election results from one central dashboard.
+    </p>
+  </section>
+
+  <h2 class="section-title">Election Overview</h2>
+
+  <section class="stats">
+
+    <div class="stat-card">
+      <div class="stat-icon">♟</div>
+      <h3 id="students">0</h3>
+      <p>Total Students</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">★</div>
+      <h3 id="candidates">0</h3>
+      <p>Active Candidates</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">▤</div>
+      <h3 id="positions">0</h3>
+      <p>Election Positions</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">✓</div>
+      <h3 id="votes">0</h3>
+      <p>Total Votes Cast</p>
+    </div>
+
+  </section>
+
+  <h2 class="section-title">Election Control</h2>
+
+  <section class="status-panel">
+    <div>
+      <h3>Current Election Status</h3>
+      <p>Monitor and manage the school election.</p>
+      <br>
+      <span class="status-badge" id="electionStatus">
+        Loading...
+      </span>
+    </div>
+
+    <button class="start-btn" id="startElectionBtn" disabled>
+      START ELECTION
+    </button>
+  </section>
+
+  <h2 class="section-title">System Management</h2>
+
+  <section class="management">
+
+    <a class="manage-card" href="students.html">
+      <div class="manage-icon">♟</div>
+      <h3>Student Registration</h3>
+      <p>Register and manage student information.</p>
+    </a>
+
+    <a class="manage-card" href="candidate-application.html">
+      <div class="manage-icon">✍</div>
+      <h3>Candidate Applications</h3>
+      <p>View student applications for leadership positions.</p>
+    </a>
+
+    <a class="manage-card" href="candidates.html">
+      <div class="manage-icon">★</div>
+      <h3>Candidate Management</h3>
+      <p>Approve, reject and manage candidates.</p>
+    </a>
+
+    <a class="manage-card" href="voting-management.html">
+      <div class="manage-icon">⚙</div>
+      <h3>Voting Management</h3>
+      <p>Monitor votes and manage election activities.</p>
+    </a>
+
+    <a class="manage-card" href="voting.html">
+      <div class="manage-icon">✓</div>
+      <h3>Open Voting Page</h3>
+      <p>Open the student voting interface.</p>
+    </a>
+
+    <a class="manage-card" href="results.html">
+      <div class="manage-icon">▤</div>
+      <h3>View Election Results</h3>
+      <p>View election statistics and results.</p>
+    </a>
+
+    <a class="manage-card" href="winner.html">
+      <div class="manage-icon">♛</div>
+      <h3>Winner Certificates</h3>
+      <p>View and generate official winner certificates.</p>
+    </a>
+
+  </section>
+
+  <div class="footer">
+    SMART STUDENT ELECTION SYSTEM<br>
+    Premium School Management Portal
+  </div>
+
+</main>
 </div>
 
 <script type="module">
@@ -218,217 +579,185 @@ import {
 import {
   doc,
   getDoc,
-  setDoc
+  setDoc,
+  collection,
+  getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const dashboard = document.getElementById("dashboard");
-const statusText = document.getElementById("status");
-
-const passwordModal = document.getElementById("passwordModal");
-const passwordInput = document.getElementById("adminPassword");
-const passwordMessage = document.getElementById("passwordMessage");
-
-const confirmButton = document.getElementById("confirmButton");
-
-const settingsRef = doc(db, "electionSettings", "current");
+const $ = id => document.getElementById(id);
 
 let currentAdmin = null;
 
+async function loadDashboard(){
 
-// ADMIN AUTHENTICATION
+  try{
 
-onAuthStateChanged(auth, async (user) => {
+    const [studentsSnap,candidatesSnap,votesSnap,settingsSnap] =
+      await Promise.all([
+        getDocs(collection(db,"students")),
+        getDocs(collection(db,"electionCandidates")),
+        getDocs(collection(db,"votes")),
+        getDoc(doc(db,"electionSettings","current"))
+      ]);
 
-  if (!user) {
+    $("students").textContent = studentsSnap.size;
+
+    const activeCandidates = candidatesSnap.docs.filter(
+      item => item.data().active === true
+    );
+
+    $("candidates").textContent = activeCandidates.length;
+
+    const positionNames = new Set(
+      activeCandidates
+        .map(item => item.data().position)
+        .filter(Boolean)
+    );
+
+    $("positions").textContent = positionNames.size;
+    $("votes").textContent = votesSnap.size;
+
+    const status = settingsSnap.exists()
+      ? settingsSnap.data().status
+      : "Not Started";
+
+    $("electionStatus").textContent = status || "Not Started";
+
+    const startButton = $("startElectionBtn");
+
+    if(status === "Ongoing"){
+      startButton.textContent = "ELECTION ONGOING";
+      startButton.disabled = true;
+    }else{
+      startButton.textContent = "START ELECTION";
+      startButton.disabled = false;
+    }
+
+  }catch(error){
+
+    console.error("Dashboard loading error:",error);
+
+    $("electionStatus").textContent = "Unable to load";
+  }
+}
+
+/* ADMIN AUTHENTICATION */
+
+onAuthStateChanged(auth,async user=>{
+
+  if(!user){
     window.location.href = "login.html";
     return;
   }
 
-  try {
+  try{
 
-    const adminRef = doc(db, "admin", user.uid);
+    const adminRef = doc(db,"admin",user.uid);
     const adminSnap = await getDoc(adminRef);
 
-    if (
+    if(
       !adminSnap.exists() ||
       adminSnap.data().role !== "admin" ||
       adminSnap.data().active !== true
-    ) {
-
-      alert("Access denied. Admin only.");
-
+    ){
       await signOut(auth);
-
       window.location.href = "login.html";
       return;
     }
 
     currentAdmin = user;
 
-    dashboard.style.display = "block";
+    await loadDashboard();
 
-    await loadStatus();
+  }catch(error){
 
-  } catch (error) {
+    console.error("Admin verification error:",error);
 
-    alert("Error: " + error.message);
+    alert("Admin verification failed. Please login again.");
 
+    await signOut(auth);
+    window.location.href = "login.html";
   }
 
 });
 
+/* START ELECTION */
 
-// LOAD ELECTION STATUS
+$("startElectionBtn").addEventListener("click",async()=>{
 
-async function loadStatus() {
-
-  try {
-
-    const snap = await getDoc(settingsRef);
-
-    statusText.textContent = snap.exists()
-      ? snap.data().status
-      : "Not Started";
-
-  } catch (error) {
-
-    statusText.textContent = "Unable to load";
-
-    alert(error.message);
-
-  }
-
-}
-
-
-// OPEN PASSWORD MODAL
-
-function openPasswordModal() {
-
-  passwordInput.value = "";
-  passwordMessage.textContent = "";
-
-  passwordModal.style.display = "flex";
-
-  passwordInput.focus();
-
-}
-
-
-// START ELECTION
-
-window.startElection = function() {
-
-  openPasswordModal();
-
-};
-
-
-// CLOSE PASSWORD MODAL
-
-window.closePasswordModal = function() {
-
-  passwordModal.style.display = "none";
-
-  passwordInput.value = "";
-  passwordMessage.textContent = "";
-
-};
-
-
-// CONFIRM START ELECTION
-
-window.confirmAction = async function() {
-
-  if (!currentAdmin) {
-
-    passwordMessage.textContent =
-      "Admin session not available.";
-
+  if(!currentAdmin || !currentAdmin.email){
+    alert("Admin session not available. Login again.");
     return;
-
   }
 
-  const password = passwordInput.value;
+  const password = prompt("Enter your Admin password to start the election:");
 
-  if (!password) {
-
-    passwordMessage.textContent =
-      "Please enter your password.";
-
+  if(password === null || password.trim() === ""){
     return;
-
   }
 
-  confirmButton.disabled = true;
-  confirmButton.textContent = "VERIFYING...";
+  const confirmed = confirm(
+    "Are you sure you want to START the school election?"
+  );
 
-  try {
+  if(!confirmed) return;
+
+  const button = $("startElectionBtn");
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
+
+  try{
 
     const credential = EmailAuthProvider.credential(
       currentAdmin.email,
       password
     );
 
-    await reauthenticateWithCredential(
-      currentAdmin,
-      credential
+    await reauthenticateWithCredential(currentAdmin,credential);
+
+    await setDoc(
+      doc(db,"electionSettings","current"),
+      {status:"Ongoing"},
+      {merge:true}
     );
 
-    await setDoc(settingsRef, {
-      status: "Ongoing"
-    }, { merge: true });
+    alert("Election started successfully!");
 
-    alert("Election started successfully.");
+    await loadDashboard();
 
-    closePasswordModal();
+  }catch(error){
 
-    await loadStatus();
+    console.error("Start election error:",error);
 
-  } catch (error) {
-
-    if (
-      error.code === "auth/wrong-password" ||
-      error.code === "auth/invalid-credential" ||
-      error.code === "auth/invalid-login-credentials"
-    ) {
-
-      passwordMessage.textContent =
-        "Incorrect Admin password.";
-
-    } else if (
-      error.code === "auth/too-many-requests"
-    ) {
-
-      passwordMessage.textContent =
-        "Too many attempts. Please try again later.";
-
-    } else {
-
-      passwordMessage.textContent =
-        "Error: " + error.message;
-
+    if(error.code === "auth/wrong-password" ||
+       error.code === "auth/invalid-credential"){
+      alert("Incorrect Admin password.");
+    }else{
+      alert("Unable to start election: " + error.message);
     }
 
-  } finally {
-
-    confirmButton.disabled = false;
-    confirmButton.textContent = "CONFIRM";
-
+    button.disabled = false;
+    button.textContent = "START ELECTION";
   }
 
-};
+});
 
+/* LOGOUT */
 
-// ADMIN LOGOUT
+$("logoutBtn").addEventListener("click",async()=>{
 
-window.logout = async function() {
+  const confirmed = confirm("Are you sure you want to logout?");
 
-  await signOut(auth);
+  if(!confirmed) return;
 
-  window.location.href = "login.html";
+  try{
+    await signOut(auth);
+    window.location.href = "login.html";
+  }catch(error){
+    alert("Logout failed: " + error.message);
+  }
 
-};
+});
 
 </script>
 

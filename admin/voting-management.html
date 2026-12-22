@@ -4,35 +4,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Voting Management</title>
+<title>Voting Management | Smart School</title>
 
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#eef2f7;margin:0;padding:15px;color:#243047}
+
+body{
+font-family:Arial,sans-serif;
+background:#eef2f7;
+margin:0;
+padding:15px;
+color:#243047;
+}
+
 .container{max-width:950px;margin:auto}
-.header{background:#173b70;color:white;padding:22px;border-radius:12px;text-align:center;margin-bottom:18px}
-.card{background:white;padding:18px;border-radius:10px;margin-bottom:15px;box-shadow:0 2px 7px rgba(0,0,0,.08)}
-.status{font-size:20px;font-weight:bold;margin-top:8px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.stat{background:#f2f5fa;padding:17px 10px;border-radius:9px;text-align:center}
-.stat h3{font-size:25px;margin:5px 0;color:#173b70}
+
+.header{
+background:#173b70;
+color:white;
+padding:22px;
+border-radius:12px;
+text-align:center;
+margin-bottom:18px;
+}
+
+.card{
+background:white;
+padding:18px;
+border-radius:10px;
+margin-bottom:15px;
+box-shadow:0 2px 7px rgba(0,0,0,.08);
+}
+
+.status{
+font-size:20px;
+font-weight:bold;
+margin-top:8px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+gap:12px;
+}
+
+.stat{
+background:#f2f5fa;
+padding:17px 10px;
+border-radius:9px;
+text-align:center;
+}
+
+.stat h3{
+font-size:25px;
+margin:5px 0;
+color:#173b70;
+}
+
 .stat p{margin:0;font-size:13px}
-.progress{height:18px;background:#ddd;border-radius:20px;overflow:hidden;margin-top:12px}
-.progress-bar{height:100%;width:0%;background:#168447;transition:width .3s}
-.position-row{padding:12px 5px;border-bottom:1px solid #ddd}
-button{border:none;padding:13px 18px;border-radius:7px;cursor:pointer;font-weight:bold;margin:5px 3px}
-.stop-btn{background:#c62828;color:white;width:100%;font-size:16px}
+
+.progress{
+height:18px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin-top:12px;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:#168447;
+transition:width .3s;
+}
+
+.position-row{
+padding:12px 5px;
+border-bottom:1px solid #ddd;
+}
+
+button{
+border:none;
+padding:13px 18px;
+border-radius:7px;
+cursor:pointer;
+font-weight:bold;
+margin:5px 3px;
+}
+
+.start-btn{
+background:#168447;
+color:white;
+width:100%;
+font-size:16px;
+}
+
+.stop-btn{
+background:#c62828;
+color:white;
+width:100%;
+font-size:16px;
+}
+
 .back-btn{background:#173b70;color:white}
 .refresh-btn{background:#168447;color:white}
 .verify-btn{background:#173b70;color:white;width:100%}
-button:disabled{opacity:.5;cursor:not-allowed}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);justify-content:center;align-items:center;padding:15px;z-index:10}
-.modal-content{background:white;width:100%;max-width:400px;padding:22px;border-radius:12px}
-.modal-content input,.gate-card input{width:100%;padding:13px;margin:12px 0;border:1px solid #aaa;border-radius:6px;font-size:16px}
 .cancel-btn{background:#ddd}
-.message{font-size:14px;color:#c62828;margin-top:10px}
-#loading{text-align:center;padding:15px}
-#passwordGate{display:none;max-width:430px;margin:35px auto}
+
+button:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.65);
+justify-content:center;
+align-items:center;
+padding:15px;
+z-index:10;
+}
+
+.modal-content{
+background:white;
+width:100%;
+max-width:400px;
+padding:22px;
+border-radius:12px;
+}
+
+.modal-content input,
+.gate-card input{
+width:100%;
+padding:13px;
+margin:12px 0;
+border:1px solid #aaa;
+border-radius:6px;
+font-size:16px;
+}
+
+.message{
+font-size:14px;
+color:#c62828;
+margin-top:10px;
+}
+
+#loading{
+text-align:center;
+padding:15px;
+}
+
+#passwordGate{
+display:none;
+max-width:430px;
+margin:35px auto;
+}
 </style>
 </head>
 
@@ -47,18 +175,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <!-- ADMIN PASSWORD GATE -->
 <div id="passwordGate" class="card gate-card">
+
 <h3>ADMIN VERIFICATION</h3>
+
 <p>Ingiza password yako ya Admin ili kuendelea.</p>
 
-<input type="password" id="entryPassword"
-placeholder="Enter Admin Password">
+<input
+type="password"
+id="entryPassword"
+placeholder="Enter Admin Password"
+>
 
-<button class="verify-btn" id="verifyButton"
-onclick="verifyEntryPassword()">
+<button
+class="verify-btn"
+id="verifyButton"
+onclick="verifyEntryPassword()"
+>
 VERIFY & CONTINUE
 </button>
 
 <p id="entryMessage" class="message"></p>
+
 </div>
 
 <div id="loading" class="card">
@@ -67,57 +204,150 @@ Checking Admin account...
 
 <div id="management" style="display:none;">
 
+<!-- ELECTION STATUS -->
 <div class="card">
+
 <h3>Election Status</h3>
-<div class="status" id="electionStatus">Loading...</div>
+
+<div class="status" id="electionStatus">
+Loading...
 </div>
 
+</div>
+
+<!-- STUDENT STATISTICS -->
 <div class="card">
+
 <h3>Student Voting Statistics</h3>
+
 <div class="stats">
-<div class="stat"><h3 id="totalStudents">0</h3><p>Registered Students</p></div>
-<div class="stat"><h3 id="studentsVoted">0</h3><p>Students Voted</p></div>
-<div class="stat"><h3 id="studentsPending">0</h3><p>Students Pending</p></div>
-<div class="stat"><h3 id="studentsCompleted">0</h3><p>Voting Completed</p></div>
+
+<div class="stat">
+<h3 id="totalStudents">0</h3>
+<p>Registered Students</p>
+</div>
+
+<div class="stat">
+<h3 id="studentsVoted">0</h3>
+<p>Students Voted</p>
+</div>
+
+<div class="stat">
+<h3 id="studentsPending">0</h3>
+<p>Students Pending</p>
+</div>
+
+<div class="stat">
+<h3 id="studentsCompleted">0</h3>
+<p>Voting Completed</p>
+</div>
+
 </div>
 </div>
 
+<!-- VOTING PROGRESS -->
 <div class="card">
+
 <h3>Voting Progress</h3>
+
 <h2 id="progressText">0%</h2>
-<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
 <p id="voteSummary">0 votes recorded</p>
+
 </div>
 
+<!-- VOTES BY POSITION -->
 <div class="card">
+
 <h3>Votes by Position</h3>
-<div id="positionResults">No voting information available.</div>
+
+<div id="positionResults">
+No voting information available.
 </div>
 
+</div>
+
+<!-- ELECTION CONTROL -->
 <div class="card">
+
 <h3>Election Control</h3>
-<p>Kusimamisha uchaguzi kutazuia upigaji kura mpya kulingana na sheria za mfumo.</p>
-<button class="stop-btn" id="stopButton" onclick="openStopModal()">STOP ELECTION</button>
-<p class="message" id="stopMessage"></p>
+
+<p id="controlDescription">
+Simamia au anzisha uchaguzi kwa kutumia password ya Admin.
+</p>
+
+<button
+class="start-btn"
+id="electionControlButton"
+onclick="openElectionModal()"
+>
+START ELECTION
+</button>
+
+<p class="message" id="controlMessage"></p>
+
 </div>
 
+<!-- NAVIGATION -->
 <div class="card">
-<button class="refresh-btn" onclick="location.reload()">REFRESH DATA</button>
-<button class="back-btn" onclick="location.href='dashboard.html'">BACK TO ADMIN DASHBOARD</button>
+
+<button
+class="refresh-btn"
+onclick="location.reload()"
+>
+REFRESH DATA
+</button>
+
+<button
+class="back-btn"
+onclick="location.href='dashboard.html'"
+>
+BACK TO ADMIN DASHBOARD
+</button>
+
 </div>
 
 </div>
 </div>
 
-<!-- STOP ELECTION PASSWORD MODAL -->
+<!-- ELECTION PASSWORD MODAL -->
 <div class="modal" id="passwordModal">
+
 <div class="modal-content">
-<h3>Admin Password Confirmation</h3>
-<p>Ingiza password yako kuthibitisha kusimamisha uchaguzi.</p>
-<input type="password" id="adminPassword" placeholder="Enter Admin Password">
-<button class="stop-btn" id="confirmStopButton" onclick="stopElection()">CONFIRM STOP ELECTION</button>
-<button class="cancel-btn" onclick="closeStopModal()">CANCEL</button>
+
+<h3 id="modalTitle">Admin Password Confirmation</h3>
+
+<p id="modalDescription">
+Ingiza password yako ya Admin kuthibitisha.
+</p>
+
+<input
+type="password"
+id="adminPassword"
+placeholder="Enter Admin Password"
+>
+
+<button
+class="start-btn"
+id="confirmElectionButton"
+onclick="confirmElectionAction()"
+>
+CONFIRM START ELECTION
+</button>
+
+<button
+class="cancel-btn"
+onclick="closeElectionModal()"
+>
+CANCEL
+</button>
+
 <p id="passwordMessage" class="message"></p>
+
 </div>
 </div>
 
@@ -142,76 +372,129 @@ getDoc
 
 let currentAdmin=null;
 let monitoringStarted=false;
+
 let students=[];
 let candidates=[];
 let votes=[];
+
 let electionStatus="Not Started";
+let pendingAction="";
 
 const loading=document.getElementById("loading");
 const management=document.getElementById("management");
 const passwordGate=document.getElementById("passwordGate");
 
 function getAdmissionNo(student){
-return String(student.admissionNo??student.admissionNumber??student.admission_number??student["Admission Number"]??"").trim();
+
+return String(
+student.admissionNo ??
+student.admissionNumber ??
+student.admission_number ??
+student["Admission Number"] ??
+""
+).trim();
+
 }
 
 function getPosition(candidate){
-return String(candidate.position??candidate.positionName??candidate.post??"").trim();
+
+return String(
+candidate.position ??
+candidate.positionName ??
+candidate.post ??
+""
+).trim();
+
 }
 
 function escapeHTML(value){
+
 return String(value).replace(/[&<>"']/g,char=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+
 })[char]);
+
 }
 
-// VERIFY ADMIN ACCOUNT
+// ADMIN ACCOUNT VERIFICATION
+
 onAuthStateChanged(auth,async(user)=>{
 
 if(!user){
+
 location.href="login.html";
 return;
+
 }
 
 try{
+
 const adminRef=doc(db,"admin",user.uid);
 const adminSnap=await getDoc(adminRef);
 
-if(!adminSnap.exists()||
-adminSnap.data().role!=="admin"||
-adminSnap.data().active!==true){
+if(
+!adminSnap.exists() ||
+adminSnap.data().role!=="admin" ||
+adminSnap.data().active!==true
+){
 
 await signOut(auth);
+
 alert("Access denied. Admin account only.");
+
 location.href="login.html";
 return;
+
 }
 
 currentAdmin=user;
+
 loading.style.display="none";
 passwordGate.style.display="block";
 
 }catch(error){
-loading.textContent="Unable to verify Admin: "+error.message;
+
+loading.textContent=
+"Unable to verify Admin: "+error.message;
+
 }
 
 });
 
 // VERIFY ENTRY PASSWORD
+
 window.verifyEntryPassword=async function(){
 
-const password=document.getElementById("entryPassword").value;
-const message=document.getElementById("entryMessage");
-const button=document.getElementById("verifyButton");
+const password=
+document.getElementById("entryPassword").value;
+
+const message=
+document.getElementById("entryMessage");
+
+const button=
+document.getElementById("verifyButton");
 
 if(!password){
-message.textContent="Please enter your Admin password.";
+
+message.textContent=
+"Please enter your Admin password.";
+
 return;
+
 }
 
-if(!currentAdmin||!currentAdmin.email){
-message.textContent="Admin session invalid. Login again.";
+if(!currentAdmin || !currentAdmin.email){
+
+message.textContent=
+"Admin session invalid. Login again.";
+
 return;
+
 }
 
 button.disabled=true;
@@ -221,73 +504,137 @@ message.textContent="";
 try{
 
 const credential=EmailAuthProvider.credential(
-currentAdmin.email,password
+currentAdmin.email,
+password
 );
 
-await reauthenticateWithCredential(currentAdmin,credential);
+await reauthenticateWithCredential(
+currentAdmin,
+credential
+);
 
 passwordGate.style.display="none";
 management.style.display="block";
 
 if(!monitoringStarted){
+
 monitoringStarted=true;
 startMonitoring();
+
 }
 
 }catch(error){
 
-if(error.code==="auth/wrong-password"||
-error.code==="auth/invalid-credential"||
-error.code==="auth/invalid-login-credentials"){
+if(
+error.code==="auth/wrong-password" ||
+error.code==="auth/invalid-credential" ||
+error.code==="auth/invalid-login-credentials"
+){
+
 message.textContent="Incorrect Admin password.";
+
 }else{
-message.textContent="Verification failed: "+error.message;
+
+message.textContent=
+"Verification failed: "+error.message;
+
 }
 
 }finally{
+
 button.disabled=false;
 button.textContent="VERIFY & CONTINUE";
+
 }
 
 };
 
 // REALTIME MONITORING
+
 function startMonitoring(){
 
-const listeners=[
-onSnapshot(collection(db,"students"),snapshot=>{
-students=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-updateDashboard();
-},showError),
+onSnapshot(
+collection(db,"students"),
+snapshot=>{
 
-onSnapshot(collection(db,"electionCandidates"),snapshot=>{
-candidates=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-updateDashboard();
-},showError),
+students=snapshot.docs.map(d=>({
+id:d.id,
+...d.data()
+}));
 
-onSnapshot(collection(db,"votes"),snapshot=>{
-votes=snapshot.docs.map(d=>({id:d.id,...d.data()}));
 updateDashboard();
-},showError),
 
-onSnapshot(doc(db,"electionSettings","current"),snapshot=>{
-electionStatus=snapshot.exists()?(snapshot.data().status||"Not Started"):"Not Started";
+},
+showError
+);
+
+onSnapshot(
+collection(db,"electionCandidates"),
+snapshot=>{
+
+candidates=snapshot.docs.map(d=>({
+id:d.id,
+...d.data()
+}));
+
 updateDashboard();
-},showError)
-];
+
+},
+showError
+);
+
+onSnapshot(
+collection(db,"votes"),
+snapshot=>{
+
+votes=snapshot.docs.map(d=>({
+id:d.id,
+...d.data()
+}));
+
+updateDashboard();
+
+},
+showError
+);
+
+onSnapshot(
+doc(db,"electionSettings","current"),
+snapshot=>{
+
+electionStatus=snapshot.exists()
+?(snapshot.data().status || "Not Started")
+:"Not Started";
+
+updateDashboard();
+
+},
+showError
+);
 
 }
 
 function showError(error){
+
 loading.style.display="block";
-loading.textContent="Error loading data: "+error.message;
+
+loading.textContent=
+"Error loading data: "+error.message;
+
 }
 
-// UPDATE STATISTICS
+// UPDATE DASHBOARD
+
 function updateDashboard(){
 
-const positions=[...new Set(candidates.map(getPosition).filter(Boolean))];
-const admissions=students.map(getAdmissionNo).filter(Boolean);
+const positions=[
+...new Set(
+candidates.map(getPosition).filter(Boolean)
+)
+];
+
+const admissions=
+students.map(getAdmissionNo).filter(Boolean);
 
 const totalStudents=admissions.length;
 const totalVotes=votes.length;
@@ -301,144 +648,376 @@ admissions.forEach(admission=>{
 let studentVotes=0;
 
 positions.forEach(position=>{
+
 const voteId=admission+"__"+position;
+
 if(votes.some(vote=>vote.id===voteId)){
+
 studentVotes++;
+
 }
-});
-
-if(studentVotes>0)votedStudents++;
-if(totalPositions>0&&studentVotes===totalPositions)completedStudents++;
 
 });
 
-const pendingStudents=totalStudents-votedStudents;
-const expectedVotes=totalStudents*totalPositions;
+if(studentVotes>0){
 
-const progress=expectedVotes>0?
-Math.min(100,(totalVotes/expectedVotes)*100):0;
+votedStudents++;
 
-document.getElementById("electionStatus").textContent=electionStatus;
+}
 
-document.getElementById("electionStatus").style.color=
-electionStatus==="Ongoing"?"#168447":
-electionStatus==="Ended"?"#c62828":"#777";
+if(
+totalPositions>0 &&
+studentVotes===totalPositions
+){
 
-document.getElementById("totalStudents").textContent=totalStudents;
-document.getElementById("studentsVoted").textContent=votedStudents;
-document.getElementById("studentsPending").textContent=pendingStudents;
-document.getElementById("studentsCompleted").textContent=completedStudents;
+completedStudents++;
 
-document.getElementById("progressText").textContent=progress.toFixed(1)+"%";
-document.getElementById("progressBar").style.width=progress+"%";
+}
+
+});
+
+const pendingStudents=
+totalStudents-votedStudents;
+
+const expectedVotes=
+totalStudents*totalPositions;
+
+const progress=expectedVotes>0
+?Math.min(100,(totalVotes/expectedVotes)*100)
+:0;
+
+// STATUS
+
+const statusElement=
+document.getElementById("electionStatus");
+
+statusElement.textContent=electionStatus;
+
+statusElement.style.color=
+electionStatus==="Ongoing"
+?"#168447"
+:electionStatus==="Ended"
+?"#c62828"
+:"#777";
+
+// STATISTICS
+
+document.getElementById("totalStudents").textContent=
+totalStudents;
+
+document.getElementById("studentsVoted").textContent=
+votedStudents;
+
+document.getElementById("studentsPending").textContent=
+pendingStudents;
+
+document.getElementById("studentsCompleted").textContent=
+completedStudents;
+
+// PROGRESS
+
+document.getElementById("progressText").textContent=
+progress.toFixed(1)+"%";
+
+document.getElementById("progressBar").style.width=
+progress+"%";
 
 document.getElementById("voteSummary").textContent=
-totalVotes+" votes recorded out of "+expectedVotes+" expected votes";
+totalVotes+" votes recorded out of "+
+expectedVotes+" expected votes";
 
-const positionResults=document.getElementById("positionResults");
+// POSITION RESULTS
+
+const positionResults=
+document.getElementById("positionResults");
 
 if(positions.length===0){
-positionResults.textContent="No election positions available.";
+
+positionResults.textContent=
+"No election positions available.";
+
 }else{
 
 positionResults.innerHTML=positions.map(position=>{
 
 const count=votes.filter(vote=>{
 
-const votePosition=String(vote.position??vote.positionName??vote.post??"").trim();
+const votePosition=String(
+vote.position ??
+vote.positionName ??
+vote.post ??
+""
+).trim();
 
-if(votePosition)return votePosition===position;
+if(votePosition){
+
+return votePosition===position;
+
+}
 
 return vote.id.endsWith("__"+position);
 
 }).length;
 
-return `<div class="position-row">
+return `
+<div class="position-row">
 <strong>${escapeHTML(position)}</strong><br>
 Total Votes: <strong>${count}</strong>
-</div>`;
+</div>
+`;
 
 }).join("");
 
 }
 
-const stopButton=document.getElementById("stopButton");
-stopButton.disabled=electionStatus!=="Ongoing";
-stopButton.textContent=electionStatus==="Ongoing"?"STOP ELECTION":"ELECTION NOT ONGOING";
+// ELECTION CONTROL BUTTON
+
+const controlButton=
+document.getElementById("electionControlButton");
+
+const description=
+document.getElementById("controlDescription");
+
+if(electionStatus==="Ongoing"){
+
+controlButton.textContent="STOP ELECTION";
+controlButton.className="stop-btn";
+
+description.textContent=
+"Uchaguzi unaendelea. Bonyeza hapa kusimamisha upigaji kura.";
+
+}else{
+
+controlButton.textContent="START ELECTION";
+controlButton.className="start-btn";
+
+description.textContent=
+electionStatus==="Ended"
+?"Uchaguzi umesimama. Unaweza kuuanzisha tena."
+:"Uchaguzi haujaanza. Bonyeza hapa kuanzisha uchaguzi.";
 
 }
 
-// STOP ELECTION MODAL
-window.openStopModal=function(){
-
-if(electionStatus!=="Ongoing"){
-alert("Election is not currently ongoing.");
-return;
 }
+
+// OPEN ELECTION MODAL
+
+window.openElectionModal=function(){
+
+pendingAction=
+electionStatus==="Ongoing"?"STOP":"START";
+
+const modal=
+document.getElementById("passwordModal");
+
+const title=
+document.getElementById("modalTitle");
+
+const description=
+document.getElementById("modalDescription");
+
+const button=
+document.getElementById("confirmElectionButton");
 
 document.getElementById("adminPassword").value="";
+
 document.getElementById("passwordMessage").textContent="";
-document.getElementById("passwordModal").style.display="flex";
+
+if(pendingAction==="START"){
+
+title.textContent="Start Election Confirmation";
+
+description.textContent=
+"Ingiza password yako ya Admin kuthibitisha kuanzisha uchaguzi.";
+
+button.textContent="CONFIRM START ELECTION";
+button.className="start-btn";
+
+}else{
+
+title.textContent="Stop Election Confirmation";
+
+description.textContent=
+"Ingiza password yako ya Admin kuthibitisha kusimamisha uchaguzi.";
+
+button.textContent="CONFIRM STOP ELECTION";
+button.className="stop-btn";
+
+}
+
+modal.style.display="flex";
 
 };
 
-window.closeStopModal=function(){
-document.getElementById("passwordModal").style.display="none";
+// CLOSE MODAL
+
+window.closeElectionModal=function(){
+
+document.getElementById("passwordModal").style.display=
+"none";
+
 document.getElementById("adminPassword").value="";
+
+document.getElementById("passwordMessage").textContent="";
+
+pendingAction="";
+
 };
 
-// STOP ELECTION
-window.stopElection=async function(){
+// START OR STOP ELECTION
 
-const password=document.getElementById("adminPassword").value;
-const message=document.getElementById("passwordMessage");
-const button=document.getElementById("confirmStopButton");
+window.confirmElectionAction=async function(){
+
+const password=
+document.getElementById("adminPassword").value;
+
+const message=
+document.getElementById("passwordMessage");
+
+const button=
+document.getElementById("confirmElectionButton");
 
 if(!password){
-message.textContent="Please enter your Admin password.";
+
+message.textContent=
+"Please enter your Admin password.";
+
 return;
+
 }
 
-if(!currentAdmin||!currentAdmin.email){
-message.textContent="Admin session is invalid.";
+if(!currentAdmin || !currentAdmin.email){
+
+message.textContent=
+"Admin session is invalid.";
+
 return;
+
 }
 
-if(!confirm("Are you sure you want to STOP THE ELECTION?"))return;
+if(pendingAction!=="START" && pendingAction!=="STOP"){
+
+message.textContent=
+"Invalid election action.";
+
+return;
+
+}
+
+// CONFIRM ACTION
+
+const action=pendingAction;
+
+if(action==="START"){
+
+if(electionStatus==="Ongoing"){
+
+message.textContent=
+"Election is already ongoing.";
+
+return;
+
+}
+
+if(!confirm("Are you sure you want to START THE ELECTION?")){
+
+return;
+
+}
+
+}else{
+
+if(electionStatus!=="Ongoing"){
+
+message.textContent=
+"Election is not currently ongoing.";
+
+return;
+
+}
+
+if(!confirm("Are you sure you want to STOP THE ELECTION?")){
+
+return;
+
+}
+
+}
 
 button.disabled=true;
 button.textContent="VERIFYING...";
 
 try{
 
-const credential=EmailAuthProvider.credential(currentAdmin.email,password);
+// VERIFY ADMIN PASSWORD
 
-await reauthenticateWithCredential(currentAdmin,credential);
+const credential=EmailAuthProvider.credential(
+currentAdmin.email,
+password
+);
 
-await setDoc(doc(db,"electionSettings","current"),{
-status:"Ended"
-},{merge:true});
+await reauthenticateWithCredential(
+currentAdmin,
+credential
+);
 
-document.getElementById("passwordModal").style.display="none";
-alert("ELECTION HAS BEEN STOPPED.");
+// UPDATE ELECTION STATUS
+
+const newStatus=
+action==="START"?"Ongoing":"Ended";
+
+await setDoc(
+doc(db,"electionSettings","current"),
+{
+status:newStatus
+},
+{merge:true}
+);
+
+document.getElementById("passwordModal").style.display=
+"none";
+
+document.getElementById("adminPassword").value="";
+
+alert(
+action==="START"
+?"ELECTION HAS BEEN STARTED."
+:"ELECTION HAS BEEN STOPPED."
+);
+
+// Realtime listener will update the dashboard.
 
 }catch(error){
 
-if(error.code==="auth/wrong-password"||
-error.code==="auth/invalid-credential"||
-error.code==="auth/invalid-login-credentials"){
+if(
+error.code==="auth/wrong-password" ||
+error.code==="auth/invalid-credential" ||
+error.code==="auth/invalid-login-credentials"
+){
+
 message.textContent="Incorrect Admin password.";
+
 }else{
-message.textContent="Unable to stop election: "+error.message;
+
+message.textContent=
+"Unable to update election: "+error.message;
+
 }
 
 }finally{
+
 button.disabled=false;
-button.textContent="CONFIRM STOP ELECTION";
+
+button.textContent=
+action==="START"
+?"CONFIRM START ELECTION"
+:"CONFIRM STOP ELECTION";
+
 }
 
 };
 
 </script>
+
 </body>
 </html>

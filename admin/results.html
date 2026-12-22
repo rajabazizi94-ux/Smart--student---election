@@ -1,94 +1,240 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Official Election Results</title>
+<title>Student Management | Smart School</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
-font-family:Arial,sans-serif;
-background:#eef2f7;
-margin:0;
-padding:15px;
+:root {
+  --navy: #101d35;
+  --navy2: #172b4d;
+  --gold: #d6ad55;
+  --red: #bd3434;
+  --green: #16834a;
+  --bg: #f3f5f9;
+  --white: #ffffff;
 }
 
-.container{max-width:900px;margin:auto}
-
-h1{text-align:center;color:#17365d}
-
-.summary,.position-card{
-background:white;
-padding:18px;
-margin:15px 0;
-border-radius:10px;
-box-shadow:0 2px 7px #0001;
+* {
+  box-sizing: border-box;
 }
 
-.summary p{font-size:18px}
-
-.candidate{
-border-top:1px solid #ddd;
-padding:12px 0;
+body {
+  margin: 0;
+  padding: 15px;
+  background: var(--bg);
+  font-family: Arial, sans-serif;
+  color: #243247;
 }
 
-.leading{color:#d97706;font-weight:bold}
-.winner{color:#16803c;font-weight:bold;font-size:18px}
-.tie{color:#b45309;font-weight:bold}
-
-button{
-padding:12px 18px;
-border:0;
-border-radius:6px;
-background:#176b3a;
-color:white;
-font-size:16px;
-margin:5px;
-cursor:pointer;
+.container {
+  max-width: 1100px;
+  margin: auto;
 }
 
-#message{color:#b00020;text-align:center}
-
-#passwordGate{
-display:none;
-max-width:430px;
-margin:25px auto;
-background:white;
-padding:22px;
-border-radius:10px;
-box-shadow:0 2px 7px #0001;
+.header {
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
+  color: white;
+  padding: 25px;
+  border-radius: 14px;
+  border-bottom: 4px solid var(--gold);
+  margin-bottom: 20px;
 }
 
-#passwordGate input{
-width:100%;
-padding:13px;
-margin:12px 0;
-border:1px solid #aaa;
-border-radius:6px;
-font-size:16px;
+.header h2 {
+  margin: 0 0 8px;
 }
 
-.verify-btn{
-background:#17365d;
-width:100%;
+.header p {
+  margin: 0;
+  color: #d7deea;
 }
 
-#entryMessage{
-color:#b00020;
-font-size:14px;
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.06);
 }
 
-@media print{
-body{background:white;padding:0}
-.no-print{display:none!important}
-.summary,.position-card{
-box-shadow:none;
-border:1px solid #ccc;
-break-inside:avoid;
+h3 {
+  color: var(--navy);
+  margin-top: 0;
 }
+
+label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0 12px;
+  border: 1px solid #d5dce6;
+  border-radius: 7px;
+  font-size: 15px;
+  background: white;
+}
+
+button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 4px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.primary-btn {
+  background: var(--navy);
+  color: white;
+}
+
+.gold-btn {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+.red-btn {
+  background: #fff0f0;
+  color: var(--red);
+  border: 1px solid #f2cccc;
+}
+
+.delete-all-btn {
+  background: var(--red);
+  color: white;
+}
+
+.delete-all-btn:hover {
+  background: #941f1f;
+}
+
+.green-btn {
+  background: var(--green);
+  color: white;
+}
+
+.stats {
+  background: #f5f0e5;
+  padding: 16px;
+  border-radius: 9px;
+  margin-bottom: 15px;
+}
+
+.stats strong {
+  display: block;
+  font-size: 28px;
+  color: var(--navy);
+  margin-top: 5px;
+}
+
+.message {
+  padding: 12px;
+  border-radius: 7px;
+  margin-top: 12px;
+  display: none;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 15px;
+}
+
+table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid #e5e9ef;
+  text-align: left;
+  font-size: 14px;
+}
+
+th {
+  background: var(--navy);
+  color: white;
+}
+
+.action-btn {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+footer {
+  text-align: center;
+  color: #777;
+  padding: 15px;
+  font-size: 12px;
+}
+
+@media(max-width:600px) {
+  body {
+    padding: 9px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .header {
+    padding: 20px;
+  }
+
+  button {
+    font-size: 12px;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+    padding: 0;
+  }
+
+  .header {
+    background: white !important;
+    color: black !important;
+    border: 1px solid #999;
+  }
+
+  .header p {
+    color: black;
+  }
+
+  #verificationCard,
+  #studentFormCard,
+  .no-print,
+  footer {
+    display: none !important;
+  }
+
+  .card {
+    box-shadow: none;
+  }
+
+  table {
+    min-width: 100%;
+  }
+
+  th {
+    background: #ddd !important;
+    color: black !important;
+  }
 }
 </style>
 </head>
@@ -97,341 +243,591 @@ break-inside:avoid;
 
 <div class="container">
 
-<h1>STUDENT ELECTION RESULTS</h1>
+  <div class="header">
+    <h2>SMART SCHOOL SECURITY</h2>
+    <p>Student Management System</p>
+  </div>
 
-<!-- ADMIN PASSWORD -->
-<div id="passwordGate">
-<h2>ADMIN VERIFICATION</h2>
-<p>Ingiza password yako ya Admin ili kuona matokeo.</p>
+  <!-- ADMIN VERIFICATION -->
 
-<input type="password"
-id="entryPassword"
-placeholder="Enter Admin Password">
+  <div class="card" id="verificationCard">
+    <h3>ADMIN VERIFICATION</h3>
 
-<button class="verify-btn"
-id="verifyButton"
-onclick="verifyEntryPassword()">
-VERIFY & CONTINUE
-</button>
+    <label>Admin Password</label>
+    <input type="password"
+           id="adminPassword"
+           placeholder="Enter Admin Password">
 
-<p id="entryMessage"></p>
-</div>
+    <button class="primary-btn" id="verifyBtn">
+      VERIFY ADMIN
+    </button>
 
-<div id="resultsArea" style="display:none">
+    <div id="message" class="message"></div>
+  </div>
 
-<div class="no-print" style="text-align:center">
-<button onclick="window.print()">PRINT / SAVE AS PDF</button>
-<button onclick="location.reload()">REFRESH RESULTS</button>
-<a href="dashboard.html">BACK TO DASHBOARD</a>
-</div>
+  <!-- MAIN CONTENT -->
 
-<p id="message">Loading results...</p>
+  <div id="mainContent" style="display:none;">
 
-<div id="results" style="display:none">
+    <!-- STUDENT REGISTRATION -->
 
-<div class="summary">
-<h2>Election Summary</h2>
-<p>Total Votes: <strong id="totalVotes">0</strong></p>
-<p>Election Status: <strong id="electionStatus">-</strong></p>
-<h2 id="announcement"></h2>
-</div>
+    <div class="card no-print" id="studentFormCard">
 
-<div id="positions"></div>
+      <h3>REGISTER NEW STUDENT</h3>
 
-</div>
-</div>
+      <form id="studentForm">
+
+        <label>Admission Number</label>
+        <input type="text"
+               id="admissionNo"
+               required
+               placeholder="Enter Admission Number">
+
+        <label>Student Full Name</label>
+        <input type="text"
+               id="fullName"
+               required
+               placeholder="Enter Student Full Name">
+
+        <label>Class</label>
+        <select id="studentClass" required>
+          <option value="">Select Class</option>
+          <option value="Form One">Form One</option>
+          <option value="Form Two">Form Two</option>
+          <option value="Form Three">Form Three</option>
+          <option value="Form Four">Form Four</option>
+          <option value="Form Five">Form Five</option>
+          <option value="Form Six">Form Six</option>
+        </select>
+
+        <button type="submit"
+                class="primary-btn"
+                id="saveBtn">
+          SAVE STUDENT
+        </button>
+
+        <button type="button"
+                class="red-btn"
+                id="cancelEditBtn"
+                style="display:none;">
+          CANCEL
+        </button>
+
+      </form>
+    </div>
+
+    <!-- STUDENT LIST -->
+
+    <div class="card">
+
+      <h3>REGISTERED STUDENTS</h3>
+
+      <div class="stats">
+        TOTAL REGISTERED STUDENTS
+        <strong id="totalStudents">0</strong>
+      </div>
+
+      <div class="no-print">
+
+        <input type="text"
+               id="searchInput"
+               placeholder="Search Admission Number, Name or Class...">
+
+        <button class="primary-btn"
+                onclick="loadStudents()">
+          REFRESH
+        </button>
+
+        <button class="green-btn"
+                onclick="window.print()">
+          PRINT / SAVE PDF
+        </button>
+
+        <button class="delete-all-btn"
+                id="deleteAllBtn"
+                onclick="deleteAllStudents()"
+                disabled>
+          DELETE ALL STUDENTS
+        </button>
+
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Admission Number</th>
+              <th>Student Name</th>
+              <th>Class</th>
+              <th class="no-print">Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="studentTable">
+            <tr>
+              <td colspan="5">No students loaded.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer>
+    SMART SCHOOL MANAGEMENT SYSTEM
+  </footer>
 
 </div>
 
 <script type="module">
 
-import {auth,db} from "../firebase.js";
+import { auth, db } from "../firebase.js";
 
 import {
-onAuthStateChanged,
-EmailAuthProvider,
-reauthenticateWithCredential,
-signOut
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-collection,
-doc,
-getDoc,
-getDocs
+  collection,
+  addDoc,
+  getDocs,
+  getDoc,
+  doc,
+  deleteDoc,
+  writeBatch,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const message=document.getElementById("message");
-const results=document.getElementById("results");
-const passwordGate=document.getElementById("passwordGate");
-const resultsArea=document.getElementById("resultsArea");
+const form = document.getElementById("studentForm");
+const table = document.getElementById("studentTable");
+const message = document.getElementById("message");
+const searchInput = document.getElementById("searchInput");
+const saveBtn = document.getElementById("saveBtn");
+const verifyBtn = document.getElementById("verifyBtn");
+const deleteAllBtn = document.getElementById("deleteAllBtn");
+const cancelEditBtn = document.getElementById("cancelEditBtn");
 
-let currentAdmin=null;
-let verificationInProgress=false;
+let students = [];
+let currentAdmin = null;
+let adminVerified = false;
+let editingStudentId = null;
 
-// CHECK ADMIN
-onAuthStateChanged(auth,async(user)=>{
+// MESSAGE
 
-if(!user){
-location.href="login.html";
-return;
+function showMessage(text, type = "error") {
+  message.style.display = "block";
+  message.textContent = text;
+
+  message.style.background =
+    type === "success" ? "#e4f7ec" : "#fff0f0";
+
+  message.style.color =
+    type === "success" ? "#16834a" : "#bd3434";
 }
 
-try{
+// AUTH STATE
 
-const adminSnap=await getDoc(doc(db,"admin",user.uid));
+onAuthStateChanged(auth, user => {
 
-if(!adminSnap.exists()||
-adminSnap.data().role!=="admin"||
-adminSnap.data().active!==true){
+  currentAdmin = user;
+  adminVerified = false;
 
-await signOut(auth);
-alert("Access denied. Admin only.");
-location.href="login.html";
-return;
-}
+  document.getElementById("mainContent").style.display = "none";
+  deleteAllBtn.disabled = true;
 
-currentAdmin=user;
-passwordGate.style.display="block";
-
-}catch(error){
-
-passwordGate.style.display="none";
-alert("Unable to verify Admin: "+error.message);
-
-}
+  if (!user) {
+    showMessage("Tafadhali login kupitia Admin Login kwanza.");
+  } else {
+    message.style.display = "none";
+  }
 
 });
 
-// VERIFY PASSWORD
-window.verifyEntryPassword=async function(){
+// ADMIN VERIFICATION
 
-if(verificationInProgress)return;
+verifyBtn.addEventListener("click", async () => {
 
-const password=document.getElementById("entryPassword").value;
-const entryMessage=document.getElementById("entryMessage");
-const button=document.getElementById("verifyButton");
+  if (!currentAdmin) {
+    alert("Admin hajalogin. Tafadhali login kwanza.");
+    return;
+  }
 
-if(!password){
-entryMessage.textContent="Please enter your Admin password.";
-return;
-}
+  const password =
+    document.getElementById("adminPassword").value;
 
-if(!currentAdmin||!currentAdmin.email){
-entryMessage.textContent="Admin session invalid. Login again.";
-return;
-}
+  if (!password) {
+    alert("Ingiza Admin Password.");
+    return;
+  }
 
-verificationInProgress=true;
-button.disabled=true;
-button.textContent="VERIFYING...";
-entryMessage.textContent="";
+  try {
 
-try{
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = "VERIFYING...";
 
-const credential=EmailAuthProvider.credential(
-currentAdmin.email,
-password
-);
+    const credential = EmailAuthProvider.credential(
+      currentAdmin.email,
+      password
+    );
 
-await reauthenticateWithCredential(currentAdmin,credential);
+    await reauthenticateWithCredential(
+      currentAdmin,
+      credential
+    );
 
-passwordGate.style.display="none";
-resultsArea.style.display="block";
+    const adminSnap = await getDoc(
+      doc(db, "admin", currentAdmin.uid)
+    );
 
-await loadResults();
+    if (
+      !adminSnap.exists() ||
+      adminSnap.data().role !== "admin" ||
+      adminSnap.data().active !== true
+    ) {
+      throw new Error("Admin hana ruhusa ya kuendelea.");
+    }
 
-}catch(error){
+    adminVerified = true;
 
-if(
-error.code==="auth/wrong-password"||
-error.code==="auth/invalid-credential"||
-error.code==="auth/invalid-login-credentials"
-){
-entryMessage.textContent="Incorrect Admin password.";
-}else{
-entryMessage.textContent="Verification failed: "+error.message;
-}
+    document.getElementById("verificationCard").style.display = "none";
+    document.getElementById("mainContent").style.display = "block";
 
-}finally{
+    document.getElementById("adminPassword").value = "";
 
-verificationInProgress=false;
-button.disabled=false;
-button.textContent="VERIFY & CONTINUE";
+    showMessage("Administrator verified successfully.", "success");
 
-}
+    await loadStudents();
 
-};
+  } catch (error) {
 
-// LOAD RESULTS
-async function loadResults(){
+    adminVerified = false;
 
-try{
+    alert("Verification failed: " + error.message);
 
-message.style.display="block";
-message.textContent="Loading results...";
+  } finally {
 
-const settingsSnap=await getDoc(
-doc(db,"electionSettings","current")
-);
+    verifyBtn.disabled = false;
+    verifyBtn.textContent = "VERIFY ADMIN";
 
-const status=settingsSnap.exists()
-?settingsSnap.data().status||"Not Started"
-:"Not Started";
-
-const votesSnap=await getDocs(collection(db,"votes"));
-
-const candidatesSnap=await getDocs(
-collection(db,"electionCandidates")
-);
-
-const votes=votesSnap.docs.map(d=>({
-id:d.id,
-...d.data()
-}));
-
-const candidates=candidatesSnap.docs.map(d=>({
-id:d.id,
-...d.data()
-}));
-
-document.getElementById("totalVotes").textContent=votes.length;
-
-document.getElementById("electionStatus").textContent=status;
-
-const isEnded=status==="Ended";
-
-document.getElementById("announcement").textContent=
-isEnded?"OFFICIAL ELECTION RESULTS":
-status==="Ongoing"?"ELECTION IN PROGRESS":
-"ELECTION NOT STARTED";
-
-const positions=[...new Set([
-...candidates.map(c=>c.position),
-...votes.map(v=>v.position)
-].filter(Boolean))];
-
-const positionsContainer=document.getElementById("positions");
-positionsContainer.innerHTML="";
-
-if(positions.length===0){
-positionsContainer.innerHTML="<p>No election results available.</p>";
-}
-
-positions.forEach(position=>{
-
-const positionVotes=votes.filter(v=>v.position===position);
-
-const positionCandidates=candidates.filter(
-c=>c.position===position
-);
-
-const counts=positionCandidates.map(candidate=>{
-
-const count=positionVotes.filter(
-v=>v.candidateId===candidate.id
-).length;
-
-return{
-name:candidate.fullName,
-className:candidate.className||"",
-count
-};
+  }
 
 });
 
-counts.sort((a,b)=>b.count-a.count);
+// REGISTER STUDENT
 
-const maxVotes=counts.length?counts[0].count:0;
+form.addEventListener("submit", async event => {
 
-const leaders=counts.filter(c=>c.count===maxVotes);
+  event.preventDefault();
 
-const hasTie=maxVotes>0&&leaders.length>1;
+  if (!adminVerified) {
+    alert("Admin verification required.");
+    return;
+  }
 
-let html=`
-<div class="position-card">
-<h2>${escapeHTML(position)}</h2>
-<p>Total votes in this position:
-<strong>${positionVotes.length}</strong></p>
-`;
+  const admissionNo =
+    document.getElementById("admissionNo").value.trim();
 
-if(counts.length===0){
-html+="<p>No candidates registered.</p>";
-}
+  const fullName =
+    document.getElementById("fullName").value.trim();
 
-if(isEnded){
+  const studentClass =
+    document.getElementById("studentClass").value;
 
-if(maxVotes===0){
-html+='<p class="tie">NO WINNER - NO VOTES CAST</p>';
-}else if(hasTie){
-html+='<p class="tie">TIE - NO SINGLE WINNER</p>';
-}else{
-html+=`
-<p class="winner">
-OFFICIAL WINNER: ${escapeHTML(leaders[0].name)}
-</p>`;
-}
+  if (!admissionNo || !fullName || !studentClass) {
+    alert("Jaza taarifa zote.");
+    return;
+  }
 
-}
+  try {
 
-counts.forEach(candidate=>{
+    saveBtn.disabled = true;
+    saveBtn.textContent = "SAVING...";
 
-const percent=positionVotes.length
-?(candidate.count/positionVotes.length*100).toFixed(1)
-:"0.0";
+    const snapshot = await getDocs(
+      collection(db, "students")
+    );
 
-const isLeader=candidate.count===maxVotes&&maxVotes>0;
+    const duplicate = snapshot.docs.some(d =>
+      String(d.data().admissionNo || "").toLowerCase() ===
+      admissionNo.toLowerCase() &&
+      d.id !== editingStudentId
+    );
 
-let label="";
+    if (duplicate) {
+      alert("Admission Number hii tayari imesajiliwa.");
+      return;
+    }
 
-if(isEnded&&!hasTie&&isLeader&&maxVotes>0){
-label='<p class="winner">OFFICIAL WINNER</p>';
-}else if(isEnded&&hasTie&&isLeader){
-label='<p class="tie">TIED</p>';
-}else if(!isEnded&&isLeader){
-label='<p class="leading">LEADING</p>';
-}
+    if (editingStudentId) {
 
-html+=`
-<div class="candidate">
-<h3>${escapeHTML(candidate.name)}</h3>
-<p>Class: ${escapeHTML(candidate.className)}</p>
-<p>Votes: <strong>${candidate.count}</strong> (${percent}%)</p>
-${label}
-</div>
-`;
+      alert("Editing haijawezeshwa kwenye toleo hili. Tafadhali tumia usajili mpya.");
+
+      return;
+
+    } else {
+
+      await addDoc(collection(db, "students"), {
+        admissionNo: admissionNo,
+        fullName: fullName,
+        studentClass: studentClass,
+        createdAt: serverTimestamp()
+      });
+
+    }
+
+    alert("Student registered successfully!");
+
+    form.reset();
+
+    await loadStudents();
+
+  } catch (error) {
+
+    alert("Registration failed: " + error.message);
+
+  } finally {
+
+    saveBtn.disabled = false;
+    saveBtn.textContent = "SAVE STUDENT";
+
+  }
 
 });
 
-html+="</div>";
+// LOAD STUDENTS
 
-positionsContainer.innerHTML+=html;
+async function loadStudents() {
+
+  if (!adminVerified) return;
+
+  try {
+
+    table.innerHTML =
+      "<tr><td colspan='5'>Loading students...</td></tr>";
+
+    const snapshot = await getDocs(
+      collection(db, "students")
+    );
+
+    students = snapshot.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+
+    students.sort((a, b) =>
+      String(a.fullName || "").localeCompare(
+        String(b.fullName || "")
+      )
+    );
+
+    document.getElementById("totalStudents").textContent =
+      students.length;
+
+    deleteAllBtn.disabled = students.length === 0;
+
+    displayStudents(students);
+
+  } catch (error) {
+
+    table.innerHTML =
+      "<tr><td colspan='5'>Failed to load students.</td></tr>";
+
+    alert("Loading failed: " + error.message);
+
+  }
+
+}
+
+// DISPLAY STUDENTS
+
+function displayStudents(list) {
+
+  if (list.length === 0) {
+
+    table.innerHTML =
+      "<tr><td colspan='5'>No students found.</td></tr>";
+
+    return;
+  }
+
+  table.innerHTML = "";
+
+  list.forEach((student, index) => {
+
+    const tr = document.createElement("tr");
+
+    const values = [
+      index + 1,
+      student.admissionNo || "",
+      student.fullName || "",
+      student.studentClass || ""
+    ];
+
+    values.forEach(value => {
+
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+
+    });
+
+    const action = document.createElement("td");
+    action.className = "no-print";
+
+    const deleteBtn = document.createElement("button");
+
+    deleteBtn.textContent = "DELETE";
+    deleteBtn.className = "action-btn red-btn";
+
+    deleteBtn.addEventListener("click", () => {
+      deleteOneStudent(student.id);
+    });
+
+    action.appendChild(deleteBtn);
+    tr.appendChild(action);
+
+    table.appendChild(tr);
+
+  });
+
+}
+
+// SEARCH
+
+searchInput.addEventListener("input", () => {
+
+  const query = searchInput.value.toLowerCase().trim();
+
+  const filtered = students.filter(student =>
+
+    String(student.admissionNo || "").toLowerCase().includes(query) ||
+
+    String(student.fullName || "").toLowerCase().includes(query) ||
+
+    String(student.studentClass || "").toLowerCase().includes(query)
+
+  );
+
+  displayStudents(filtered);
 
 });
 
-message.style.display="none";
-results.style.display="block";
+// DELETE ONE STUDENT
 
-}catch(error){
+async function deleteOneStudent(id) {
 
-message.style.display="block";
-message.textContent="Unable to load results: "+error.message;
+  if (!adminVerified) {
+    alert("Admin verification required.");
+    return;
+  }
+
+  if (!confirm("Una uhakika unataka kufuta mwanafunzi huyu?")) {
+    return;
+  }
+
+  try {
+
+    await deleteDoc(doc(db, "students", id));
+
+    alert("Student deleted successfully.");
+
+    await loadStudents();
+
+  } catch (error) {
+
+    alert("Delete failed: " + error.message);
+
+  }
 
 }
 
+// DELETE ALL STUDENTS
+
+async function deleteAllStudents() {
+
+  if (!adminVerified) {
+    alert("Admin verification required.");
+    return;
+  }
+
+  if (students.length === 0) {
+    alert("There are no students to delete.");
+    return;
+  }
+
+  const firstConfirm = confirm(
+    "WARNING!\n\n" +
+    "Unaenda kufuta wanafunzi WOTE waliosajiliwa.\n\n" +
+    "Kitendo hiki hakiwezi kurejeshwa.\n\n" +
+    "Una uhakika?"
+  );
+
+  if (!firstConfirm) return;
+
+  const secondConfirm = confirm(
+    "FINAL CONFIRMATION!\n\n" +
+    "Unathibitisha kufuta kabisa taarifa za wanafunzi wote?"
+  );
+
+  if (!secondConfirm) return;
+
+  try {
+
+    deleteAllBtn.disabled = true;
+    deleteAllBtn.textContent = "DELETING...";
+
+    const snapshot = await getDocs(
+      collection(db, "students")
+    );
+
+    const docs = snapshot.docs;
+
+    for (let i = 0; i < docs.length; i += 400) {
+
+      const batch = writeBatch(db);
+
+      docs.slice(i, i + 400).forEach(studentDoc => {
+        batch.delete(studentDoc.ref);
+      });
+
+      await batch.commit();
+
+    }
+
+    students = [];
+
+    document.getElementById("totalStudents").textContent = "0";
+
+    displayStudents([]);
+
+    alert("All registered students have been deleted.");
+
+  } catch (error) {
+
+    alert("Delete failed: " + error.message);
+
+    await loadStudents();
+
+  } finally {
+
+    deleteAllBtn.textContent = "DELETE ALL STUDENTS";
+
+    deleteAllBtn.disabled =
+      !adminVerified || students.length === 0;
+
+  }
+
 }
 
-function escapeHTML(value){
+// GLOBAL FUNCTIONS
 
-return String(value??"").replace(/[&<>"']/g,char=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#039;"
-})[char]);
-
-}
+window.loadStudents = loadStudents;
+window.deleteAllStudents = deleteAllStudents;
 
 </script>
 

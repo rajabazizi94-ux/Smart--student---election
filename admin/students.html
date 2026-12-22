@@ -1,5 +1,6 @@
 
 
+ 
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -9,506 +10,419 @@
 
 <style>
 :root {
-  --navy: #101d35;
-  --navy2: #172b4d;
-  --gold: #d6ad55;
-  --gold-light: #f3d994;
-  --white: #ffffff;
-  --bg: #f2f5fa;
-  --text: #263449;
-  --muted: #718096;
-  --border: #e1e7ef;
-  --green: #168451;
-  --red: #bd3434;
+  --navy:#101d35;
+  --navy2:#172b4d;
+  --gold:#d6ad55;
+  --gold-light:#f3d994;
+  --white:#ffffff;
+  --bg:#f2f5fa;
+  --text:#263449;
+  --muted:#718096;
+  --border:#e1e7ef;
+  --green:#168451;
+  --red:#bd3434;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
 }
 
-.layout {
-  display: flex;
-  min-height: 100vh;
-}
-
-/* SIDEBAR */
+.layout { display:flex; min-height:100vh; }
 
 .sidebar {
-  width: 250px;
-  background: var(--navy);
-  color: white;
-  padding: 25px 16px;
-  flex-shrink: 0;
+  width:250px;
+  background:var(--navy);
+  color:white;
+  padding:25px 16px;
+  flex-shrink:0;
 }
 
 .brand {
-  text-align: center;
-  padding-bottom: 25px;
-  border-bottom: 1px solid #ffffff20;
+  text-align:center;
+  padding-bottom:25px;
+  border-bottom:1px solid #ffffff20;
 }
 
 .brand-icon {
-  width: 55px;
-  height: 55px;
-  margin: auto auto 12px;
-  border-radius: 15px;
-  background: var(--gold);
-  color: var(--navy);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 27px;
-  font-weight: bold;
+  width:55px;
+  height:55px;
+  margin:auto auto 12px;
+  border-radius:15px;
+  background:var(--gold);
+  color:var(--navy);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:27px;
+  font-weight:bold;
 }
 
-.brand h2 {
-  margin: 0;
-  color: white;
-  font-size: 18px;
-}
+.brand h2 { margin:0; color:white; font-size:18px; }
 
 .brand p {
-  color: var(--gold-light);
-  font-size: 11px;
-  letter-spacing: 1px;
+  color:var(--gold-light);
+  font-size:11px;
+  letter-spacing:1px;
 }
 
 .menu-title {
-  color: #9eabc0;
-  font-size: 11px;
-  margin: 28px 10px 12px;
-  letter-spacing: 1px;
+  color:#9eabc0;
+  font-size:11px;
+  margin:28px 10px 12px;
+  letter-spacing:1px;
 }
 
 .nav-link {
-  display: block;
-  padding: 13px 14px;
-  margin: 5px 0;
-  text-decoration: none;
-  color: #dce5f2;
-  border-radius: 8px;
-  font-size: 14px;
-  transition: .2s;
+  display:block;
+  padding:13px 14px;
+  margin:5px 0;
+  text-decoration:none;
+  color:#dce5f2;
+  border-radius:8px;
+  font-size:14px;
+  transition:.2s;
 }
 
-.nav-link:hover,
-.nav-link.active {
-  background: #263d60;
-  color: var(--gold-light);
-  border-left: 4px solid var(--gold);
+.nav-link:hover,.nav-link.active {
+  background:#263d60;
+  color:var(--gold-light);
+  border-left:4px solid var(--gold);
 }
 
 .sidebar-footer {
-  margin-top: 40px;
-  padding: 15px 10px;
-  color: #9eabc0;
-  font-size: 11px;
-  border-top: 1px solid #ffffff20;
+  margin-top:40px;
+  padding:15px 10px;
+  color:#9eabc0;
+  font-size:11px;
+  border-top:1px solid #ffffff20;
 }
 
-/* MAIN */
-
 .main {
-  flex: 1;
-  min-width: 0;
-  padding: 25px;
+  flex:1;
+  min-width:0;
+  padding:25px;
 }
 
 .topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 25px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:25px;
 }
 
 .topbar h1 {
-  margin: 0;
-  color: var(--navy);
-  font-size: 25px;
+  margin:0;
+  color:var(--navy);
+  font-size:25px;
 }
 
 .topbar p {
-  color: var(--muted);
-  margin: 7px 0 0;
-  font-size: 13px;
+  color:var(--muted);
+  margin:7px 0 0;
+  font-size:13px;
 }
 
 .admin-label {
-  background: #fff;
-  border: 1px solid var(--border);
-  padding: 10px 15px;
-  border-radius: 30px;
-  font-size: 12px;
-  color: var(--navy);
-  font-weight: bold;
+  background:#fff;
+  border:1px solid var(--border);
+  padding:10px 15px;
+  border-radius:30px;
+  font-size:12px;
+  color:var(--navy);
+  font-weight:bold;
 }
 
-/* CARDS */
-
 .card {
-  background: white;
-  border-radius: 13px;
-  padding: 22px;
-  margin-bottom: 22px;
-  box-shadow: 0 4px 18px #10213b0a;
-  border: 1px solid #e9edf3;
+  background:white;
+  border-radius:13px;
+  padding:22px;
+  margin-bottom:22px;
+  box-shadow:0 4px 18px #10213b0a;
+  border:1px solid #e9edf3;
 }
 
 .section-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:20px;
 }
 
 .section-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  background: #fff6df;
-  color: #a77a22;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
+  width:42px;
+  height:42px;
+  border-radius:10px;
+  background:#fff6df;
+  color:#a77a22;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
 }
 
 .section-heading h2 {
-  margin: 0;
-  color: var(--navy);
-  font-size: 18px;
+  margin:0;
+  color:var(--navy);
+  font-size:18px;
 }
 
 .section-heading p {
-  margin: 5px 0 0;
-  color: var(--muted);
-  font-size: 12px;
+  margin:5px 0 0;
+  color:var(--muted);
+  font-size:12px;
 }
 
-/* FORM */
-
 .form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 5px 18px;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:5px 18px;
 }
 
 .field label {
-  display: block;
-  font-size: 13px;
-  font-weight: bold;
-  margin: 10px 0 7px;
-  color: #34445b;
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin:10px 0 7px;
+  color:#34445b;
 }
 
-input, select {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #d7deea;
-  border-radius: 8px;
-  background: #fbfcfe;
-  color: var(--text);
-  font-size: 14px;
-  outline: none;
+input,select {
+  width:100%;
+  padding:13px;
+  border:1px solid #d7deea;
+  border-radius:8px;
+  background:#fbfcfe;
+  color:var(--text);
+  font-size:14px;
+  outline:none;
 }
 
-input:focus, select:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px #d6ad5520;
-  background: white;
+input:focus,select:focus {
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px #d6ad5520;
+  background:white;
 }
 
-.form-actions {
-  margin-top: 18px;
-}
+.form-actions { margin-top:18px; }
 
 button {
-  border: none;
-  border-radius: 8px;
-  padding: 12px 17px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: bold;
-  transition: .2s;
+  border:none;
+  border-radius:8px;
+  padding:12px 17px;
+  cursor:pointer;
+  font-size:13px;
+  font-weight:bold;
+  transition:.2s;
 }
 
 button:disabled {
-  opacity: .6;
-  cursor: not-allowed;
+  opacity:.6;
+  cursor:not-allowed;
 }
 
-.gold-btn {
-  background: var(--gold);
-  color: var(--navy);
-}
+.gold-btn { background:var(--gold); color:var(--navy); }
+.gold-btn:hover { background:var(--gold-light); }
 
-.gold-btn:hover {
-  background: var(--gold-light);
-}
-
-.blue-btn {
-  background: var(--navy2);
-  color: white;
-}
-
-.blue-btn:hover {
-  background: #29466f;
-}
+.blue-btn { background:var(--navy2); color:white; }
+.blue-btn:hover { background:#29466f; }
 
 .red-btn {
-  background: #fff0f0;
-  color: var(--red);
-  border: 1px solid #f2cccc;
+  background:#fff0f0;
+  color:var(--red);
+  border:1px solid #f2cccc;
 }
 
-/* MESSAGE */
+.delete-btn {
+  background:#bd3434;
+  color:white;
+  border:1px solid #a72525;
+}
+
+.delete-btn:hover { background:#982525; }
 
 #message {
-  font-size: 13px;
-  font-weight: bold;
-  margin-top: 15px;
+  font-size:13px;
+  font-weight:bold;
+  margin-top:15px;
 }
 
-/* STATISTICS */
-
 .stats-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 17px;
-  background: #f8fafd;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  margin-bottom: 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:17px;
+  background:#f8fafd;
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-bottom:18px;
 }
 
 .stats-row p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
+  margin:0;
+  font-size:13px;
+  color:var(--muted);
 }
 
 .count {
-  font-size: 25px;
-  font-weight: bold;
-  color: var(--navy);
+  font-size:25px;
+  font-weight:bold;
+  color:var(--navy);
 }
-
-/* TABLE */
 
 .table-tools {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
-  flex-wrap: wrap;
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+  flex-wrap:wrap;
 }
 
-.search-box {
-  flex: 1;
-  min-width: 200px;
-}
+.search-box { flex:1; min-width:200px; }
 
 .table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 9px;
+  overflow-x:auto;
+  border:1px solid var(--border);
+  border-radius:9px;
 }
 
 table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 700px;
-  background: white;
+  width:100%;
+  border-collapse:collapse;
+  min-width:700px;
+  background:white;
 }
 
 th {
-  background: var(--navy);
-  color: var(--gold-light);
-  padding: 15px 12px;
-  text-align: left;
-  font-size: 12px;
-  white-space: nowrap;
+  background:var(--navy);
+  color:var(--gold-light);
+  padding:15px 12px;
+  text-align:left;
+  font-size:12px;
+  white-space:nowrap;
 }
 
 td {
-  padding: 13px 12px;
-  border-bottom: 1px solid var(--border);
-  font-size: 13px;
+  padding:13px 12px;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
 }
 
-tbody tr:hover {
-  background: #f8fafd;
-}
-
-tbody tr:last-child td {
-  border-bottom: none;
-}
+tbody tr:hover { background:#f8fafd; }
+tbody tr:last-child td { border-bottom:none; }
 
 .empty {
-  text-align: center;
-  padding: 25px;
-  color: var(--muted);
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
 }
 
 .back-link {
-  display: inline-block;
-  margin-top: 20px;
-  color: #294c7b;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: bold;
+  display:inline-block;
+  margin-top:20px;
+  color:#294c7b;
+  text-decoration:none;
+  font-size:13px;
+  font-weight:bold;
 }
 
-.back-link:hover {
-  color: #a77a22;
-}
+.back-link:hover { color:#a77a22; }
 
-/* MOBILE */
-
-@media(max-width: 800px) {
-  .layout {
-    display: block;
-  }
-
-  .sidebar {
-    width: 100%;
-    padding: 14px;
-  }
+@media(max-width:800px) {
+  .layout { display:block; }
+  .sidebar { width:100%; padding:14px; }
 
   .brand {
-    display: flex;
-    align-items: center;
-    text-align: left;
-    gap: 12px;
-    padding-bottom: 12px;
+    display:flex;
+    align-items:center;
+    text-align:left;
+    gap:12px;
+    padding-bottom:12px;
   }
 
   .brand-icon {
-    width: 42px;
-    height: 42px;
-    margin: 0;
-    font-size: 21px;
+    width:42px;
+    height:42px;
+    margin:0;
+    font-size:21px;
   }
 
-  .brand p {
-    margin: 4px 0 0;
-  }
-
-  .menu-title,
-  .sidebar-footer {
-    display: none;
-  }
+  .brand p { margin:4px 0 0; }
+  .menu-title,.sidebar-footer { display:none; }
 
   .sidebar nav {
-    display: flex;
-    overflow-x: auto;
-    gap: 6px;
-    padding-top: 12px;
+    display:flex;
+    overflow-x:auto;
+    gap:6px;
+    padding-top:12px;
   }
 
   .nav-link {
-    white-space: nowrap;
-    margin: 0;
-    padding: 10px 12px;
-    font-size: 12px;
+    white-space:nowrap;
+    margin:0;
+    padding:10px 12px;
+    font-size:12px;
   }
 
-  .main {
-    padding: 16px;
-  }
-
-  .topbar h1 {
-    font-size: 20px;
-  }
-
-  .admin-label {
-    display: none;
-  }
-
-  .card {
-    padding: 16px;
-  }
+  .main { padding:16px; }
+  .topbar h1 { font-size:20px; }
+  .admin-label { display:none; }
+  .card { padding:16px; }
 }
 
-@media(max-width: 520px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .table-tools {
-    display: block;
-  }
+@media(max-width:520px) {
+  .form-grid { grid-template-columns:1fr; }
+  .table-tools { display:block; }
 
   .table-tools button {
-    margin-top: 8px;
-    width: 100%;
+    margin-top:8px;
+    width:100%;
   }
 
-  .search-box {
-    width: 100%;
-  }
-
-  .stats-row {
-    padding: 14px;
-  }
+  .search-box { width:100%; }
+  .stats-row { padding:14px; }
 }
 
-/* PRINT */
-
 @media print {
-  body {
-    background: white;
+  body { background:white; }
+
+  .sidebar,.no-print,.topbar,#registrationCard {
+    display:none !important;
   }
 
-  .sidebar,
-  .no-print,
-  .topbar,
-  #registrationCard {
-    display: none !important;
-  }
-
-  .layout {
-    display: block;
-  }
-
-  .main {
-    padding: 0;
-  }
+  .layout { display:block; }
+  .main { padding:0; }
 
   .card {
-    box-shadow: none;
-    border: none;
-    padding: 0;
+    box-shadow:none;
+    border:none;
+    padding:0;
   }
 
   #printHeading {
-    display: block !important;
-    text-align: center;
-    margin-bottom: 20px;
+    display:block !important;
+    text-align:center;
+    margin-bottom:20px;
   }
 
   table {
-    min-width: 100%;
-    font-size: 10px;
+    min-width:100%;
+    font-size:10px;
   }
 
-  th, td {
-    padding: 7px;
-    border: 1px solid #777;
+  th,td {
+    padding:7px;
+    border:1px solid #777;
   }
 
   th {
-    background: #ddd !important;
-    color: black !important;
+    background:#ddd !important;
+    color:black !important;
   }
 }
 </style>
@@ -554,11 +468,8 @@ tbody tr:last-child td {
       <h1>Student Management</h1>
       <p>Register and manage school student records</p>
     </div>
-
     <div class="admin-label">● ADMIN PANEL</div>
   </div>
-
-  <!-- REGISTRATION FORM -->
 
   <div class="card no-print" id="registrationCard">
 
@@ -632,8 +543,6 @@ tbody tr:last-child td {
 
   </div>
 
-  <!-- STUDENT LIST -->
-
   <div class="card">
 
     <div class="section-heading">
@@ -661,13 +570,18 @@ tbody tr:last-child td {
           placeholder="Search Admission Number, Name or Class...">
 
         <button class="blue-btn" onclick="window.print()">
-          PRINT / SAVE 
-          <button class="red-btn" id="deleteAllBtn"
-  onclick="deleteAllStudents()" disabled>
-  DELETE ALL STUDENTS
-</button>
+          PRINT / SAVE PDF
+        </button>
 
-          
+        <button class="red-btn" onclick="loadStudents()">
+          ↻ REFRESH
+        </button>
+
+        <button class="delete-btn" id="deleteAllBtn"
+          onclick="deleteAllStudents()" disabled>
+          DELETE ALL STUDENTS
+        </button>
+
       </div>
 
     </div>
@@ -722,12 +636,12 @@ import {
 
 import {
   collection,
-addDoc,
-getDocs,
-serverTimestamp,
-getDoc,
-doc,
-writeBatch
+  addDoc,
+  getDocs,
+  serverTimestamp,
+  getDoc,
+  doc,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const form = document.getElementById("studentForm");
@@ -735,6 +649,7 @@ const message = document.getElementById("message");
 const table = document.getElementById("studentTable");
 const searchInput = document.getElementById("searchInput");
 const saveBtn = document.getElementById("saveBtn");
+const deleteBtn = document.getElementById("deleteAllBtn");
 
 let students = [];
 let adminVerified = false;
@@ -745,6 +660,7 @@ onAuthStateChanged(auth, async (user) => {
     message.textContent = "Access Denied. Please login as Admin.";
     message.style.color = "red";
     form.style.display = "none";
+    deleteBtn.disabled = true;
     return;
   }
 
@@ -762,6 +678,7 @@ onAuthStateChanged(auth, async (user) => {
       message.textContent = "Access Denied. Admin only.";
       message.style.color = "red";
       form.style.display = "none";
+      deleteBtn.disabled = true;
       return;
     }
 
@@ -800,13 +717,7 @@ form.addEventListener("submit", async (event) => {
   const stream =
     document.getElementById("stream").value.trim();
 
-  if (
-    !admissionNo ||
-    !fullName ||
-    !gender ||
-    !className ||
-    !stream
-  ) {
+  if (!admissionNo || !fullName || !gender || !className || !stream) {
     message.textContent = "Please fill all fields.";
     message.style.color = "red";
     return;
@@ -830,30 +741,23 @@ form.addEventListener("submit", async (event) => {
     saveBtn.textContent = "SAVING...";
 
     await addDoc(collection(db, "students"), {
-
       admissionNo,
       fullName,
       gender,
       className,
       stream,
       createdAt: serverTimestamp()
-
     });
 
-    message.textContent =
-      "Student registered successfully!";
-
+    message.textContent = "Student registered successfully!";
     message.style.color = "green";
 
     form.reset();
-
     await loadStudents();
 
   } catch (error) {
 
-    message.textContent =
-      "Registration failed: " + error.message;
-
+    message.textContent = "Registration failed: " + error.message;
     message.style.color = "red";
 
   } finally {
@@ -887,6 +791,8 @@ async function loadStudents() {
     document.getElementById("totalStudents").textContent =
       students.length;
 
+    deleteBtn.disabled = !adminVerified || students.length === 0;
+
     displayStudents(students);
 
   } catch (error) {
@@ -899,6 +805,76 @@ async function loadStudents() {
         </td>
       </tr>
     `;
+
+    deleteBtn.disabled = true;
+
+  }
+
+}
+
+async function deleteAllStudents() {
+
+  if (!adminVerified) {
+    alert("Access denied. Admin only.");
+    return;
+  }
+
+  if (students.length === 0) {
+    alert("Hakuna wanafunzi wa kufuta.");
+    return;
+  }
+
+  const confirm1 = confirm(
+    "UNA UHAKIKA? Wanafunzi wote watafutwa kwenye mfumo!"
+  );
+
+  if (!confirm1) return;
+
+  const confirm2 = confirm(
+    "UTHIBITISHO WA MWISHO: Unataka kufuta wanafunzi wote?"
+  );
+
+  if (!confirm2) return;
+
+  try {
+
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = "DELETING...";
+
+    const snapshot = await getDocs(
+      collection(db, "students")
+    );
+
+    const docs = snapshot.docs;
+
+    for (let i = 0; i < docs.length; i += 400) {
+
+      const batch = writeBatch(db);
+
+      docs.slice(i, i + 400).forEach(studentDoc => {
+        batch.delete(studentDoc.ref);
+      });
+
+      await batch.commit();
+    }
+
+    students = [];
+
+    document.getElementById("totalStudents").textContent = "0";
+    searchInput.value = "";
+
+    displayStudents([]);
+
+    alert("Wanafunzi wote wamefutwa kikamilifu.");
+
+  } catch (error) {
+
+    alert("Imeshindikana kufuta: " + error.message);
+
+  } finally {
+
+    deleteBtn.textContent = "DELETE ALL STUDENTS";
+    deleteBtn.disabled = !adminVerified || students.length === 0;
 
   }
 
@@ -944,17 +920,10 @@ searchInput.addEventListener("input", () => {
 
   const filtered = students.filter(student =>
 
-    String(student.admissionNo || "")
-      .toLowerCase().includes(value) ||
-
-    String(student.fullName || "")
-      .toLowerCase().includes(value) ||
-
-    String(student.className || "")
-      .toLowerCase().includes(value) ||
-
-    String(student.stream || "")
-      .toLowerCase().includes(value)
+    String(student.admissionNo || "").toLowerCase().includes(value) ||
+    String(student.fullName || "").toLowerCase().includes(value) ||
+    String(student.className || "").toLowerCase().includes(value) ||
+    String(student.stream || "").toLowerCase().includes(value)
 
   );
 
@@ -974,77 +943,9 @@ function escapeHTML(value) {
 
 }
 
+window.loadStudents = loadStudents;
+window.deleteAllStudents = deleteAllStudents;
 
-async function deleteAllStudents() {
-
-  if (!adminVerified) {
-    alert("Access denied. Admin only.");
-    return;
-  }
-
-  if (students.length === 0) {
-    alert("Hakuna wanafunzi wa kufuta.");
-    return;
-  }
-
-  const confirm1 = confirm(
-    "UNA UHAKIKA? Wanafunzi wote watafutwa kwenye mfumo!"
-  );
-
-  if (!confirm1) return;
-
-  const confirm2 = confirm(
-    "UTHIBITISHO WA MWISHO: Unataka kufuta wanafunzi wote?"
-  );
-
-  if (!confirm2) return;
-
-  const deleteBtn = document.getElementById("deleteAllBtn");
-
-  try {
-
-    deleteBtn.disabled = true;
-    deleteBtn.textContent = "DELETING...";
-
-    const snapshot = await getDocs(
-      collection(db, "students")
-    );
-
-    const docs = snapshot.docs;
-
-    for (let i = 0; i < docs.length; i += 400) {
-
-      const batch = writeBatch(db);
-
-      docs.slice(i, i + 400).forEach(studentDoc => {
-        batch.delete(studentDoc.ref);
-      });
-
-      await batch.commit();
-    }
-
-    students = [];
-
-    document.getElementById("totalStudents").textContent = "0";
-
-    displayStudents([]);
-
-    document.getElementById("searchInput").value = "";
-
-    alert("Wanafunzi wote wamefutwa kikamilifu.");
-
-  } catch (error) {
-
-    alert("Imeshindikana kufuta: " + error.message);
-
-  } finally {
-
-    deleteBtn.disabled = false;
-    deleteBtn.textContent = "DELETE ALL STUDENTS";
-
-  }
-
-}
 </script>
 
 <script>

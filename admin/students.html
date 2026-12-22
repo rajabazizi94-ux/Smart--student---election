@@ -661,13 +661,13 @@ tbody tr:last-child td {
           placeholder="Search Admission Number, Name or Class...">
 
         <button class="blue-btn" onclick="window.print()">
-          PRINT / SAVE PDF
-        </button>
+          PRINT / SAVE 
+          <button class="red-btn" id="deleteAllBtn"
+  onclick="deleteAllStudents()" disabled>
+  DELETE ALL STUDENTS
+</button>
 
-        <button class="red-btn" onclick="loadStudents()">
-          ↻ REFRESH
-        </button>
-
+          
       </div>
 
     </div>

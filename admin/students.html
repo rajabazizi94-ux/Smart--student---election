@@ -974,8 +974,77 @@ function escapeHTML(value) {
 
 }
 
-window.loadStudents = loadStudents;
 
+async function deleteAllStudents() {
+
+  if (!adminVerified) {
+    alert("Access denied. Admin only.");
+    return;
+  }
+
+  if (students.length === 0) {
+    alert("Hakuna wanafunzi wa kufuta.");
+    return;
+  }
+
+  const confirm1 = confirm(
+    "UNA UHAKIKA? Wanafunzi wote watafutwa kwenye mfumo!"
+  );
+
+  if (!confirm1) return;
+
+  const confirm2 = confirm(
+    "UTHIBITISHO WA MWISHO: Unataka kufuta wanafunzi wote?"
+  );
+
+  if (!confirm2) return;
+
+  const deleteBtn = document.getElementById("deleteAllBtn");
+
+  try {
+
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = "DELETING...";
+
+    const snapshot = await getDocs(
+      collection(db, "students")
+    );
+
+    const docs = snapshot.docs;
+
+    for (let i = 0; i < docs.length; i += 400) {
+
+      const batch = writeBatch(db);
+
+      docs.slice(i, i + 400).forEach(studentDoc => {
+        batch.delete(studentDoc.ref);
+      });
+
+      await batch.commit();
+    }
+
+    students = [];
+
+    document.getElementById("totalStudents").textContent = "0";
+
+    displayStudents([]);
+
+    document.getElementById("searchInput").value = "";
+
+    alert("Wanafunzi wote wamefutwa kikamilifu.");
+
+  } catch (error) {
+
+    alert("Imeshindikana kufuta: " + error.message);
+
+  } finally {
+
+    deleteBtn.disabled = false;
+    deleteBtn.textContent = "DELETE ALL STUDENTS";
+
+  }
+
+}
 </script>
 
 <script>

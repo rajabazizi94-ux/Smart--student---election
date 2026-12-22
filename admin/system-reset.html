@@ -1,1 +1,431 @@
 
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Reset | Maweni Secondary School</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#eef2f7;
+  margin:0;
+  padding:15px;
+  color:#263238;
+}
+.container{
+  max-width:600px;
+  margin:35px auto;
+  background:white;
+  padding:25px;
+  border-radius:13px;
+  box-shadow:0 4px 18px #0002;
+  border-top:6px solid #c62828;
+}
+header{text-align:center}
+h2{color:#17365d}
+.warning{
+  background:#fff0f0;
+  border:1px solid #efb0b0;
+  color:#a00000;
+  padding:15px;
+  border-radius:8px;
+  line-height:1.6;
+}
+.section{
+  background:#17365d;
+  color:white;
+  padding:12px;
+  border-radius:6px;
+  margin-top:22px;
+}
+label{
+  display:block;
+  font-weight:bold;
+  margin-top:17px;
+  color:#17365d;
+}
+input{
+  width:100%;
+  padding:13px;
+  margin-top:7px;
+  border:1px solid #ccd3dd;
+  border-radius:7px;
+  font-size:16px;
+}
+button{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:7px;
+  margin-top:18px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.verify{background:#17365d;color:white}
+.reset{background:#c62828;color:white}
+.back{background:#d4a017;color:#17365d}
+button:disabled{opacity:.5}
+#message{
+  margin-top:18px;
+  padding:12px;
+  border-radius:7px;
+  text-align:center;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+.info{
+  background:#f3f6fa;
+  padding:13px;
+  border-radius:7px;
+  line-height:1.8;
+}
+.hidden{display:none}
+.footer{
+  text-align:center;
+  color:#8792a2;
+  font-size:12px;
+  margin-top:25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<h2>MAWENI SECONDARY SCHOOL</h2>
+<h3>SYSTEM RESET</h3>
+<p>Election Data Management</p>
+</header>
+
+<div class="warning">
+<strong>WARNING!</strong><br>
+This operation will permanently delete all election records,
+including students, candidates, applications and votes.
+<br><br>
+The Admin account and website pages will NOT be deleted.
+Only reset after announcing the official election winners.
+</div>
+
+<div class="section">01. ADMIN VERIFICATION</div>
+
+<label>Admin Password</label>
+<input type="password" id="adminPassword"
+placeholder="Enter Admin password">
+
+<button class="verify" id="verifyBtn">
+VERIFY ADMIN PASSWORD
+</button>
+
+<div id="resetArea" class="hidden">
+
+<div class="section">02. RESET INFORMATION</div>
+
+<div class="info">
+Students: All records will be deleted.<br>
+Candidate Applications: All records will be deleted.<br>
+Election Candidates: All records will be deleted.<br>
+Votes: All records will be deleted.<br>
+Voter Access: All records will be deleted.<br>
+Election Status: Will become Not Started.<br>
+Admin Account: Preserved.
+</div>
+
+<label>Type RESET ELECTION to confirm</label>
+<input type="text" id="confirmText"
+placeholder="Type RESET ELECTION">
+
+<button class="reset" id="resetBtn">
+RESET ENTIRE ELECTION SYSTEM
+</button>
+
+</div>
+
+<div id="message"></div>
+
+<button class="back" onclick="location.href='dashboard.html'">
+BACK TO DASHBOARD
+</button>
+
+<div class="footer">
+MAWENI SECONDARY SCHOOL<br>
+Smart Student Election System
+</div>
+
+</div>
+
+<script type="module">
+
+import { auth, db } from "../firebase.js";
+
+import {
+  onAuthStateChanged,
+  EmailAuthProvider,
+  reauthenticateWithCredential
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  collection,
+  getDocs,
+  doc,
+  getDoc,
+  setDoc,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const verifyBtn = document.getElementById("verifyBtn");
+const resetBtn = document.getElementById("resetBtn");
+const resetArea = document.getElementById("resetArea");
+const passwordInput = document.getElementById("adminPassword");
+const confirmInput = document.getElementById("confirmText");
+const message = document.getElementById("message");
+
+let currentAdmin = null;
+let verifiedPassword = null;
+let busy = false;
+
+function showMessage(text, color) {
+  message.textContent = text;
+  message.style.color = color;
+  message.style.background =
+    color === "green" ? "#e2f5e8" : "#ffe5e5";
+}
+
+onAuthStateChanged(auth, async user => {
+
+  if (!user) {
+    location.replace("login.html");
+    return;
+  }
+
+  try {
+
+    const adminDoc = await getDoc(doc(db, "admin", user.uid));
+
+    if (!adminDoc.exists() ||
+        adminDoc.data().role !== "admin" ||
+        adminDoc.data().active !== true) {
+      await auth.signOut();
+      location.replace("login.html");
+      return;
+    }
+
+    currentAdmin = user;
+
+  } catch (error) {
+    showMessage("Admin verification error: " + error.message, "red");
+  }
+
+});
+
+verifyBtn.addEventListener("click", async () => {
+
+  if (!currentAdmin) {
+    showMessage("Admin account is not ready.", "red");
+    return;
+  }
+
+  const password = passwordInput.value;
+
+  if (!password) {
+    showMessage("Enter Admin password.", "red");
+    return;
+  }
+
+  verifyBtn.disabled = true;
+  verifyBtn.textContent = "VERIFYING...";
+
+  try {
+
+    const credential = EmailAuthProvider.credential(
+      currentAdmin.email,
+      password
+    );
+
+    await reauthenticateWithCredential(currentAdmin, credential);
+
+    const settings = await getDoc(
+      doc(db, "electionSettings", "current")
+    );
+
+    if (!settings.exists() ||
+        settings.data().status !== "Ended") {
+      throw new Error(
+        "Reset is allowed only after the election status becomes Ended."
+      );
+    }
+
+    verifiedPassword = password;
+    resetArea.classList.remove("hidden");
+    passwordInput.disabled = true;
+    verifyBtn.textContent = "ADMIN VERIFIED";
+
+    showMessage(
+      "Admin verified. Election has ended. You may proceed.",
+      "green"
+    );
+
+  } catch (error) {
+
+    verifiedPassword = null;
+    showMessage("Verification failed: " + error.message, "red");
+
+    verifyBtn.disabled = false;
+    verifyBtn.textContent = "VERIFY ADMIN PASSWORD";
+
+  }
+
+});
+
+async function deleteCollectionInChunks(name) {
+
+  const snapshot = await getDocs(collection(db, name));
+
+  const documents = snapshot.docs;
+
+  for (let i = 0; i < documents.length; i += 400) {
+
+    const batch = writeBatch(db);
+
+    const chunk = documents.slice(i, i + 400);
+
+    chunk.forEach(item => {
+      batch.delete(item.ref);
+    });
+
+    await batch.commit();
+
+  }
+
+  return documents.length;
+
+}
+
+resetBtn.addEventListener("click", async () => {
+
+  if (busy) return;
+
+  if (!verifiedPassword || !currentAdmin) {
+    showMessage("Verify Admin first.", "red");
+    return;
+  }
+
+  if (confirmInput.value.trim() !== "RESET ELECTION") {
+    showMessage("Type RESET ELECTION correctly.", "red");
+    return;
+  }
+
+  const confirmed = confirm(
+    "FINAL WARNING!\n\n" +
+    "All students, candidates, applications and votes will be deleted.\n\n" +
+    "Admin account will remain.\n\n" +
+    "Do you want to continue?"
+  );
+
+  if (!confirmed) return;
+
+  busy = true;
+  resetBtn.disabled = true;
+  resetBtn.textContent = "RESETTING SYSTEM...";
+
+  const collectionsToDelete = [
+    "students",
+    "candidateApplications",
+    "electionCandidates",
+    "votes",
+    "voterAccess"
+  ];
+
+  const results = {};
+
+  try {
+
+    // Verify the election has not been restarted.
+    const latestSettings = await getDoc(
+      doc(db, "electionSettings", "current")
+    );
+
+    if (!latestSettings.exists() ||
+        latestSettings.data().status !== "Ended") {
+      throw new Error("Election is no longer in Ended status.");
+    }
+
+    // Reauthenticate again immediately before deletion.
+    const credential = EmailAuthProvider.credential(
+      currentAdmin.email,
+      verifiedPassword
+    );
+
+    await reauthenticateWithCredential(currentAdmin, credential);
+
+    // Delete election records.
+    for (const name of collectionsToDelete) {
+
+      showMessage("Deleting " + name + "...", "#17365d");
+
+      results[name] = await deleteCollectionInChunks(name);
+
+    }
+
+    // Remove other settings documents, preserving a fresh current document.
+    const settingsSnapshot = await getDocs(
+      collection(db, "electionSettings")
+    );
+
+    for (let i = 0; i < settingsSnapshot.docs.length; i += 400) {
+
+      const batch = writeBatch(db);
+
+      settingsSnapshot.docs
+        .slice(i, i + 400)
+        .forEach(item => {
+          if (item.id !== "current") {
+            batch.delete(item.ref);
+          }
+        });
+
+      await batch.commit();
+
+    }
+
+    await setDoc(doc(db, "electionSettings", "current"), {
+      status: "Not Started"
+    });
+
+    showMessage(
+      "SYSTEM RESET COMPLETED SUCCESSFULLY. All election data has been cleared. Admin account preserved.",
+      "green"
+    );
+
+    resetArea.classList.add("hidden");
+    passwordInput.value = "";
+    confirmInput.value = "";
+
+  } catch (error) {
+
+    showMessage(
+      "RESET INCOMPLETE: " + error.message +
+      ". Some records may already have been deleted. Check Firebase before retrying.",
+      "red"
+    );
+
+  } finally {
+
+    busy = false;
+    resetBtn.disabled = false;
+    resetBtn.textContent = "RESET ENTIRE ELECTION SYSTEM";
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
